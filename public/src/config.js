@@ -4543,6 +4543,14 @@ export function applyOfficialParamsJson(data) {
           itemDef.bldgDamage = Math.round(dmgMax * o.bldpierce);
         }
       }
+      if (typeof o.isVolatile === 'number') itemDef.isVolatile = o.isVolatile === 1;
+      if (typeof o.meleeOnlyVulnerable === 'number') itemDef.meleeOnlyVulnerable = o.meleeOnlyVulnerable === 1;
+      if (typeof o.delayPeriod === 'number' && o.delayPeriod >= 0) {
+        itemDef.armDelaySec = Number((o.delayPeriod / 1000).toFixed(3));
+      }
+      if (typeof o.revealHidden === 'number' && o.revealHidden > 0) {
+        itemDef.visionRadius = Number((o.revealHidden * 0.05).toFixed(2));
+      }
       if (o.useImpactSound) itemDef.useImpactSound = o.useImpactSound;
       if (o.builder1) itemDef.builder1 = o.builder1;
       if (o.builder2) itemDef.builder2 = o.builder2;

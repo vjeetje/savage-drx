@@ -769,8 +769,14 @@ export class GameWorld {
     this._syncUnitArmorColor(u);
 
     const armorMult = 1 + (t ? t.tech.armor_tech : 0) * 0.18;
+    const hasSixthSense =
+      u.packItemId === 'beast_6thsense' ||
+      u.utilityItemId === 'beast_6thsense' ||
+      u.tacticalItemId === 'beast_6thsense' ||
+      (Array.isArray(u.itemSlots) && u.itemSlots.includes('beast_6thsense'));
+    const sixthSenseHpMult = hasSixthSense ? 1.5 : 1.0;
     const prevMaxHp = u.maxHp || def.hp;
-    const nextMaxHp = Math.round((def.hp + bonusHp) * armorMult);
+    const nextMaxHp = Math.round((def.hp + bonusHp) * armorMult * sixthSenseHpMult);
     u.maxHp = nextMaxHp;
     if (u.hp > nextMaxHp) u.hp = nextMaxHp;
     else if (nextMaxHp > prevMaxHp && !u.dead) u.hp = Math.min(nextMaxHp, u.hp + (nextMaxHp - prevMaxHp));
@@ -1424,20 +1430,20 @@ export class GameWorld {
       squadCohesionBonus: false,
       godMode: false,
       equippedWeapon: wep,
-      maxAmmo: wep?.maxAmmo || wep?.ammoMax || 100,
-      ammo: wep?.maxAmmo || wep?.ammoMax || 100,
+      maxAmmo: (wep?.maxAmmo || wep?.ammoMax || 100) * (utilId === 'ammo_pack' || tactId === 'ammo_pack' || packId === 'ammo_pack' ? 2 : 1),
+      ammo: (wep?.maxAmmo || wep?.ammoMax || 100) * (utilId === 'ammo_pack' || tactId === 'ammo_pack' || packId === 'ammo_pack' ? 2 : 1),
       utilityItemId: utilId,
       _chargedUtilityId: utilId,
-      utilityCharges: utilId ? (TACTICAL_ITEMS[utilId]?.maxCharges || 3) : 0,
+      utilityCharges: utilId ? (TACTICAL_ITEMS[utilId]?.maxCharges ?? 3) : 0,
       tacticalItemId: tactId,
       _chargedTacticalId: tactId,
-      tacticalCharges: tactId ? (TACTICAL_ITEMS[tactId]?.maxCharges || 1) : 0,
+      tacticalCharges: tactId ? (TACTICAL_ITEMS[tactId]?.maxCharges ?? 1) : 0,
       packItemId: packId,
       _chargedPackId: packId,
-      packCharges: packId ? (TACTICAL_ITEMS[packId]?.maxCharges || 1) : 0,
+      packCharges: packId ? (TACTICAL_ITEMS[packId]?.maxCharges ?? 1) : 0,
       packCooldown: 0,
       protectTimer: 0,
-      sixthSenseTimer: 0,
+      sixthSenseTimer: (packId === 'beast_6thsense' || utilId === 'beast_6thsense' || tactId === 'beast_6thsense') ? 9999 : 0,
       immolateTimer: 0,
       activeSlot: def.isSiege ? 2 : 1,
       comboStep: 0,
@@ -1799,13 +1805,13 @@ export class GameWorld {
     unit._manaBonusAccumMs = 0;
     unit.utilityItemId = nextUtil;
     unit._chargedUtilityId = nextUtil;
-    unit.utilityCharges = nextUtil ? (TACTICAL_ITEMS[nextUtil]?.maxCharges || 3) : 0;
+    unit.utilityCharges = nextUtil ? (TACTICAL_ITEMS[nextUtil]?.maxCharges ?? 3) : 0;
     unit.tacticalItemId = nextItem;
     unit._chargedTacticalId = nextItem;
-    unit.tacticalCharges = nextItem ? (TACTICAL_ITEMS[nextItem]?.maxCharges || 1) : 0;
+    unit.tacticalCharges = nextItem ? (TACTICAL_ITEMS[nextItem]?.maxCharges ?? 1) : 0;
     unit.packItemId = nextPack;
     unit._chargedPackId = nextPack;
-    unit.packCharges = nextPack ? (TACTICAL_ITEMS[nextPack]?.maxCharges || 1) : 0;
+    unit.packCharges = nextPack ? (TACTICAL_ITEMS[nextPack]?.maxCharges ?? 1) : 0;
     unit.packCooldown = 0;
     unit.protectTimer = 0;
     unit.sixthSenseTimer = 0;
@@ -4962,7 +4968,7 @@ export class GameWorld {
     const utilDef = TACTICAL_ITEMS[utilId];
     if (utilDef && u._chargedUtilityId !== utilId) {
       u._chargedUtilityId = utilId;
-      u.utilityCharges = utilDef.maxCharges || 3;
+      u.utilityCharges = utilDef.maxCharges ?? 3;
     }
     if (utilDef && utilId === 'ammo_pack') {
       // Official human_ammo_pack.object (ammoMax -1, useWeaponFire 0, exp_human_repeater_items):
@@ -5317,6 +5323,7 @@ export class GameWorld {
         unitDamage: itemDef.unitDamage,
         hp: itemDef.hp || 150,
         maxHp: itemDef.maxHp || 150,
+        meleeOnlyVulnerable: itemDef.meleeOnlyVulnerable ?? (itemDef.id === 'democharge'),
       });
       if (u.isPlayer) {
         this.sfx.play('mine_place', 0.26);
@@ -5349,7 +5356,10 @@ export class GameWorld {
       x: plantX,
       y: plantY,
       z: plantZ,
-      armTimer: 0.85,
+      armTimer: typeof itemDef.armDelaySec === 'number'
+        ? itemDef.armDelaySec
+        : (itemDef.id === 'landmine' ? 3.0 : (itemDef.id === 'beast_fire_trap' || itemDef.id === 'motion_sensor' ? 0 : 0.85)),
+      isVolatile: itemDef.isVolatile ?? (itemDef.id === 'landmine' || itemDef.id === 'beast_fire_trap'),
       life: itemDef.duration || 65,
       radius: itemDef.radius || itemDef.visionRadius || 4.5,
       unitDamage: itemDef.unitDamage || 0,
@@ -5447,6 +5457,7 @@ export class GameWorld {
         unitDamage: itemDef.unitDamage || 1400,
         hp: itemDef.hp || 150,
         maxHp: itemDef.maxHp || 150,
+        meleeOnlyVulnerable: itemDef.meleeOnlyVulnerable ?? (itemDef.id === 'democharge'),
       });
       if (u.isPlayer) {
         this.sfx.play('mine_place', 0.26);
@@ -10094,9 +10105,13 @@ export class GameWorld {
         dep.pulseTimer = (dep.pulseTimer || 0) - dt;
         if (dep.pulseTimer <= 0) {
           dep.pulseTimer = 2.0;
-          const spotted = this._findNearestEnemyUnit(dep.team, dep.x, dep.z, dep.radius);
-          if (spotted && (spotted.camoTimer || 0) > 0) {
-            spotted.camoTimer = 0;
+          const sensorRad = dep.radius || 45.0;
+          for (const foe of this.units) {
+            if (foe.dead || foe.inCommanderSeat || foe.team === dep.team) continue;
+            if (dist2D(dep.x, dep.z, foe.x, foe.z) <= sensorRad) {
+              foe.revealedBySensor = Math.max(foe.revealedBySensor || 0, 2.5);
+              if ((foe.camoTimer || 0) > 0) foe.camoTimer = 0;
+            }
           }
         }
         continue;
@@ -10465,11 +10480,22 @@ export class GameWorld {
       if ((u.beastShieldTimer || 0) > 0) u.beastShieldTimer = Math.max(0, u.beastShieldTimer - dt);
       if ((u.halfArmorTimer || 0) > 0) u.halfArmorTimer = Math.max(0, u.halfArmorTimer - dt);
       if ((u.buffManaRegen || 0) > 0) u.buffManaRegen = Math.max(0, u.buffManaRegen - dt);
+      const carriesSixthSense =
+        u.packItemId === 'beast_6thsense' ||
+        u.utilityItemId === 'beast_6thsense' ||
+        u.tacticalItemId === 'beast_6thsense' ||
+        (Array.isArray(u.itemSlots) && u.itemSlots.includes('beast_6thsense'));
+      if (carriesSixthSense) {
+        u.sixthSenseTimer = 9999;
+      }
       if ((u.sixthSenseTimer || 0) > 0) {
-        u.sixthSenseTimer = Math.max(0, u.sixthSenseTimer - dt);
+        if (!carriesSixthSense) u.sixthSenseTimer = Math.max(0, u.sixthSenseTimer - dt);
         if (u.hp < u.maxHp) {
-          u.hp = Math.min(u.maxHp, u.hp + 6.0 * dt);
+          u.hp = Math.min(u.maxHp, u.hp + 3.0 * dt);
         }
+      }
+      if ((u.revealedBySensor || 0) > 0) {
+        u.revealedBySensor = Math.max(0, u.revealedBySensor - dt);
       }
       if ((u.immolateTimer || 0) > 0) {
         u.immolateTimer = Math.max(0, u.immolateTimer - dt);
@@ -12025,7 +12051,7 @@ export class GameWorld {
         const hitDmg = Math.max(1, Math.round((p.baseDamage ?? p.damage) * (p.unitPierce ?? 1.0)));
         for (let di = this.demoCharges.length - 1; di >= 0; di--) {
           const dc = this.demoCharges[di];
-          if (dc.team === p.team) continue;
+          if (dc.team === p.team || dc.meleeOnlyVulnerable) continue;
           const dcSeg = distPointToSeg2D(dc.x, dc.z, p.prevX, p.prevZ, p.x, p.z);
           if (dcSeg.dist <= 0.85 && Math.abs(p.y - (dc.y + 0.35)) <= 0.95) {
             dc.hp = (dc.hp ?? 150) - hitDmg;
@@ -12048,7 +12074,18 @@ export class GameWorld {
           if (dSeg.dist <= 0.75 && Math.abs(p.y - (dep.y + 0.3)) <= 0.85) {
             dep.hp = (dep.hp ?? 40) - hitDmg;
             if (dep.hp <= 0) {
-              this._spawnParticles(dep.x, dep.y + 0.3, dep.z, [1.0, 0.55, 0.2], 6);
+              if (dep.isVolatile && (dep.unitDamage > 0 || dep.bldgDamage > 0)) {
+                const rad = dep.radius || 5.0;
+                this._spawnExplosionFx(dep.x, dep.y + 0.5, dep.z, rad * 0.75, [1.0, 0.56, 0.14], false);
+                for (const u of this.units) {
+                  if (u.dead || u.inCommanderSeat) continue;
+                  if (dist2D(dep.x, dep.z, u.x, u.z) <= rad + u.radius && dep.unitDamage > 0) {
+                    this._damageUnit(u, dep.unitDamage, shooter, false, { isSplash: true });
+                  }
+                }
+              } else {
+                this._spawnParticles(dep.x, dep.y + 0.3, dep.z, [1.0, 0.55, 0.2], 6);
+              }
               this.deployables.splice(di, 1);
             }
             removeProj = true;

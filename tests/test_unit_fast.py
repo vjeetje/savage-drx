@@ -4714,6 +4714,94 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertIn("case 'mortar_bounce':", sfx_js)
         self.assertIn("case 'frostbolt':", sfx_js)
 
+    def test_unit_105_tactical_items_p1_passive_and_deployables(self):
+        """Tactical Items P1 (GAP-04 & GAP-05):
+        (1) beast_6thsense applies passively on spawn (no manual Slot 5 press) with healthMult=1.5; ammo_pack doubles maxAmmo on spawn with 0 charges.
+        (2) democharge meleeOnlyVulnerable ignores ranged projectiles; volatile landmine detonates on destroy; motion_sensor reveals all enemies within 45m."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { TACTICAL_ITEMS, applyOfficialParamsJson } from './src/config.js';
+
+            const params = JSON.parse(readFile('public/assets/params.json'));
+            applyOfficialParamsJson(params);
+
+            const wb = new GameWorld({ mapId: 'eden2', faction: 'beast', mode: 'skirmish' });
+            wb.sfx = { play() {}, playAt() {} };
+            const u6 = wb.spawnWarrior('ally', 'scavenger', false);
+            const uBase = wb.spawnWarrior('ally', 'scavenger', false);
+            u6.packItemId = 'beast_6thsense';
+            wb._applyUnitLevelStats(u6);
+            wb.update(0.05, {});
+            const sixthHpMult = u6.maxHp / uBase.maxHp;
+            const sixthActiveOnSpawn = (u6.sixthSenseTimer || 0) > 100;
+
+            const wh = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            wh.sfx = { play() {}, playAt() {} };
+            wh.sandboxMode = true;
+            const uAmmo = wh.spawnWarrior('ally', 'nomad', false);
+            const uNorm = wh.spawnWarrior('ally', 'nomad', false);
+            uAmmo.personalGold = 20000; uNorm.personalGold = 20000;
+            wh.redeployUnit(uAmmo, 'nomad', null, 'coilrifle', null, 'ammo_pack');
+            wh.redeployUnit(uNorm, 'nomad', null, 'coilrifle', null, null);
+
+            // democharge ignores ranged projectiles (meleeOnlyVulnerable=true)
+            const foe = wh.units.find((u) => !u.dead && u.team !== wh.player.team);
+            wh.demoCharges.push({
+              id: 7701, team: foe.team, x: 20, y: wh.heightAt(20, 20), z: 20,
+              hp: 150, maxHp: 150, fuse: 5, radius: 6, meleeOnlyVulnerable: true,
+            });
+            wh.projectiles.push({
+              id: 7702, ownerId: wh.player.id, team: 'ally', weaponId: 'crossbow',
+              x: 20, y: wh.heightAt(20, 20) + 0.3, z: 20, prevX: 18, prevY: wh.heightAt(20, 20) + 0.3, prevZ: 20,
+              vx: 20, vy: 0, vz: 0, gravity: 0, life: 1.0,
+              baseDamage: 200, damage: 200, unitPierce: 1.0, bldPierce: 1.0, siegePierce: 1.0,
+              splash: 0, hitIds: new Set(), fx: {}, color: [1, 1, 1],
+            });
+            wh._updateProjectiles(0.05);
+            const demoSurvivedRanged = wh.demoCharges.some((d) => d.id === 7701 && d.hp === 150);
+
+            // Volatile landmine detonates when destroyed by ranged shot
+            const victim = wh.units.find((u) => !u.dead && u.team !== wh.player.team);
+            victim.x = 30; victim.z = 30; victim.y = wh.heightAt(30, 30); victim.hp = 600; victim.maxHp = 600;
+            wh.deployables.push({
+              id: 7703, kind: 'landmine', team: foe.team, x: 30.5, y: wh.heightAt(30.5, 30), z: 30,
+              hp: 50, maxHp: 50, life: 30, armTimer: 0, isVolatile: true, radius: 5.0, unitDamage: 200, bldgDamage: 0,
+            });
+            wh.projectiles.push({
+              id: 7704, ownerId: wh.player.id, team: 'ally', weaponId: 'crossbow',
+              x: 30.5, y: wh.heightAt(30.5, 30) + 0.3, z: 30, prevX: 28.5, prevY: wh.heightAt(30.5, 30) + 0.3, prevZ: 30,
+              vx: 20, vy: 0, vz: 0, gravity: 0, life: 1.0,
+              baseDamage: 100, damage: 100, unitPierce: 1.0, bldPierce: 1.0, siegePierce: 1.0,
+              splash: 0, hitIds: new Set(), fx: {}, color: [1, 1, 1],
+            });
+            wh._updateProjectiles(0.05);
+            const volatileBlastHit = victim.hp < 600;
+
+            print(JSON.stringify({
+              sixthHpMult,
+              sixthActiveOnSpawn,
+              ammoDoubled: uAmmo.maxAmmo === uNorm.maxAmmo * 2,
+              ammoPackCharges: uAmmo.utilityCharges,
+              sensorVision: TACTICAL_ITEMS.motion_sensor.visionRadius,
+              landmineArm: TACTICAL_ITEMS.landmine.armDelaySec,
+              fireTrapArm: TACTICAL_ITEMS.beast_fire_trap.armDelaySec,
+              demoSurvivedRanged,
+              volatileBlastHit,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertAlmostEqual(r["sixthHpMult"], 1.5, delta=0.02)
+        self.assertTrue(r["sixthActiveOnSpawn"])
+        self.assertTrue(r["ammoDoubled"])
+        self.assertEqual(r["ammoPackCharges"], 0)
+        self.assertAlmostEqual(r["sensorVision"], 45.0, delta=0.1)
+        self.assertAlmostEqual(r["landmineArm"], 3.0, delta=0.05)
+        self.assertEqual(r["fireTrapArm"], 0)
+        self.assertTrue(r["demoSurvivedRanged"])
+        self.assertTrue(r["volatileBlastHit"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
