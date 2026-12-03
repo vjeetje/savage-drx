@@ -706,6 +706,44 @@ export class SoundEffects {
     this.play(type, scaledVol, pan);
   }
 
+  stopWeaponLoop(type = null) {
+    if (!this._weaponLoops) return;
+    const keys = type ? [type] : Array.from(this._weaponLoops.keys());
+    for (const k of keys) {
+      const entry = this._weaponLoops.get(k);
+      if (entry) {
+        try { entry.src?.stop?.(); } catch {}
+        try { entry.gain?.disconnect?.(); } catch {}
+        this._weaponLoops.delete(k);
+      }
+    }
+  }
+
+  startWeaponLoop(type, volume = 0.22) {
+    if (!this.enabled || !this.ctx || this.ctx.state !== 'running' || !type) return false;
+    if (!this._weaponLoops) this._weaponLoops = new Map();
+    if (this._weaponLoops.has(type)) return true;
+    const buf = typeof this._pickBuffer === 'function' ? this._pickBuffer(type) : null;
+    if (!buf) {
+      this.play(type, volume);
+      return false;
+    }
+    try {
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const gain = this.ctx.createGain();
+      gain.gain.value = Math.max(0, Math.min(1, volume * (this.masterVolume ?? 1.0) * (this.sfxVolume ?? 1.0)));
+      src.connect(gain);
+      gain.connect(this.ctx.destination);
+      src.start(0);
+      this._weaponLoops.set(type, { src, gain });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   play(type, volume = 0.22, pan = 0) {
     if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
     if (

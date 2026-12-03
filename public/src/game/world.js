@@ -3924,12 +3924,15 @@ export class GameWorld {
 
     const hasteMult = (u.ammoHasteTimer || 0) > 0 ? 0.75 : 1.0;
     const baseRangedCd = r.cooldown * hasteMult;
+    // Sub-frame remainder carry-over for continuous 50ms beams (fluxgun, surge) & 64ms streams (blaze, beast_blaze)
+    const cdOverrun = r.isContinuous && (u._rangedCdOverrun || 0) > 0 ? Math.min(baseRangedCd * 0.5, u._rangedCdOverrun) : 0;
+    u._rangedCdOverrun = 0;
     // On live 20Hz (50ms) Silverback64 servers, SV_WeaponFire checks gametime >= nextFireTime on discrete 50ms ticks
     // (empirically verified: beast_fire1 700ms -> ~735ms, beast_heal 850ms -> ~875ms).
     u.rangedCooldown =
       this.drxRemoteActive && !this.isNativeDemo && u === this.player
         ? Math.ceil(baseRangedCd / 0.05 - 1e-6) * 0.05 + 0.025
-        : baseRangedCd;
+        : Math.max(0.01, baseRangedCd - cdOverrun);
     u.lastShotDuration = u.rangedCooldown;
     u.camoTimer = 0;
     u.attackAnim = 0.45;
@@ -3963,9 +3966,12 @@ export class GameWorld {
       u.spinupRatio = clamp((u.spinupRatio || 0) + Math.max(0.25, ((r.cooldown || 0.08) * 1000) / r.spinupTimeMs), 0, 1);
     }
 
-    // Deterministic organic cone weave for continuous flamethrowers (Beast Blaze & Human Incinerator) + Repeater heat spread
+    const fxCfg = r.fx || {};
+    const pellets = Math.max(1, Number(r.pellets) || 1);
+    // Deterministic organic cone weave for single-stream flamethrowers + Repeater heat spread;
+    // skip global base-aim weave when pellets > 1 so multi-pellet patterns stay centered on the crosshair!
     const totalSpread = (r.spread || 0) + heatSpread;
-    if (totalSpread > 0) {
+    if (totalSpread > 0 && pellets === 1) {
       const rightX = dz;
       const rightZ = -dx;
       const rLen = Math.hypot(rightX, rightZ) || 1;
@@ -3985,28 +3991,32 @@ export class GameWorld {
     const baseDx = dx;
     const baseDy = dy;
     const baseDz = dz;
-    const fxCfg = r.fx || {};
-    const pellets = Math.max(1, Number(r.pellets) || 1);
-    const baseRightX = baseDz;
-    const baseRightZ = -baseDx;
-    const baseRLen = Math.hypot(baseRightX, baseRightZ) || 1;
-    const baseRx = baseRightX / baseRLen;
-    const baseRz = baseRightZ / baseRLen;
+    // Full 3D orthonormal right/up basis so steep pitch angles never collapse multi-pellet vertical scatter
+    let refX = 0, refY = 1, refZ = 0;
+    if (Math.abs(baseDy) > 0.96) { refX = 1; refY = 0; refZ = 0; }
+    let baseRx = baseDy * refZ - baseDz * refY;
+    let baseRy = baseDz * refX - baseDx * refZ;
+    let baseRz = baseDx * refY - baseDy * refX;
+    const baseRLen = Math.hypot(baseRx, baseRy, baseRz) || 1;
+    baseRx /= baseRLen; baseRy /= baseRLen; baseRz /= baseRLen;
+    const baseUx = baseRy * baseDz - baseRz * baseDy;
+    const baseUy = baseRz * baseDx - baseRx * baseDz;
+    const baseUz = baseRx * baseDy - baseRy * baseDx;
 
     for (let pi = 0; pi < pellets; pi++) {
       let pdx = baseDx;
       let pdy = baseDy;
       let pdz = baseDz;
       if (pellets > 1) {
-        // Deterministic multi-pellet shotgun spread (e.g. human_scattergun count=12)
-        const cone = r.spread || 0.08;
+        // Centered multi-pellet shotgun spread (pi=0 fires dead-center; remaining pellets fill inner & outer rings)
+        const cone = r.spread || (r.accuracy ? (1 - r.accuracy) * 0.14 : 0.08);
         const ang = (pi / pellets) * Math.PI * 2 + (seq % 7) * 0.41;
-        const ring = 0.35 + 0.65 * ((pi % 3) / 2);
+        const ring = pi === 0 ? 0.0 : 0.28 + 0.72 * (((pi - 1) % 3) / 2);
         const offH = Math.cos(ang) * cone * ring;
-        const offV = Math.sin(ang) * cone * ring * 0.72;
-        pdx += baseRx * offH;
-        pdy += offV;
-        pdz += baseRz * offH;
+        const offV = Math.sin(ang) * cone * ring;
+        pdx += baseRx * offH + baseUx * offV;
+        pdy += baseRy * offH + baseUy * offV;
+        pdz += baseRz * offH + baseUz * offV;
         const pLen = Math.hypot(pdx, pdy, pdz) || 1;
         pdx /= pLen;
         pdy /= pLen;
@@ -10509,7 +10519,13 @@ export class GameWorld {
       }
 
       const hasteMult = (u.ammoHasteTimer || 0) > 0 ? 1.35 : 1.0;
-      if (u.rangedCooldown > 0) u.rangedCooldown = Math.max(0, u.rangedCooldown - dt * hasteMult);
+      if (u.rangedCooldown > 0) {
+        const nextCd = u.rangedCooldown - dt * hasteMult;
+        if (nextCd < 0 && u.equippedWeapon?.isContinuous) {
+          u._rangedCdOverrun = Math.min(0.04, -nextCd);
+        }
+        u.rangedCooldown = Math.max(0, nextCd);
+      }
       if (u.meleeCooldown > 0) u.meleeCooldown -= dt;
       if ((u.comboExhaustTimer || 0) > 0) {
         u.comboExhaustTimer = Math.max(0, u.comboExhaustTimer - dt);

@@ -5190,6 +5190,48 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertIn('"p_jumpStaminaCost":', srv_py)
         self.assertIn('"p_sprintRegainDelay":', srv_py)
 
+    def test_unit_113_round5_multipellets_beams_and_sfx_loops(self):
+        """Round 5 Batch 2:
+        (1) Multi-pellet scattergun fires center pellet (pi=0) dead-on crosshair with 3D orthonormal scatter (no off-crosshair weave or hollow ring).
+        (2) Continuous beam sub-frame cooldown carry-over (_rangedCdOverrun) reduces next shot cooldown cleanly.
+        (3) sfx.js exposes startWeaponLoop/stopWeaponLoop for continuous/charge weapons."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { WEAPON_DEFS } from './src/config.js';
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            const p = w.player;
+            p.equippedWeapon = WEAPON_DEFS.scattergun;
+            p.ammo = 12; p.activeSlot = 2; p.rangedCooldown = 0;
+            w.projectiles = [];
+            w.fireRanged(p, 0, 0, 1);
+            const firstProj = w.projectiles[0];
+            const firstDirLen = Math.hypot(firstProj.vx, firstProj.vy, firstProj.vz) || 1;
+            const centerDot = firstProj.vz / firstDirLen;
+
+            // Continuous beam overrun carry-over
+            p.equippedWeapon = WEAPON_DEFS.fluxgun;
+            p.ammo = 250; p.rangedCooldown = 0; p._rangedCdOverrun = 0.015;
+            w.fireRanged(p, 0, 0, 1);
+            const carriedCd = p.rangedCooldown;
+
+            print(JSON.stringify({
+              pelletCount: w.projectiles.length - 1,
+              centerDot,
+              carriedCd,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(r["pelletCount"], 12)
+        self.assertGreater(r["centerDot"], 0.999, "Pellet 0 must fire dead-center on crosshair (no hollow ring or base weave)")
+        self.assertAlmostEqual(r["carriedCd"], 0.035, delta=0.005, msg="Continuous beam must carry over sub-frame cooldown overrun")
+
+        sfx_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "audio" / "sfx.js").read_text()
+        self.assertIn("startWeaponLoop(", sfx_js)
+        self.assertIn("stopWeaponLoop(", sfx_js)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
