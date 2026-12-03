@@ -2878,6 +2878,10 @@ export class HUDController {
       this.selectedPackId = world.player.packItemId
         ? sanitizeItemForFaction(world.player.packItemId, world.allyFaction, 'pack')
         : null;
+      const pSlots = Array.isArray(world.player.itemSlots)
+        ? world.player.itemSlots
+        : [this.selectedUtilityId, this.selectedItemId, this.selectedPackId];
+      this.selectedItemSlots = [pSlots[0] || null, pSlots[1] || null, pSlots[2] || null];
     }
     this.els.loadoutModal.classList.remove('hidden');
     this.refreshLoadout(world);
@@ -2985,6 +2989,13 @@ export class HUDController {
       reqEl.dataset.requestObj = wDef.objectKey || wId;
       reqEl.textContent = 'Request';
       btn.appendChild(reqEl);
+      let ammoBadge = null;
+      if ((wDef.maxAmmo || 0) > 0 && !(wDef.manaCost > 0)) {
+        ammoBadge = document.createElement('span');
+        ammoBadge.className = 'gear-chip-ammo';
+        ammoBadge.textContent = String(wDef.maxAmmo);
+        btn.appendChild(ammoBadge);
+      }
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
         if (btn.dataset.unaffordable === '1') {
@@ -3387,19 +3398,23 @@ export class HUDController {
       ref.btn.classList.toggle('active', !ref.btn.disabled && ref.btn.dataset.unaffordable !== '1' && this.selectedWeaponId === ref.wId);
     }
 
-    // 3. Sync Slot [3] Utility Items, Slot [4] Tactical Items & Slot [5] Pack Items (tech-tree gated)
-    this.selectedUtilityId = this.selectedUtilityId
-      ? sanitizeItemForFaction(this.selectedUtilityId, world.allyFaction, 'utility')
-      : null;
-    this.selectedItemId = this.selectedItemId
-      ? sanitizeItemForFaction(this.selectedItemId, world.allyFaction, 'tactical')
-      : null;
-    this.selectedPackId = this.selectedPackId
-      ? sanitizeItemForFaction(this.selectedPackId, world.allyFaction, 'pack')
-      : null;
-    const curUtilId = p.utilityItemId ? sanitizeItemForFaction(p.utilityItemId, world.allyFaction, 'utility') : null;
-    const curTactId = p.tacticalItemId ? sanitizeItemForFaction(p.tacticalItemId, world.allyFaction, 'tactical') : null;
-    const curPackId = p.packItemId ? sanitizeItemForFaction(p.packItemId, world.allyFaction, 'pack') : null;
+    // 3. Sync Slot [3]-[5] Free-Form Items (validate faction ownership only; do not clobber cross-category slots)
+    const validFacItem = (id) => (id && TACTICAL_ITEMS[id]?.faction === world.allyFaction ? id : null);
+    if (!Array.isArray(this.selectedItemSlots) || this.selectedItemSlots.length < 3) {
+      this.selectedItemSlots = [
+        validFacItem(this.selectedUtilityId),
+        validFacItem(this.selectedItemId),
+        validFacItem(this.selectedPackId),
+      ];
+    } else {
+      this.selectedItemSlots = this.selectedItemSlots.map(validFacItem);
+    }
+    this.selectedUtilityId = this.selectedItemSlots[0];
+    this.selectedItemId = this.selectedItemSlots[1];
+    this.selectedPackId = this.selectedItemSlots[2];
+    const curUtilId = validFacItem(p.utilityItemId);
+    const curTactId = validFacItem(p.tacticalItemId);
+    const curPackId = validFacItem(p.packItemId);
 
     const isItemAvailable = (itemDef) => {
       if (!itemDef) return false;
@@ -3926,7 +3941,7 @@ export class HUDController {
     this._setText(this.els.teamGold, String(Math.floor(ally.gold)));
     this._setText(this.els.teamRedstone, String(Math.floor(ally.redstone)));
     if (Array.isArray(this.els.teamPools)) {
-      const pools = world.isNativeDemo && Array.isArray(ally.resourcePools) ? ally.resourcePools : null;
+      const pools = Array.isArray(ally.resourcePools) ? ally.resourcePools : null;
       const poolUrls = world.allyFaction === 'beast'
         ? ['/assets/gui/pool_fire.png', '/assets/gui/pool_strata.png', '/assets/gui/pool_entropy.png']
         : ['/assets/gui/pool_chemical.png', '/assets/gui/pool_electric.png', '/assets/gui/pool_magnetic.png'];
@@ -4389,7 +4404,7 @@ export class HUDController {
     const effXpCur = pov ? sbXpCur : xpCur;
     const effXpSpan = pov ? sbXpSpan : xpSpan;
     this._setBar(this.els.hudStairManaBar, effXpCur, effXpSpan);
-    if (p.faction === 'beast' && pov) {
+    if (p.faction === 'beast') {
       this._setText(this.els.hudStairXpNum, String(Math.floor(manaVal)));
       this._setBar(this.els.hudStairXpBar, manaVal, manaMax);
     } else {
@@ -4606,7 +4621,10 @@ export class HUDController {
                 ? 'Hold Charge'
                 : '1P Ranged'
       );
-      setSlotCount(this.els.slot2Count, '');
+      const slot2AmmoBadge = wep && (wep.maxAmmo || 0) > 0 && !(wep.manaCost > 0) && (p.ammo || 0) > 0
+        ? String(Math.floor(p.ammo))
+        : '';
+      setSlotCount(this.els.slot2Count, slot2AmmoBadge);
       setSlotCd(this.els.slot2Btn, wep?.cooldown ? (p.rangedCooldown || 0) / wep.cooldown : 0);
       if (this.els.slot2Btn && wep) {
         const t2 = `[2] ${wep.name} (${wep.damage || 0} dmg • ${wep.cost ? `${wep.cost}g` : 'Starter'})`;
@@ -4631,16 +4649,17 @@ export class HUDController {
       const pItem = TACTICAL_ITEMS[safePackId] || getFactionItems(p.faction, 'pack')[0];
       const pCharges = Math.max(0, p.packCharges ?? (pItem ? pItem.charges || 1 : 0));
 
+      const fmtSlotCount = (it, chg) => (it && !it.isPassive && chg > 0 ? String(chg) : '');
       const canonicalSlotModels = {
         3: uItem
           ? {
               iconKey: uItem.iconKey,
-              name: `${uItem.name} x${uCharges}`,
-              sub: uCharges <= 0 ? 'Empty' : p.kitCooldown > 0 ? `${Math.ceil(p.kitCooldown)}s CD` : 'Ready',
-              count: String(uCharges),
+              name: uItem.isPassive ? uItem.name : `${uItem.name} x${uCharges}`,
+              sub: uItem.isPassive ? 'Passive' : (uCharges <= 0 ? 'Empty' : p.kitCooldown > 0 ? `${Math.ceil(p.kitCooldown)}s CD` : 'Ready'),
+              count: fmtSlotCount(uItem, uCharges),
               cdFrac: uItem.cooldown ? (p.kitCooldown || 0) / uItem.cooldown : 0,
-              tip: `${uItem.name} (x${uCharges} • ${uItem.cost || 0}g • ${uItem.cooldown || 8}s CD • RMB Drop • Shift+Click Swap)`,
-              empty: uCharges <= 0,
+              tip: `${uItem.name} (${uItem.isPassive ? 'Passive' : `x${uCharges}`} • ${uItem.cost || 0}g • RMB Drop • Shift+Click Swap)`,
+              empty: !uItem.isPassive && uCharges <= 0,
             }
           : {
               iconKey: p.def.kit.iconKey,
@@ -4653,25 +4672,25 @@ export class HUDController {
             },
         4: {
           iconKey: tItem ? tItem.iconKey : null,
-          name: tItem ? `${tItem.name} x${tCharges}` : 'Tactical',
-          sub: tCharges <= 0 ? 'Empty' : p.itemCooldown > 0 ? `${Math.ceil(p.itemCooldown)}s CD` : 'Ready',
-          count: tItem ? String(tCharges) : '',
+          name: tItem ? (tItem.isPassive ? tItem.name : `${tItem.name} x${tCharges}`) : 'Tactical',
+          sub: tItem?.isPassive ? 'Passive' : (tCharges <= 0 ? 'Empty' : p.itemCooldown > 0 ? `${Math.ceil(p.itemCooldown)}s CD` : 'Ready'),
+          count: fmtSlotCount(tItem, tCharges),
           cdFrac: tItem?.cooldown ? (p.itemCooldown || 0) / tItem.cooldown : 0,
           tip: tItem
-            ? `${tItem.name} (x${tCharges} • ${tItem.cost || 0}g • ${tItem.cooldown || 10}s CD • RMB Drop • Shift+Click Swap)`
+            ? `${tItem.name} (${tItem.isPassive ? 'Passive' : `x${tCharges}`} • ${tItem.cost || 0}g • RMB Drop • Shift+Click Swap)`
             : 'Tactical Slot',
-          empty: !tItem || tCharges <= 0,
+          empty: !tItem || (!tItem.isPassive && tCharges <= 0),
         },
         5: {
           iconKey: pItem ? pItem.iconKey : null,
-          name: pItem ? `${pItem.name} x${pCharges}` : 'Pack',
-          sub: pCharges <= 0 ? 'Empty' : (p.packCooldown || 0) > 0 ? `${Math.ceil(p.packCooldown)}s CD` : 'Ready',
-          count: pItem ? String(pCharges) : '',
+          name: pItem ? (pItem.isPassive ? pItem.name : `${pItem.name} x${pCharges}`) : 'Pack',
+          sub: pItem?.isPassive ? 'Passive' : (pCharges <= 0 ? 'Empty' : (p.packCooldown || 0) > 0 ? `${Math.ceil(p.packCooldown)}s CD` : 'Ready'),
+          count: fmtSlotCount(pItem, pCharges),
           cdFrac: pItem?.cooldown ? (p.packCooldown || 0) / pItem.cooldown : 0,
           tip: pItem
-            ? `${pItem.name} (x${pCharges} • ${pItem.cost || 0}g • ${pItem.cooldown || 14}s CD • RMB Drop • Shift+Click Swap)`
+            ? `${pItem.name} (${pItem.isPassive ? 'Passive' : `x${pCharges}`} • ${pItem.cost || 0}g • RMB Drop • Shift+Click Swap)`
             : 'Pack Slot',
-          empty: !pItem || pCharges <= 0,
+          empty: !pItem || (!pItem.isPassive && pCharges <= 0),
         },
       };
 

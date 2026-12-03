@@ -1420,7 +1420,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 
 .loadout-inv-count {
   position: absolute;
-  top: 2px;
+  bottom: 2px;
   right: 4px;
   font-size: 10px;
   font-weight: 900;
@@ -4470,6 +4470,22 @@ body.demo-replay-mode .warrior-right-dock {
 
 #loadout-modal .gear-request-overlay:hover {
   background: rgba(180, 83, 9, 0.98);
+}
+
+#loadout-modal .gear-chip-ammo,
+#loadout-modal .gear-chip-stock {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fde047;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+#loadout-modal .gear-chip-stock.out-of-stock {
+  color: #f87171;
 }
 
 #unit-pending-request-panel {

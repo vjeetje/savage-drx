@@ -4802,6 +4802,22 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertTrue(r["demoSurvivedRanged"])
         self.assertTrue(r["volatileBlastHit"])
 
+    def test_unit_106_loadout_and_live_hud_p1_parity(self):
+        """Loadout & Live HUD P1s (GAP-02, GAP-03, GAP-04, GAP-05):
+        (1) Free-form item slots 3-5 are not clobbered by category sanitizer & initialize on openLoadout.
+        (2) Weapon starting-ammo badges (.gear-chip-ammo), bottom-right .loadout-inv-count, Slot 2 ammo badge, passive/0-charge badge suppression.
+        (3) Beast Mana visible in live play (not gated on && pov) and resourcePools un-gated from isNativeDemo."""
+        root = Path(__file__).resolve().parents[1]
+        hud_js = (root / "public" / "src" / "ui" / "hud.js").read_text()
+        styles_css = (root / "public" / "styles.css").read_text()
+        self.assertIn("gear-chip-ammo", hud_js)
+        self.assertIn("gear-chip-ammo", styles_css)
+        self.assertIn("bottom: 2px;", styles_css)
+        self.assertIn("const validFacItem =", hud_js)
+        self.assertIn("const fmtSlotCount = (it, chg) => (it && !it.isPassive && chg > 0 ? String(chg) : '');", hud_js)
+        self.assertIn("if (p.faction === 'beast') {", hud_js)
+        self.assertIn("const pools = Array.isArray(ally.resourcePools) ? ally.resourcePools : null;", hud_js)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
