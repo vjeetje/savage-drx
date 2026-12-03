@@ -4640,6 +4640,80 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertEqual(r["savageTier"], 2)
         self.assertEqual(r["blazeReq2"], "beast_fire1")
 
+    def test_unit_104_weapons_p1_splash_bounce_sfx_flags(self):
+        """WEP-002, WEP-003, WEP-004:
+        (1) Splash radius hydrated from params.json (discharger=0, frostbolt=0, fireball=2.1m) + damageFlags hydrated.
+        (2) Fuse-expired splash projectiles detonate via _explodeProjectile; terrain bounce gated on hitWorld==='bounce'.
+        (3) Self-splash damages shooter when '-self_none'; camHitPitch applied to victim instead of attacker; distinct SFX cues."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { WEAPON_DEFS, applyOfficialParamsJson } from './src/config.js';
+
+            const params = JSON.parse(readFile('public/assets/params.json'));
+            applyOfficialParamsJson(params);
+
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            const p = w.player;
+            const foe = w.units.find((u) => !u.dead && u.team !== p.team);
+            foe.x = p.x + 2.0; foe.z = p.z; foe.y = w.heightAt(foe.x, foe.z);
+            foe.hp = 500; foe.maxHp = 500; foe.camHitPitch = 0; p.camHitPitch = 0;
+
+            // (1) camHitPitch on victim, not attacker
+            w._damageUnit(foe, 40, p, false);
+            const attackerPitch = p.camHitPitch;
+            const victimPitch = foe.camHitPitch;
+
+            // (2) Fuse-expiry detonation & self-splash
+            p.hp = 250; p.maxHp = 250;
+            w.projectiles.push({
+              id: 8801, ownerId: p.id, team: p.team, weaponId: 'mortar',
+              x: p.x + 0.5, y: p.y + 1.0, z: p.z, prevX: p.x, prevY: p.y + 1.0, prevZ: p.z,
+              vx: 0, vy: 0, vz: 0, gravity: 0, life: 0.01,
+              baseDamage: 120, damage: 120, unitPierce: 1.0, bldPierce: 1.0, siegePierce: 1.0,
+              splash: 5.0, hitWorld: 'bounce', bounce: 0.6, bouncesLeft: 3,
+              damageFlags: ['-self_none'], hitIds: new Set(), fx: {}, color: [1, 0.5, 0.2],
+            });
+            w._updateProjectiles(0.05);
+            const selfSplashHit = p.hp < 250;
+
+            // (3) Tempest (hitWorld='die', bounce=0.8) must NOT bounce off terrain
+            const gy = w.heightAt(p.x + 15, p.z);
+            w.projectiles.push({
+              id: 8802, ownerId: p.id, team: p.team, weaponId: 'tempest',
+              x: p.x + 15, y: gy - 0.1, z: p.z, prevX: p.x + 15, prevY: gy + 1.0, prevZ: p.z,
+              vx: 0, vy: -8, vz: 0, gravity: 10, life: 2.0,
+              baseDamage: 50, damage: 50, unitPierce: 1.0, bldPierce: 1.0, siegePierce: 1.0,
+              splash: 3.0, hitWorld: 'die', bounce: 0.8, bouncesLeft: 3,
+              damageFlags: ['-self_none'], hitIds: new Set(), fx: {}, color: [0.6, 0.3, 1.0],
+            });
+            w._updateProjectiles(0.05);
+            const tempestStillAlive = w.projectiles.some((pr) => pr.id === 8802);
+
+            print(JSON.stringify({
+              disSplash: WEAPON_DEFS.discharger.splash,
+              frostSplash: WEAPON_DEFS.frostbolt.splash,
+              fireballSplash: WEAPON_DEFS.fireball.splash,
+              hasDmgFlags: Array.isArray(WEAPON_DEFS.mortar.damageFlags) && WEAPON_DEFS.mortar.damageFlags.length > 0,
+              attackerPitch, victimPitch, selfSplashHit, tempestStillAlive,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(r["disSplash"], 0)
+        self.assertEqual(r["frostSplash"], 0)
+        self.assertAlmostEqual(r["fireballSplash"], 2.1, delta=0.05)
+        self.assertTrue(r["hasDmgFlags"])
+        self.assertEqual(r["attackerPitch"], 0)
+        self.assertGreater(r["victimPitch"], 0)
+        self.assertTrue(r["selfSplashHit"], "Fuse-expired splash projectile must detonate and apply self-splash")
+        self.assertFalse(r["tempestStillAlive"], "Tempest with hitWorld='die' must detonate instead of bouncing")
+
+        sfx_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "audio" / "sfx.js").read_text()
+        self.assertIn("case 'mortar_bounce':", sfx_js)
+        self.assertIn("case 'frostbolt':", sfx_js)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

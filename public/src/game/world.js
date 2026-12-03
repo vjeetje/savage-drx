@@ -3994,6 +3994,7 @@ export class GameWorld {
         bounce: Number(r.bounce || 0),
         bouncesLeft: Number(r.bounce || 0) > 0 ? 3 : 0,
         hitWorld: r.hitWorld || (Number(r.bounce || 0) > 0 ? 'bounce' : 'die'),
+        damageFlags: Array.isArray(r.damageFlags) ? r.damageFlags : [],
         baseDamage: r.damage > 0 ? Math.max(1, Math.round(r.damage * dmgMult)) : 0,
         damage: r.damage > 0 ? Math.max(1, Math.round(r.damage * (r.unitPierce ?? 1.0) * dmgMult)) : 0,
         unitPierce: r.unitPierce ?? 1.0,
@@ -5662,7 +5663,9 @@ export class GameWorld {
     if (attacker && attacker.isPlayer) {
       this.hitmarkerTimer = 0.14;
       if (!wasBlocked) {
-        attacker.camHitPitch = Math.min(0.08, (attacker.camHitPitch || 0) + 0.032);
+        if (target) {
+          target.camHitPitch = Math.min(0.14, (target.camHitPitch || 0) + 0.032);
+        }
         this.sfx.play('hitmarker', 0.2);
         this.addFloatingText(
           target.x,
@@ -6233,7 +6236,8 @@ export class GameWorld {
         });
       }
     } else if (fxCfg.beamFx === 'electric_arc' || fxCfg.beamFx === 'flux_stream') {
-      const reach = fxCfg.beamFx === 'flux_stream' ? 18.5 : 16.5;
+      const fluxReach = r?.speed && r?.fuseSeconds ? clamp(r.speed * r.fuseSeconds, 6, 35) : 11.25;
+      const reach = fxCfg.beamFx === 'flux_stream' ? fluxReach : 16.5;
       const life = fxCfg.beamFx === 'flux_stream' ? 0.085 : 0.14 + 0.10 * chargeRatio;
       this.beams.push({
         x0: sx,
@@ -6269,13 +6273,14 @@ export class GameWorld {
         maxLife: 0.13,
       });
     } else if (fxCfg.beamFx === 'entropy_stream') {
+      const surgeReach = r?.speed && r?.fuseSeconds ? clamp(r.speed * r.fuseSeconds, 10, 35) : 30.0;
       this.beams.push({
         x0: sx,
         y0: sy,
         z0: sz,
-        x1: sx + dx * 20.0,
-        y1: sy + dy * 20.0,
-        z1: sz + dz * 20.0,
+        x1: sx + dx * surgeReach,
+        y1: sy + dy * surgeReach,
+        z1: sz + dz * surgeReach,
         width: 0.36,
         sprite: 'beam_entropy',
         color: [0.74, 0.46, 1.0, 0.92],
@@ -11723,6 +11728,10 @@ export class GameWorld {
       const p = this.projectiles[i];
       p.life -= dt;
       if (p.life <= 0) {
+        if (!p.isRemoteProjectile && p.splash > 0) {
+          const expShooter = this.units.find((u) => u.id === p.ownerId) || null;
+          this._explodeProjectile(p, expShooter);
+        }
         this.projectiles.splice(i, 1);
         continue;
       }
@@ -12125,14 +12134,17 @@ export class GameWorld {
       if (!removeProj && p.y <= this.heightAt(p.x, p.z)) {
         const gY = this.heightAt(p.x, p.z);
         p.y = gY;
-        if ((p.bounce || 0) > 0 && (p.bouncesLeft || 0) > 0 && Math.abs(p.vy) > 1.8) {
-          // Official game64.so projectile terrain bounce (human_mortar 0.6, beast_entropy3 0.8, summoner 0.5, boulder 0.6)
+        if (p.hitWorld === 'bounce' && (p.bounce || 0) > 0 && (p.bouncesLeft || 0) > 0 && Math.abs(p.vy) > 1.8) {
+          // Official game64.so projectile terrain bounce (only when hitWorld === 'bounce': mortar 0.6, summoner 0.5, boulder 0.6)
           p.vy = Math.abs(p.vy) * p.bounce;
           p.vx *= 0.82;
           p.vz *= 0.82;
           p.bouncesLeft -= 1;
           p.y = gY + 0.06;
           this._spawnParticles(p.x, gY + 0.1, p.z, [0.76, 0.72, 0.64], 4);
+          if (typeof this.sfx?.playAt === 'function') {
+            this.sfx.playAt('mortar_bounce', p.x, p.z, 0.18, 48);
+          }
         } else {
           if (p.splash > 0) {
             this._explodeProjectile(p, shooter);
@@ -12187,19 +12199,28 @@ export class GameWorld {
     }
     if (rawBaseDmg <= 0) return;
 
+    const dFlags = Array.isArray(p.damageFlags) ? p.damageFlags : [];
+    const hasDmgFlag = (tok) => dFlags.includes(tok) || dFlags.includes('+' + tok);
+    const noFalloff = Boolean(p.noFalloff || hasDmgFlag('no_falloff'));
+    const noSelfSplash = hasDmgFlag('self_none');
+    const selfHalf = hasDmgFlag('self_half');
+
     for (const target of this.units) {
-      if (target.dead || target.inCommanderSeat || target.team === p.team) continue;
+      if (target.dead || target.inCommanderSeat) continue;
+      const isSelf = Boolean(shooter && target.id === shooter.id);
+      if (target.team === p.team && (!isSelf || noSelfSplash)) continue;
       const hbox = getUnitHitbox3D(target);
       const dH = hbox ? Math.max(0, pointToOBBSignedDist2D(p.x, p.z, hbox)) : dist2D(p.x, p.z, target.x, target.z);
       const dV = hbox ? (p.y < hbox.minY ? hbox.minY - p.y : p.y > hbox.maxY ? p.y - hbox.maxY : 0) : Math.abs(p.y - (target.y || 0));
       const d3 = Math.hypot(dH, dV);
       if (d3 <= p.splash + (hbox ? 0.1 : target.radius)) {
-        if (p.slowDuration > 0) target.slowTimer = Math.max(target.slowTimer, p.slowDuration);
-        const falloff = p.noFalloff ? 1.0 : clamp(1.0 - d3 / blastRadius, 0.15, 1.0);
+        if (!isSelf && p.slowDuration > 0) target.slowTimer = Math.max(target.slowTimer, p.slowDuration);
+        const falloff = noFalloff ? 1.0 : clamp(1.0 - d3 / blastRadius, 0.15, 1.0);
         const pierce = target.def?.isSiege ? (p.siegePierce ?? 1.0) : (p.unitPierce ?? 1.0);
-        const unitDmg = Math.max(4, Math.round(rawBaseDmg * pierce * falloff));
+        const selfMult = isSelf ? (selfHalf ? 0.5 : 1.0) : 1.0;
+        const unitDmg = Math.max(4, Math.round(rawBaseDmg * pierce * falloff * selfMult));
         this._damageUnit(target, unitDmg, shooter, false, { isSplash: true });
-        this._applyWeaponOnHitEffects(shooter, target, p, unitDmg);
+        if (!isSelf) this._applyWeaponOnHitEffects(shooter, target, p, unitDmg);
       }
     }
     for (const npc of this.npcs) {

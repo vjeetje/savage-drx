@@ -778,28 +778,61 @@ export class SoundEffects {
         this._noise(now, 0.20, 780, volume * 1.05);
         break;
       case 'crossbow':
+        this._tone(now, 'triangle', 420, 140, 0.08, volume * 0.82);
+        break;
       case 'repeater':
-        this._tone(now, 'triangle', 380, 115, 0.085, volume * 0.8);
+        this._tone(now, 'sawtooth', 310, 95, 0.055, volume * 0.72);
+        this._noise(now, 0.05, 1400, volume * 0.55);
         break;
       case 'coil':
+        this._tone(now, 'sawtooth', 1240, 260, 0.14, volume * 0.85);
+        break;
       case 'flux':
+        this._tone(now, 'sine', 720, 480, 0.09, volume * 0.65);
+        break;
       case 'discharger':
+        this._tone(now, 'sawtooth', 1050, 180, 0.16, volume * 0.85);
+        this._noise(now, 0.10, 1900, volume * 0.55);
+        break;
       case 'lightning':
+        this._tone(now, 'sawtooth', 1480, 140, 0.22, volume * 0.92);
+        this._noise(now, 0.18, 2200, volume * 0.75);
+        break;
       case 'tempest':
+        this._tone(now, 'triangle', 640, 135, 0.24, volume * 0.85);
+        this._noise(now, 0.20, 1100, volume * 0.65);
+        break;
       case 'heal_staff':
-        this._tone(now, 'sawtooth', 980, 190, 0.12, volume * 0.72);
+        this._tone(now, 'sine', 660, 990, 0.18, volume * 0.62);
         break;
       case 'spit':
+        this._tone(now, 'sine', 480, 185, 0.11, volume * 0.75);
+        break;
       case 'frostbolt':
-        this._tone(now, 'sine', 560, 155, 0.1, volume * 0.75);
+        this._tone(now, 'triangle', 920, 310, 0.12, volume * 0.78);
         break;
       case 'fire':
+        this._noise(now, 0.11, 1050, volume * 0.65);
+        break;
       case 'blaze':
+        this._noise(now, 0.15, 780, volume * 0.78);
+        this._tone(now, 'sawtooth', 160, 90, 0.12, volume * 0.45);
+        break;
       case 'fireball':
-        this._noise(now, 0.12, 950, volume * 0.68);
+        this._tone(now, 'sine', 240, 65, 0.22, volume * 0.92);
+        this._noise(now, 0.18, 920, volume * 0.82);
         break;
       case 'mortar':
+        this._tone(now, 'sine', 135, 32, 0.30, volume * 1.18);
+        this._noise(now, 0.24, 420, volume * 0.92);
+        break;
+      case 'mortar_bounce':
+        this._tone(now, 'triangle', 190, 70, 0.09, volume * 0.75);
+        break;
       case 'pulsecannon':
+        this._tone(now, 'sawtooth', 260, 58, 0.26, volume * 1.12);
+        this._noise(now, 0.18, 860, volume * 0.85);
+        break;
       case 'ballista_fire':
       case 'catapult_fire':
         this._tone(now, 'sine', 145, 34, 0.3, volume * 1.2);

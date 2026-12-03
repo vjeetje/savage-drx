@@ -4459,6 +4459,13 @@ export function applyOfficialParamsJson(data) {
       if (typeof o.continuous === 'number') wDef.isContinuous = o.continuous === 1;
       if (typeof o.overheatTime === 'number' && o.overheatTime >= 0) wDef.overheatTimeMs = o.overheatTime;
       if (typeof o.hitWorld === 'string' && o.hitWorld) wDef.hitWorld = o.hitWorld;
+      const wRadMax = pickRangeVal(o.radius, 1);
+      if (typeof wRadMax === 'number' && wRadMax >= 0) {
+        wDef.splash = Number((wRadMax * 0.05).toFixed(2));
+      }
+      if (Array.isArray(o.damageFlags)) {
+        wDef.damageFlags = o.damageFlags.slice();
+      }
       if (wId === 'scepter_heal' || wId === 'spore_heal') {
         if (typeof o.damage === 'number') wDef.damage = o.damage;
       }
