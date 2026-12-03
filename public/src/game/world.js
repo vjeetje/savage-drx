@@ -3630,6 +3630,11 @@ export class GameWorld {
           if (powerId === 'human_magnetic_shield' || powerId === 'beast_fire_shield') {
             u.buffShield = Math.max(u.buffShield || 0, durSec);
             u.shieldType = powerId;
+            if (powerId === 'human_magnetic_shield') {
+              u.magShieldTimer = Math.max(u.magShieldTimer || 0, durSec);
+            } else {
+              u.beastShieldTimer = Math.max(u.beastShieldTimer || 0, durSec);
+            }
           } else if (powerId === 'beast_recharge') {
             if ((u.maxMana || 0) > 0) u.mana = Math.min(u.maxMana, (u.mana || 0) + (offUp.manaRestore || 60));
           } else if (powerId === 'beast_guardian_health') {
@@ -7864,6 +7869,7 @@ export class GameWorld {
       z: Number(entry.z) || 0,
       vyImpulse: Number(entry.vyImpulse) > 0.1 ? Number(entry.vyImpulse) : 0,
       onGround: entry.onGround === undefined ? null : Boolean(entry.onGround),
+      sprinting: Boolean(entry.sprinting),
     });
     if (this._drxInputHistory.length > 128) {
       this._drxInputHistory.splice(0, this._drxInputHistory.length - 128);
@@ -11742,6 +11748,8 @@ export class GameWorld {
           const awayX = npc.x + (npc.x - target.x);
           const awayZ = npc.z + (npc.z - target.z);
           this._steerTowards(npc, awayX, awayZ, 0.5, dt);
+          npc.y = this.heightAt(npc.x, npc.z);
+          this._stepEntityAnim(npc, dt);
           continue;
         }
         const dx = target.x - npc.x;

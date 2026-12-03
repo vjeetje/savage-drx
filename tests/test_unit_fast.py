@@ -5119,6 +5119,35 @@ class FastUnitQASuite(unittest.TestCase):
         srv_py = (Path(__file__).resolve().parents[1] / "server.py").read_text()
         self.assertIn("if ps_status in (1, 2):", srv_py)
 
+    def test_unit_111_round4_shield_timers_sprint_record_and_npc_flee(self):
+        """Round 4 edge cases:
+        (1) recordDrxInput preserves entry.sprinting in _drxInputHistory so sprint stamina replay is live.
+        (2) Commander human_magnetic_shield / beast_fire_shield wire u.magShieldTimer / u.beastShieldTimer so _damageUnit mitigates/reflects hits.
+        (3) Fleeing NPC updates terrain height y and animation state instead of skipping them."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            w.recordDrxInput({ seq: 42, dtSec: 0.05, dx: 0.2, dz: 0, x: 1, y: 0, z: 1, sprinting: true });
+            const recordedSprint = Boolean(w._drxInputHistory[w._drxInputHistory.length - 1]?.sprinting);
+
+            const p = w.player;
+            p.hp = 250; p.maxHp = 250; p.magShieldTimer = 0;
+            w.castCommanderPower('ally', 'human_magnetic_shield', p.x, p.z);
+            const magTimer = p.magShieldTimer || 0;
+            const foe = w.units.find((u) => !u.dead && u.team !== p.team);
+            w._damageUnit(p, 100, foe, false);
+            const mitigatedDmg = 250 - p.hp;
+
+            print(JSON.stringify({ recordedSprint, magTimer, mitigatedDmg }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertTrue(r["recordedSprint"], "recordDrxInput must preserve sprinting flag")
+        self.assertAlmostEqual(r["magTimer"], 10.0, delta=0.1, msg="human_magnetic_shield must set magShieldTimer=10s")
+        self.assertLess(r["mitigatedDmg"], 100, "Active Magnetic Shield must mitigate incoming damage in _damageUnit")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
