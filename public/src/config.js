@@ -320,7 +320,8 @@ export const WEAPON_DEFS = {
     maxAmmo: 20,
     speed: 33.35, // velocity 667 * 0.05
     gravity: 0.0, // human_discharger.object gravity = 0.0
-    splash: 2.0,
+    splash: 0.0,
+    damageFlags: ['+energy'],
     pierce: false,
     slowDuration: 0,
     color: [0.35, 0.88, 1.0],
@@ -483,10 +484,11 @@ export const WEAPON_DEFS = {
     speedPenalty: 0.90,
     cooldown: 0.12,
     maxAmmo: 110,
-    spinupTimeMs: 120,
-    spindownTimeMs: 200,
-    overheatTimeMs: 1800,
-    cooldownTimeMs: 1200,
+    spinupTimeMs: 0,
+    spindownTimeMs: 0,
+    overheatTimeMs: 0,
+    cooldownTimeMs: 0,
+    damageFlags: ['+no_reaction'],
     heatFlags: ['accuracy', 'inverse'], // human_repeater.object heatFlags +accuracy +inverse
     heatPerShot: 0.14,
     heatCoolRate: 0.45,
@@ -567,11 +569,13 @@ export const WEAPON_DEFS = {
     speedPenalty: 0.90,
     cooldown: 0.05,
     maxAmmo: 250,
-    spinupTimeMs: 150,
-    overheatTimeMs: 1600,
-    cooldownTimeMs: 1000,
-    heatPerShot: 0.035,
+    isContinuous: true,
+    spinupTimeMs: 0,
+    overheatTimeMs: 0,
+    cooldownTimeMs: 0,
+    heatPerShot: 0,
     heatCoolRate: 0.55,
+    damageFlags: ['+energy'],
     speed: 25,
     gravity: 0.0,
     fuseSeconds: 0.45,
@@ -1071,7 +1075,8 @@ export const WEAPON_DEFS = {
     cooldown: 1.00, // beast_strata1.object refreshTime = 1000ms
     speed: 45, // velocity 900 * 0.05
     gravity: 0.0, // beast_strata1.object gravity = 0.0
-    splash: 1.6,
+    splash: 0.0,
+    damageFlags: ['+energy'],
     pierce: false,
     slowDuration: 2.5,
     speedMult: 0.55,
@@ -1405,7 +1410,8 @@ export const WEAPON_DEFS = {
     manaCost: 20,
     chargeTimeMs: 2666,
     spinupTimeMs: 1333,
-    chargeFlags: ['+velocity', '+damage'],
+    chargeFlags: [],
+    damageFlags: ['+energy'],
     cooldown: 1.10, // beast_strata3.object refreshTime 1100ms
     speed: 150, // beast_strata3.object velocity 3000 * 0.05
     gravity: 0.0,

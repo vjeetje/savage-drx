@@ -2435,8 +2435,7 @@ class SilverbackSession:
                                 self._last_pov_hp = ps_hp
                                 self._last_pov_respawn_flag = ps_respawn_flag
                                 self._last_pov_respawn_time_ms = ps_respawn_time_ms
-                                if ps_status == 4 and ps_hp > 0:
-                                    self._last_deploy_cmd = None
+                                if ps_status in (1, 2):
                                     pending_buys = getattr(self, "_pending_loadout_purchases", None)
                                     if pending_buys:
                                         missing_buys = [
@@ -2444,9 +2443,13 @@ class SilverbackSession:
                                             for (tid, sl) in pending_buys
                                             if ps_inv_by_slot.get(sl, {}).get("id") != tid
                                         ]
-                                        self._pending_loadout_purchases = []
-                                        for tid, sl in missing_buys:
-                                            self.send_reliable_cmd(f"purchase {tid} {sl}")
+                                        if missing_buys and (time.monotonic() - getattr(self, "_last_buy_retry_at", 0.0)) >= 0.4:
+                                            self._last_buy_retry_at = time.monotonic()
+                                            for tid, sl in missing_buys:
+                                                self.send_reliable_cmd(f"purchase {tid} {sl}")
+                                elif ps_status == 4 and ps_hp > 0:
+                                    self._last_deploy_cmd = None
+                                    self._pending_loadout_purchases = []
                                 ps_input_seq = int(cur_ps.get("ps1_0") or 0)
                                 if ps_input_seq == 0:
                                     self._last_acked_client_seq = 0

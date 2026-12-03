@@ -5049,6 +5049,76 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertEqual(r["fluxHeatPerShot"], 0, "Fluxgun overheatTime=0 must clear synthetic heatPerShot")
         self.assertGreaterEqual(r["sniperLife"], 4.5, "Sniper Bow fuse must not be truncated to 65ms")
 
+    def test_unit_110_round3_repair_throw_static_wep_and_deploy(self):
+        """Round 3 edge cases:
+        (1) Worker & warrior melee/kit repairs route through _progressBuilding (respecting repairMult & sv_xp_repair=0).
+        (2) throwTacticalItem does NOT deal phantom t=0 pre-flight hit on disruptor/imobilizer/beast_snare.
+        (3) Static pre-hydration WEAPON_DEFS match params.json (discharger/frostbolt splash=0, fluxgun/repeater overheatTimeMs=0, lightning chargeFlags=[], +energy/+no_reaction damageFlags).
+        (4) server.py retries pending purchases during STATUS_UNITSELECT (ps_status in (1, 2)) instead of after spawn."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { WEAPON_DEFS, TACTICAL_ITEMS } from './src/config.js';
+
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            const p = w.player;
+            const foe = w.units.find((u) => !u.dead && u.team !== p.team);
+            foe.x = p.x; foe.z = p.z + 2.0; foe.y = w.heightAt(foe.x, foe.z);
+            foe.hp = 500; foe.maxHp = 500; foe.immobilizedTimer = 0;
+            p.yaw = 0; p.pitch = 0;
+
+            // (1) No phantom t=0 pre-flight hit on disruptor or imobilizer
+            w.throwTacticalItem(p, TACTICAL_ITEMS.disruptor);
+            const hpAfterDisThrow = foe.hp;
+            w.throwTacticalItem(p, TACTICAL_ITEMS.imobilizer);
+            const immobAfterThrow = foe.immobilizedTimer;
+
+            // (2) Worker repair routes through _progressBuilding (spends repairMult resources)
+            const b = w.buildings.find((x) => x.team === 'ally' && x.built);
+            b.maxHp = 1000;
+            b.hp = 500;
+            b.redstoneCost = 1000;
+            w.teams.ally.redstone = 5000;
+            const redBefore = w.teams.ally.redstone;
+            const wk = w.units.find((u) => u.team === 'ally' && u.isWorker);
+            if (wk) {
+              wk.x = b.x + b.radius + 0.5; wk.z = b.z;
+              wk.order = { type: 'build', targetId: b.id };
+              wk.swingTimer = 1.0;
+              w._updateWorker(wk, 0.1);
+            }
+            const redAfterWorkerRepair = w.teams.ally.redstone;
+
+            print(JSON.stringify({
+              hpAfterDisThrow,
+              immobAfterThrow,
+              workerRepairSpentRedstone: redAfterWorkerRepair < redBefore,
+              disSplash: WEAPON_DEFS.discharger.splash,
+              frostSplash: WEAPON_DEFS.frostbolt.splash,
+              fluxOverheat: WEAPON_DEFS.fluxgun.overheatTimeMs,
+              repOverheat: WEAPON_DEFS.repeater.overheatTimeMs,
+              lightningChargeFlags: WEAPON_DEFS.lightning.chargeFlags,
+              disEnergy: WEAPON_DEFS.discharger.damageFlags?.includes('+energy'),
+              repNoReact: WEAPON_DEFS.repeater.damageFlags?.includes('+no_reaction'),
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(r["hpAfterDisThrow"], 500, "Disruptor must not deal phantom t=0 pre-flight damage")
+        self.assertEqual(r["immobAfterThrow"], 0, "Immobilizer must not root on t=0 before landing")
+        self.assertTrue(r["workerRepairSpentRedstone"], "Worker repair must route through _progressBuilding & repairMult")
+        self.assertEqual(r["disSplash"], 0)
+        self.assertEqual(r["frostSplash"], 0)
+        self.assertEqual(r["fluxOverheat"], 0)
+        self.assertEqual(r["repOverheat"], 0)
+        self.assertEqual(r["lightningChargeFlags"], [])
+        self.assertTrue(r["disEnergy"])
+        self.assertTrue(r["repNoReact"])
+
+        srv_py = (Path(__file__).resolve().parents[1] / "server.py").read_text()
+        self.assertIn("if ps_status in (1, 2):", srv_py)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

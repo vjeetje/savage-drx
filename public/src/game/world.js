@@ -4586,13 +4586,7 @@ export class GameWorld {
           const d = Math.hypot(dx, dz);
           const edgeDist = pointToBuildingOBBDist2D(u.x, u.z, b);
           if ((edgeDist <= m.range + 1.2 || d <= m.range + b.radius + 1.2) && (dx * fx + dz * fz) / (d || 1) >= 0.1) {
-            if (!b.built) {
-              this._progressBuilding(b, u.effectiveBuildRateMs / 1000, u);
-            } else {
-              b.hp = Math.min(b.maxHp, b.hp + u.effectiveRepairRate);
-              this._awardPersonalGold(u, 4);
-              this._grantXP(u, 4);
-            }
+            this._progressBuilding(b, u.effectiveBuildRateMs / 1000, u);
             this._triggerActionAnim(u, 'construct', 0.52, 0.08);
             if (u.isPlayer) this.sfx.play('worker_repair', 0.2);
             didLabor = true;
@@ -4949,13 +4943,7 @@ export class GameWorld {
               u.meleeCooldown = u.def.melee.cooldown || 0.767;
               u.attackAnim = 1.0;
               this._triggerActionAnim(u, 'construct', 0.52, 0.10);
-              if (!b.built) {
-                this._progressBuilding(b, u.effectiveBuildRateMs / 1000, u);
-              } else {
-                b.hp = Math.min(b.maxHp, b.hp + u.effectiveRepairRate);
-                this._awardPersonalGold(u, 4);
-                this._grantXP(u, 4);
-              }
+              this._progressBuilding(b, u.effectiveBuildRateMs / 1000, u);
               if (u.isPlayer) this.sfx.play('worker_repair', 0.22);
               else if (typeof this.sfx.playAt === 'function') {
                 this.sfx.playAt('worker_repair', u.x, u.z, 0.11, 30);
@@ -5167,33 +5155,6 @@ export class GameWorld {
       this.thrownItems.push(dep);
     }
     this._triggerActionAnim(u, 'ranged_fire', 0.42, 0.08);
-
-    // If an enemy warrior is already within immediate close quarters in front of the thrower,
-    // apply the initial magnetic/arc pulse right away while the thrown grenade continues its ballistic arc!
-    const frontX = u.x + Math.sin(u.yaw) * 3.8;
-    const frontZ = u.z + Math.cos(u.yaw) * 3.8;
-    for (const foe of this.units) {
-      if (foe.dead || foe.inCommanderSeat || foe.team === u.team) continue;
-      if (
-        dist2D(frontX, frontZ, foe.x, foe.z) <= dep.radius + foe.radius ||
-        dist2D(u.x, u.z, foe.x, foe.z) <= dep.radius + 1.5
-      ) {
-        if (dep.kind === 'disruptor') {
-          foe.mana = Math.max(0, (foe.mana || 0) - dep.manaDrain);
-          foe.stamina = Math.max(0, (foe.stamina || 0) - dep.staminaDrain);
-          if (dep.slowDuration > 0) {
-            foe.slowTimer = Math.max(foe.slowTimer || 0, dep.slowDuration);
-          }
-          if (dep.unitDamage > 0) {
-            this._damageUnit(foe, dep.unitDamage, u, false);
-            dep._hitUnitIds.add(foe.id);
-          }
-        } else if (dep.kind === 'imobilizer' || dep.kind === 'beast_snare') {
-          foe.immobilizedTimer = Math.max(foe.immobilizedTimer || 0, dep.slowDuration || 4.5);
-          foe.immobilizedKind = dep.kind;
-        }
-      }
-    }
 
     if (u.isPlayer) {
       this.sfx.play('mine_place', 0.25);
@@ -5532,7 +5493,7 @@ export class GameWorld {
       const repairHp =
         builder && builder.isWorker
           ? builder.repairRate || ECONOMY_PARAMS.worker.repairRate
-          : Math.round(40 * secondsAdded);
+          : (builder?.effectiveRepairRate || Math.round(40 * secondsAdded));
       const repMult = typeof ECONOMY_PARAMS.repairMult === 'number' ? ECONOMY_PARAMS.repairMult : 0.5;
       const t = this.teams[b.team];
       if (t && repMult > 0 && b.maxHp > 0 && (b.redstoneCost || b.goldCost)) {
@@ -12517,10 +12478,8 @@ export class GameWorld {
           if (typeof this.sfx.playAt === 'function') {
             this.sfx.playAt('worker_repair', w.x, w.z, 0.1, 30);
           }
-          if (!b.built) {
+          if (!b.built || b.hp < b.maxHp) {
             this._progressBuilding(b, (w.buildRateMs || ECONOMY_PARAMS.worker.buildRateMs) / 1000, w);
-          } else if (b.hp < b.maxHp) {
-            b.hp = Math.min(b.maxHp, b.hp + (w.repairRate || ECONOMY_PARAMS.worker.repairRate));
           }
           if (b.built && b.hp >= b.maxHp) {
             w.order = { type: 'idle' };
