@@ -4431,6 +4431,7 @@ body.demo-replay-mode .warrior-right-dock {
 /* Official Savage XR/DRX icon-first shop tiles with gold cost below each 40px icon */
 #loadout-modal .gear-chip,
 #loadout-modal .gear-btn {
+  position: relative;
   padding: 3px 2px;
   min-height: 46px;
   background: rgba(3, 3, 3, 0.92);
@@ -4444,6 +4445,53 @@ body.demo-replay-mode .warrior-right-dock {
   text-align: center;
   gap: 1px;
   overflow: hidden;
+}
+
+#loadout-modal .gear-chip.unaffordable .gear-chip-head {
+  opacity: 0.42;
+}
+
+#loadout-modal .gear-request-overlay {
+  position: absolute;
+  inset: auto 3px 3px 3px;
+  padding: 2px 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fef3c7;
+  background: rgba(146, 64, 14, 0.92);
+  border: 1px solid rgba(251, 191, 36, 0.85);
+  border-radius: 2px;
+  text-align: center;
+  cursor: pointer;
+  z-index: 3;
+}
+
+#loadout-modal .gear-request-overlay:hover {
+  background: rgba(180, 83, 9, 0.98);
+}
+
+#unit-pending-request-panel {
+  position: absolute;
+  left: 55%;
+  top: 63.5%;
+  width: 36%;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(24, 16, 8, 0.94);
+  border: 1px solid rgba(250, 204, 21, 0.72);
+  border-radius: 4px;
+  font-size: 11px;
+  color: #fde68a;
+}
+
+#unit-pending-request-panel.hidden {
+  display: none;
 }
 
 #loadout-modal .gear-chip:hover,

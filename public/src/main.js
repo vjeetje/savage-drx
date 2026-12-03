@@ -713,6 +713,18 @@ export class SavageDRXClient {
           this.mpClient.sendDrxCommand({ action: 'giveback', slot: Math.max(0, Number(slotNum || 1) - 1) });
         }
       },
+      onRequestObject: (objectKey, label, cost) => {
+        if (
+          this.world?.drxRemoteActive &&
+          !this.world.isNativeDemo &&
+          this.mpClient &&
+          typeof this.mpClient.sendDrxCommand === 'function'
+        ) {
+          this.mpClient.sendDrxCommand({ action: 'raw', cmd: `playerrequest object ${objectKey}` });
+        } else if (this.world && typeof this.world.pushEvent === 'function') {
+          this.world.pushEvent(`Requested ${label} (${cost}g) from Commander`, 'ally');
+        }
+      },
       onSwapSlots: (slotA, slotB) => this._swapInventorySlots(slotA, slotB),
       onOpenLoadout: () => this._toggleLoadoutModal(),
       onDeployUnit: (classId, spawnId, weaponId, itemId, utilityId) =>

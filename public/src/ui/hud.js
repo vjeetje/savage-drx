@@ -1132,6 +1132,17 @@ export class HUDController {
     bindBtn(this.els.savePresetBtn, () => this.saveLoadoutPreset(this.activePresetSlot || 1));
 
     // Official Silverback ui_create_inventory_shop_slot.cfg ("giveback $_index$"):
+    const pendingReqCancel = document.getElementById('unit-pending-request-cancel-btn');
+    if (pendingReqCancel) {
+      bindBtn(pendingReqCancel, () => {
+        this._pendingLoadoutRequest = null;
+        const pPanel = document.getElementById('unit-pending-request-panel');
+        if (pPanel) pPanel.classList.add('hidden');
+        if (typeof this.callbacks.onCancelRequestObject === 'function') {
+          this.callbacks.onCancelRequestObject();
+        }
+      });
+    }
     // Clicking any equipped slot in the bottom-right inventory strip unequips/refunds it immediately!
     if (Array.isArray(this.els.loadoutInvSlots)) {
       const givebackSlot = (slotNum) => {
@@ -2968,8 +2979,18 @@ export class HUDController {
       wrap.appendChild(sub);
       head.appendChild(wrap);
       btn.appendChild(head);
+      const reqEl = document.createElement('span');
+      reqEl.className = 'gear-request-overlay hidden';
+      reqEl.setAttribute('role', 'button');
+      reqEl.dataset.requestObj = wDef.objectKey || wId;
+      reqEl.textContent = 'Request';
+      btn.appendChild(reqEl);
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
+        if (btn.dataset.unaffordable === '1') {
+          this._requestLoadoutObject(wDef.objectKey || wId, wDef.name, wDef.cost || 0, this._activeLoadoutWorld || world);
+          return;
+        }
         this.selectedWeaponId = wId;
         this._syncLoadoutState(this._activeLoadoutWorld || world);
       });
@@ -2986,7 +3007,7 @@ export class HUDController {
         desc: wDef.desc || '',
       }));
       this.els.weaponCardsList.appendChild(btn);
-      this._loadoutRefs.weapons.push({ wId, wDef, btn, subEl: sub });
+      this._loadoutRefs.weapons.push({ wId, wDef, btn, subEl: sub, reqEl });
     }
 
     // 3. Slot [3] Faction-Accurate Field Utility Supplies (Medkit/Ammo vs Stamina Crystal/Mana Stone)
@@ -3011,14 +3032,24 @@ export class HUDController {
         wrap.appendChild(sub);
         head.appendChild(wrap);
         btn.appendChild(head);
+        const reqEl = document.createElement('span');
+        reqEl.className = 'gear-request-overlay hidden';
+        reqEl.setAttribute('role', 'button');
+        reqEl.dataset.requestObj = itemDef.objectKey || itemDef.id;
+        reqEl.textContent = 'Request';
+        btn.appendChild(reqEl);
         btn.addEventListener('click', () => {
           if (btn.disabled) return;
+          if (btn.dataset.unaffordable === '1') {
+            this._requestLoadoutObject(itemDef.objectKey || itemDef.id, itemDef.name, itemDef.cost || 0, this._activeLoadoutWorld || world);
+            return;
+          }
           this._assignFreeItemSlot(itemDef.id);
           this._syncLoadoutState(this._activeLoadoutWorld || world);
         });
         this._bindLoadoutTooltip(btn, () => this._buildItemTooltipInfo(itemDef));
         this.els.utilityCardsList.appendChild(btn);
-        this._loadoutRefs.utilities.push({ itemDef, btn, subEl: sub });
+        this._loadoutRefs.utilities.push({ itemDef, btn, subEl: sub, reqEl });
       }
     }
 
@@ -3043,14 +3074,24 @@ export class HUDController {
       wrap.appendChild(sub);
       head.appendChild(wrap);
       btn.appendChild(head);
+      const reqEl = document.createElement('span');
+      reqEl.className = 'gear-request-overlay hidden';
+      reqEl.setAttribute('role', 'button');
+      reqEl.dataset.requestObj = itemDef.objectKey || itemDef.id;
+      reqEl.textContent = 'Request';
+      btn.appendChild(reqEl);
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
+        if (btn.dataset.unaffordable === '1') {
+          this._requestLoadoutObject(itemDef.objectKey || itemDef.id, itemDef.name, itemDef.cost || 0, this._activeLoadoutWorld || world);
+          return;
+        }
         this._assignFreeItemSlot(itemDef.id);
         this._syncLoadoutState(this._activeLoadoutWorld || world);
       });
       this._bindLoadoutTooltip(btn, () => this._buildItemTooltipInfo(itemDef));
       this.els.itemCardsList.appendChild(btn);
-      this._loadoutRefs.items.push({ itemDef, btn, subEl: sub });
+      this._loadoutRefs.items.push({ itemDef, btn, subEl: sub, reqEl });
     }
 
     // 4b. Slot [5] Faction-Accurate Pack & Wards (Landmine/Sensor/Disruptor vs Ward/Camo/6thSense/Protect)
@@ -3075,14 +3116,24 @@ export class HUDController {
         wrap.appendChild(sub);
         head.appendChild(wrap);
         btn.appendChild(head);
+        const reqEl = document.createElement('span');
+        reqEl.className = 'gear-request-overlay hidden';
+        reqEl.setAttribute('role', 'button');
+        reqEl.dataset.requestObj = itemDef.objectKey || itemDef.id;
+        reqEl.textContent = 'Request';
+        btn.appendChild(reqEl);
         btn.addEventListener('click', () => {
           if (btn.disabled) return;
+          if (btn.dataset.unaffordable === '1') {
+            this._requestLoadoutObject(itemDef.objectKey || itemDef.id, itemDef.name, itemDef.cost || 0, this._activeLoadoutWorld || world);
+            return;
+          }
           this._assignFreeItemSlot(itemDef.id);
           this._syncLoadoutState(this._activeLoadoutWorld || world);
         });
         this._bindLoadoutTooltip(btn, () => this._buildItemTooltipInfo(itemDef));
         this.els.packCardsList.appendChild(btn);
-        this._loadoutRefs.packs.push({ itemDef, btn, subEl: sub });
+        this._loadoutRefs.packs.push({ itemDef, btn, subEl: sub, reqEl });
       }
     }
 
@@ -3211,6 +3262,16 @@ export class HUDController {
   }
 
   // Official Silverback free-form 3-slot item inventory (Slots 3, 4, 5 accept any item in any order)
+  _requestLoadoutObject(objectKey, label, cost, world) {
+    this._pendingLoadoutRequest = { objectKey, label, cost: Number(cost || 0) };
+    if (typeof this.callbacks.onRequestObject === 'function') {
+      this.callbacks.onRequestObject(objectKey, label, Number(cost || 0));
+    } else if (world && typeof world.pushEvent === 'function') {
+      world.pushEvent(`Requested ${label} (${cost}g) from Commander`, 'ally');
+    }
+    if (world) this._syncLoadoutState(world);
+  }
+
   _assignFreeItemSlot(itemId) {
     if (!itemId) return;
     if (!Array.isArray(this.selectedItemSlots) || this.selectedItemSlots.length !== 3) {
@@ -3302,12 +3363,17 @@ export class HUDController {
     }
     const curUnitForWep = f.units.find((u) => u.id === this.selectedClassId) || f.units[0];
     const healerBlocksWeapons = Boolean(curUnitForWep?.isHealer);
+    const curEquippedWepId = p.equippedWeapon?.id || p.weaponId || null;
     for (const ref of this._loadoutRefs.weapons) {
       const { wId, wDef } = ref;
       const unlocked = isWeaponAvailable(wId);
+      const unaffordable = unlocked && !healerBlocksWeapons && (wDef.cost || 0) > povGold && curEquippedWepId !== wId;
       ref.btn.disabled = !unlocked || healerBlocksWeapons;
+      ref.btn.dataset.unaffordable = unaffordable ? '1' : '0';
       ref.btn.classList.toggle('locked', !unlocked || healerBlocksWeapons);
+      ref.btn.classList.toggle('unaffordable', unaffordable);
       ref.btn.classList.toggle('drx-locked-hidden', !unlocked);
+      if (ref.reqEl) ref.reqEl.classList.toggle('hidden', !unaffordable);
       if (!unlocked) {
         const reqB = f.buildings.find((b) => b.id === wDef.reqBuilding);
         ref.subEl.textContent = isLiveDrxServer
@@ -3318,7 +3384,7 @@ export class HUDController {
       }
     }
     for (const ref of this._loadoutRefs.weapons) {
-      ref.btn.classList.toggle('active', !ref.btn.disabled && this.selectedWeaponId === ref.wId);
+      ref.btn.classList.toggle('active', !ref.btn.disabled && ref.btn.dataset.unaffordable !== '1' && this.selectedWeaponId === ref.wId);
     }
 
     // 3. Sync Slot [3] Utility Items, Slot [4] Tactical Items & Slot [5] Pack Items (tech-tree gated)
@@ -3349,13 +3415,17 @@ export class HUDController {
       const unlocked = isItemAvailable(itemDef);
       if (unlocked) anyUtilUnlocked = true;
       const isCur = unlocked && itemDef.id === curUtilId;
+      const unaffordable = unlocked && !isCur && (itemDef.cost || 0) > povGold;
       ref.btn.disabled = !unlocked;
+      ref.btn.dataset.unaffordable = unaffordable ? '1' : '0';
       ref.btn.classList.toggle('locked', !unlocked);
+      ref.btn.classList.toggle('unaffordable', unaffordable);
       ref.btn.classList.toggle('drx-locked-hidden', !unlocked);
+      if (ref.reqEl) ref.reqEl.classList.toggle('hidden', !unaffordable);
       if (!unlocked && this.selectedUtilityId === itemDef.id) {
         this.selectedUtilityId = null;
       }
-      ref.btn.classList.toggle('active', unlocked && this.selectedUtilityId === itemDef.id);
+      ref.btn.classList.toggle('active', unlocked && !unaffordable && this.selectedUtilityId === itemDef.id);
       ref.subEl.textContent = !unlocked
         ? 'Locked'
         : isCur || itemDef.cost === 0
@@ -3370,13 +3440,17 @@ export class HUDController {
       const unlocked = isItemAvailable(itemDef);
       if (unlocked) anyItemUnlocked = true;
       const isCur = unlocked && itemDef.id === curTactId;
+      const unaffordable = unlocked && !isCur && (itemDef.cost || 0) > povGold;
       ref.btn.disabled = !unlocked;
+      ref.btn.dataset.unaffordable = unaffordable ? '1' : '0';
       ref.btn.classList.toggle('locked', !unlocked);
+      ref.btn.classList.toggle('unaffordable', unaffordable);
       ref.btn.classList.toggle('drx-locked-hidden', !unlocked);
+      if (ref.reqEl) ref.reqEl.classList.toggle('hidden', !unaffordable);
       if (!unlocked && this.selectedItemId === itemDef.id) {
         this.selectedItemId = null;
       }
-      ref.btn.classList.toggle('active', unlocked && this.selectedItemId === itemDef.id);
+      ref.btn.classList.toggle('active', unlocked && !unaffordable && this.selectedItemId === itemDef.id);
       ref.subEl.textContent = !unlocked
         ? 'Locked'
         : isCur || itemDef.cost === 0
@@ -3391,13 +3465,17 @@ export class HUDController {
       const unlocked = isItemAvailable(itemDef);
       if (unlocked) anyPackUnlocked = true;
       const isCur = unlocked && itemDef.id === curPackId;
+      const unaffordable = unlocked && !isCur && (itemDef.cost || 0) > povGold;
       ref.btn.disabled = !unlocked;
+      ref.btn.dataset.unaffordable = unaffordable ? '1' : '0';
       ref.btn.classList.toggle('locked', !unlocked);
+      ref.btn.classList.toggle('unaffordable', unaffordable);
       ref.btn.classList.toggle('drx-locked-hidden', !unlocked);
+      if (ref.reqEl) ref.reqEl.classList.toggle('hidden', !unaffordable);
       if (!unlocked && this.selectedPackId === itemDef.id) {
         this.selectedPackId = null;
       }
-      ref.btn.classList.toggle('active', unlocked && this.selectedPackId === itemDef.id);
+      ref.btn.classList.toggle('active', unlocked && !unaffordable && this.selectedPackId === itemDef.id);
       ref.subEl.textContent = !unlocked
         ? 'Locked'
         : isCur || itemDef.cost === 0
@@ -3405,6 +3483,19 @@ export class HUDController {
           : `${itemDef.cost}g`;
     }
     if (!anyPackUnlocked) this.selectedPackId = null;
+
+    const pReqPanel = document.getElementById('unit-pending-request-panel');
+    const pReqTxt = document.getElementById('unit-pending-request-text');
+    if (pReqPanel) {
+      if (this._pendingLoadoutRequest) {
+        pReqPanel.classList.remove('hidden');
+        if (pReqTxt) {
+          pReqTxt.textContent = `Requested ${this._pendingLoadoutRequest.label} (${this._pendingLoadoutRequest.cost}g) from Commander`;
+        }
+      } else {
+        pReqPanel.classList.add('hidden');
+      }
+    }
 
     // 4. Sync Unit Class Cards & Primary Footer Deploy Button
     const firstUnlockedUnit =

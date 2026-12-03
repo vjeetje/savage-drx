@@ -4567,6 +4567,22 @@ class FastUnitQASuite(unittest.TestCase):
         hud_js = (root / "public" / "src" / "ui" / "hud.js").read_text()
         self.assertIn("(isDemoSpec || (world.drxRemoteActive && !world.isNativeDemo))", hud_js)
 
+    def test_unit_102_loadout_gap01_request_overlay(self):
+        """Loadout GAP-01: Per-tile Request overlay when gold < cost + #unit-pending-request-panel."""
+        root = Path(__file__).resolve().parents[1]
+        index_html = (root / "public" / "index.html").read_text()
+        styles_css = (root / "public" / "styles.css").read_text()
+        hud_js = (root / "public" / "src" / "ui" / "hud.js").read_text()
+        main_js = (root / "public" / "src" / "main.js").read_text()
+
+        self.assertIn('id="unit-pending-request-panel"', index_html)
+        self.assertIn('id="unit-pending-request-cancel-btn"', index_html)
+        self.assertIn(".gear-request-overlay", styles_css)
+        self.assertIn("#unit-pending-request-panel", styles_css)
+        self.assertIn("_requestLoadoutObject", hud_js)
+        self.assertIn("dataset.unaffordable", hud_js)
+        self.assertIn("playerrequest object", main_js)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
