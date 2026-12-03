@@ -2772,9 +2772,14 @@ class FastUnitQASuite(unittest.TestCase):
             const bagsBefore = (w.goodieBags || []).length;
             const usedStone = w.useSlot3Kit(p);
             const manaImmediate = p.mana;
+            // Step physics so thrown mana_stone ballistic arc hits terrain (hitWorld='die') and shatters into mana shard pickup
+            for (let i = 0; i < 60 && !(w.goodieBags || []).some((b) => b.isManaShard); i++) {
+              w.update(0.05, {});
+            }
             const shard = (w.goodieBags || []).find((b) => b.isManaShard);
             let manaAfterPickup = p.mana;
             if (shard) {
+              p.mana = 20;
               w.pickupGoodieBag(p, shard);
               manaAfterPickup = p.mana;
             }
@@ -4369,6 +4374,132 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertIn("chargeZoomRatio", main_js)
         self.assertIn("case 'bow_draw':", sfx_js)
         self.assertIn("case 'scattergun':", sfx_js)
+
+    def test_unit_100_wep001_charge_spinup_and_tactical_items_p0_parity(self):
+        """Gap Hunter P0 batch:
+        (1) WEP-001: '-damage' chargeFlag does not invert Bow/Sniper Bow damage on full draw, and spinupTimeMs blocks premature release.
+        (2) mana_stone: thrown ballistic physics + healer 2.5x passive regen rate even at 0 charges.
+        (3) disruptor: no phantom 4.5s slow, per-unit _hitUnitIds blast guard, active b.disruptedTimer tower disable, clears demoCharges.
+        (4) imobilizer & beast_snare: 0 phantom damage, hitUnit='die' on snare, jumpMult=0.5 (imobilizer) vs 0.0 (snare), attackSpeedMult=0.0."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { FACTIONS, WEAPON_DEFS, TACTICAL_ITEMS, applyOfficialParamsJson } from './src/config.js';
+
+            const params = JSON.parse(readFile('public/assets/params.json'));
+            applyOfficialParamsJson(params);
+
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {}, playUnitJump() { return {}; }, playFootstep() { return 'earth'; }, setWaterProximity() {} };
+            const p = w.player;
+            p.personalGold = 20000;
+
+            // (1) WEP-001: Sniper Bow spinupTimeMs (1300ms) blocks 0.2s tap-fire, and full charge deals full 269 damage (not 121!)
+            w.redeployUnit(p, 'nomad', null, 'bow');
+            p.equippedWeapon = WEAPON_DEFS.sniperbow;
+            p.ammo = WEAPON_DEFS.sniperbow.maxAmmo;
+            p.activeSlot = 2;
+            p.rangedCooldown = 0;
+            w.startWeaponCharge(p);
+            w.updateWeaponCharge(p, 0.2);
+            const tapFired = w.releaseWeaponCharge(p, 0, 0, 1);
+            w.startWeaponCharge(p);
+            w.updateWeaponCharge(p, 3.0);
+            const spinupFull = p.spinupRatio;
+            const projsBefore = w.projectiles.length;
+            const fullFired = w.releaseWeaponCharge(p, 0, 0, 1);
+            const sniperDmg = w.projectiles[w.projectiles.length - 1]?.damage || 0;
+
+            // Bow full draw deals full 80 damage (not 20!)
+            p.equippedWeapon = WEAPON_DEFS.bow;
+            p.ammo = WEAPON_DEFS.bow.maxAmmo;
+            p.activeSlot = 2;
+            p.rangedCooldown = 0;
+            w.startWeaponCharge(p);
+            w.updateWeaponCharge(p, 2.0);
+            w.releaseWeaponCharge(p, 0, 0, 1);
+            const bowDmg = w.projectiles[w.projectiles.length - 1]?.damage || 0;
+
+            // (2) disruptor: no slow, per-unit _hitUnitIds, clears demoCharges, disrupts towers
+            const foe1 = w.units.find((u) => !u.dead && u.team !== p.team);
+            foe1.x = p.x; foe1.z = p.z + 2.5; foe1.y = w.heightAt(foe1.x, foe1.z);
+            foe1.hp = 1000; foe1.maxHp = 1000; foe1.slowTimer = 0;
+            const foe2 = w.units.find((u) => !u.dead && u.team !== p.team && u.id !== foe1.id);
+            foe2.x = p.x + 40; foe2.z = p.z + 40; foe2.hp = 1000; foe2.maxHp = 1000; foe2.slowTimer = 0;
+            p.yaw = 0; p.pitch = 0;
+            const disDep = w.throwTacticalItem(p, TACTICAL_ITEMS.disruptor);
+            const disNoSlowOnFoe1 = (foe1.slowTimer || 0) === 0;
+            // Move foe2 & an enemy demoCharge & enemy tower next to disDep and expire fuse
+            foe2.x = disDep.x + 1.0; foe2.z = disDep.z;
+            w.demoCharges = [{ id: 9999, team: foe1.team, x: disDep.x + 0.5, z: disDep.z, y: disDep.y }];
+            const enemyBld = w.buildings.find((b) => b.team !== p.team && b.hp > 0);
+            if (enemyBld) { enemyBld.x = disDep.x + 1.0; enemyBld.z = disDep.z; enemyBld.disruptedTimer = 0; }
+            disDep.fuseTimer = 0.01;
+            w.update(0.05, {});
+            const foe2Damaged = foe2.hp < 1000;
+            const demoCleared = w.demoCharges.length === 0;
+            const bldDisrupted = enemyBld ? (enemyBld.disruptedTimer || 0) > 5.0 : true;
+
+            // (3) imobilizer & beast_snare: 0 phantom damage, jumpMult=0.5 on imobilizer vs 0.0 on snare, attackSpeedMult=0.0
+            const immobDmgCfg = TACTICAL_ITEMS.imobilizer.unitDamage;
+            const snareDmgCfg = TACTICAL_ITEMS.beast_snare.unitDamage;
+            const snareHitUnit = TACTICAL_ITEMS.beast_snare.hitUnit;
+            p.onGround = true; p.immobilizedTimer = 3.0; p.immobilizedKind = 'imobilizer'; p.vy = 0;
+            const immobJumpOk = w.triggerUnitJump(p, 0, 1);
+            const immobVy = p.vy;
+            const immobMeleeBlocked = !w.swingMelee(p);
+            const immobRangedBlocked = !w.fireRanged(p, 0, 0, 1);
+            p.onGround = true; p.immobilizedTimer = 3.0; p.immobilizedKind = 'beast_snare'; p.vy = 0;
+            const snareJumpBlocked = !w.triggerUnitJump(p, 0, 1);
+
+            // (4) mana_stone: healer passive regen stays active even at utilityCharges=0 with 2.5x rate
+            const wb = new GameWorld({ mapId: 'eden2', faction: 'beast', mode: 'skirmish' });
+            wb.sfx = w.sfx;
+            const shaman = wb.player;
+            shaman.def = FACTIONS.beast.units.find((u) => u.isHealer);
+            shaman.classId = shaman.def.id;
+            shaman.utilityItemId = 'mana_stone';
+            shaman.utilityItem = TACTICAL_ITEMS.mana_stone;
+            shaman.utilityCharges = 0;
+            shaman.mana = 10;
+            shaman.maxMana = 200;
+            shaman._manaServerTickMs = 0; shaman._manaRegenElapsedMs = 0; shaman._manaBonusAccumMs = 0;
+            for (let i = 0; i < 20; i++) wb.update(0.05, {});
+            const shamanManaWithStone = shaman.mana;
+
+            shaman.utilityItemId = null; shaman.utilityItem = null;
+            shaman.mana = 10; shaman._manaServerTickMs = 0; shaman._manaRegenElapsedMs = 0; shaman._manaBonusAccumMs = 0;
+            for (let i = 0; i < 20; i++) wb.update(0.05, {});
+            const shamanManaWithoutStone = shaman.mana;
+
+            print(JSON.stringify({
+              tapFired, fullFired, spinupFull, sniperDmg, bowDmg,
+              disNoSlowOnFoe1, foe2Damaged, demoCleared, bldDisrupted,
+              immobDmgCfg, snareDmgCfg, snareHitUnit,
+              immobJumpOk, immobVy, immobMeleeBlocked, immobRangedBlocked, snareJumpBlocked,
+              shamanManaWithStone, shamanManaWithoutStone,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertFalse(r["tapFired"], "Sniper Bow must not fire before spinupTimeMs (1300ms)")
+        self.assertTrue(r["fullFired"])
+        self.assertAlmostEqual(r["spinupFull"], 1.0, delta=0.01)
+        self.assertGreaterEqual(r["sniperDmg"], 240, "Full-draw Sniper Bow must deal 269 * 0.90 unitPierce = 242 dmg, not inverted 109")
+        self.assertGreaterEqual(r["bowDmg"], 60, "Full-draw Bow must deal full base * unitPierce dmg, not inverted 0.25x")
+        self.assertTrue(r["disNoSlowOnFoe1"], "Disruptor must not apply phantom 4.5s slow")
+        self.assertTrue(r["foe2Damaged"], "Disruptor final blast must still damage other units after initial pulse")
+        self.assertTrue(r["demoCleared"], "Disruptor blast must clear enemy demoCharges")
+        self.assertTrue(r["bldDisrupted"], "Disruptor blast must set b.disruptedTimer > 5s")
+        self.assertEqual(r["immobDmgCfg"], 0, "imobilizer must deal 0 phantom damage")
+        self.assertEqual(r["snareDmgCfg"], 0, "beast_snare must deal 0 phantom damage")
+        self.assertEqual(r["snareHitUnit"], "die", "beast_snare must hydrate hitUnit='die'")
+        self.assertTrue(r["immobJumpOk"], "imobilizer must allow jump at jumpMult=0.5")
+        self.assertLess(r["immobVy"], 5.0, "imobilizer jump vy must be halved")
+        self.assertTrue(r["immobMeleeBlocked"], "Rooted unit must have attackSpeedMult=0.0 for melee")
+        self.assertTrue(r["immobRangedBlocked"], "Rooted unit must have attackSpeedMult=0.0 for ranged")
+        self.assertTrue(r["snareJumpBlocked"], "beast_snare must block jumping (jumpMult=0.0)")
+        self.assertGreater(r["shamanManaWithStone"], r["shamanManaWithoutStone"] + 10, "Healer mana_stone must boost regen at 2.5x rate even with 0 charges")
 
 
 if __name__ == "__main__":

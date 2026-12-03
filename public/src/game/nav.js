@@ -2148,9 +2148,9 @@ export class NavSystem {
     if (w.mapDef?.hasWater && (u.y || 0) < (w.mapDef.waterLevel ?? -1.5) + 0.15) {
       mult *= PHYSICS_PARAMS.p_waterspeed;
     }
-    if ((u.slowTimer || 0) > 0) mult *= 0.4; // Official imobilize.state & snare.state speedMult = 0.4
-    if ((u.immobilizedTimer || 0) > 0) mult *= 0.12;
+    if ((u.immobilizedTimer || 0) > 0) mult *= 0.4; // Official imobilize.state & snare.state speedMult = 0.4
     else if ((u.entangledTimer || 0) > 0) mult *= 0.38;
+    else if ((u.slowTimer || 0) > 0) mult *= 0.4;
     if ((u.buffSwift || 0) > 0) mult *= 2.0; // Official adrenaline.state speedMult = 2.0
     else if ((u.blessedTimer || 0) > 0) mult *= 1.35; // rabid.state has speedMult = 1.0
     if ((u.camoTimer || 0) > 0) mult *= 1.18;

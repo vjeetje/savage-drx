@@ -5993,9 +5993,9 @@ export class SavageDRXClient {
       if (p.buffSwift > 0) mult *= 2.0; // Official adrenaline.state speedMult = 2.0
       else if ((p.blessedTimer || 0) > 0) mult *= 1.35; // rabid.state has speedMult = 1.0 (proven live: 4.76 m/s)
       if ((p.camoTimer || 0) > 0) mult *= 1.18;
-      if ((p.immobilizedTimer || 0) > 0) mult *= 0.12;
+      if ((p.immobilizedTimer || 0) > 0) mult *= 0.4; // Official imobilize.state & snare.state speedMult = 0.4
       else if ((p.entangledTimer || 0) > 0) mult *= 0.38;
-      else if (p.slowTimer > 0) mult *= 0.4; // Official imobilize.state & snare.state speedMult = 0.4 (proven live: 1.77-1.82 m/s)
+      else if (p.slowTimer > 0) mult *= 0.4;
 
       // Live external Silverback server speed = sbSpeed * p_speed * 20.0 * worldScale (game64.so Phys_Walk),
       // while offline/local matches preserve locked REQ-010 p.speed (sbTickToMeters = 1.50).

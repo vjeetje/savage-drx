@@ -3596,6 +3596,7 @@ export class GameWorld {
       u.weaponCharging = true;
       u.weaponChargeTime = 0;
       u.weaponChargeRatio = 0;
+      u.spinupRatio = (r.spinupTimeMs || 0) > 0 ? 0 : 1;
       u.weaponChargeMaxMs = r.chargeTimeMs;
       u.weaponChargeWepId = r.id;
       if (u.isPlayer && this.sfx) {
@@ -3635,15 +3636,24 @@ export class GameWorld {
     const maxSec = Math.max(0.1, r.chargeTimeMs / 1000);
     u.weaponChargeTime = Math.min(maxSec + 4.0, (u.weaponChargeTime || 0) + dt);
     u.weaponChargeRatio = clamp(u.weaponChargeTime / maxSec, 0, 1);
+    const spinMs = r.spinupTimeMs || 0;
+    u.spinupRatio = spinMs > 0 ? clamp((u.weaponChargeTime * 1000) / spinMs, 0, 1) : 1;
     return u.weaponChargeRatio;
   }
 
   releaseWeaponCharge(u, aimDirX, aimDirY, aimDirZ) {
     if (!u || !u.weaponCharging) return false;
+    const r = u.equippedWeapon || WEAPON_DEFS[u.def?.defaultWeapon];
+    const spinMs = r?.spinupTimeMs || 0;
+    const heldMs = (u.weaponChargeTime || 0) * 1000;
     const ratio = clamp(u.weaponChargeRatio || 0, 0, 1);
     u.weaponCharging = false;
     u.weaponChargeTime = 0;
     u.weaponChargeRatio = 0;
+    u.spinupRatio = 0;
+    if (spinMs > 0 && heldMs + 1e-3 < spinMs) {
+      return false;
+    }
     return this.fireRanged(u, aimDirX, aimDirY, aimDirZ, { chargeRatio: ratio });
   }
 
@@ -3655,6 +3665,7 @@ export class GameWorld {
       u.isWorker ||
       u.blocking ||
       u.stunTimer > 0 ||
+      (u.immobilizedTimer || 0) > 0 ||
       u.rangedCooldown > 0 ||
       (u.weaponOverheatTimer || 0) > 0
     ) {
@@ -3725,7 +3736,6 @@ export class GameWorld {
 
     const cFlags = Array.isArray(r.chargeFlags) ? r.chargeFlags : [];
     const hasChargeFlag = (tok) => cFlags.includes(tok) || cFlags.includes('+' + tok);
-    const hasNegChargeFlag = (tok) => cFlags.includes('-' + tok);
     let chargeRatio = (r.chargeTimeMs || 0) > 0 ? 0.0 : 1.0;
     if (opts && typeof opts.chargeRatio === 'number') {
       chargeRatio = clamp(opts.chargeRatio, 0, 1);
@@ -3736,12 +3746,12 @@ export class GameWorld {
     u.weaponChargeTime = 0;
     u.weaponChargeRatio = 0;
 
+    // Silverback chargeFlags use '-flag' to disable a modifier and '+flag' to enable it.
+    // Only '+damage' scales damage with chargeRatio; '-damage' (bow, sniperbow) keeps full base damage.
     const minDmgFrac = typeof r.minDamageRatio === 'number' ? r.minDamageRatio : 0.25;
-    const dmgChargeScale = hasNegChargeFlag('damage')
-      ? 1.0 - (1 - minDmgFrac) * chargeRatio
-      : hasChargeFlag('damage')
-        ? minDmgFrac + (1 - minDmgFrac) * chargeRatio
-        : 1.0;
+    const dmgChargeScale = hasChargeFlag('damage')
+      ? minDmgFrac + (1 - minDmgFrac) * chargeRatio
+      : 1.0;
     const projSpeed = hasChargeFlag('velocity')
       ? (r.minSpeed ?? r.speed * 0.5) + (r.speed - (r.minSpeed ?? r.speed * 0.5)) * chargeRatio
       : r.speed;
@@ -3786,6 +3796,9 @@ export class GameWorld {
       if (u.weaponHeat >= 1.0 && r.overheatTimeMs > 0) {
         u.weaponOverheatTimer = r.overheatTimeMs / 1000;
       }
+    }
+    if ((r.spinupTimeMs || 0) > 0 && !(r.chargeTimeMs > 0)) {
+      u.spinupRatio = clamp((u.spinupRatio || 0) + Math.max(0.25, ((r.cooldown || 0.08) * 1000) / r.spinupTimeMs), 0, 1);
     }
 
     // Deterministic organic cone weave for continuous flamethrowers (Beast Blaze & Human Incinerator) + Repeater heat spread
@@ -3985,6 +3998,7 @@ export class GameWorld {
       u.dead ||
       u.isWorker ||
       u.stunTimer > 0 ||
+      (u.immobilizedTimer || 0) > 0 ||
       (u.blockStunTimer || 0) > 0 ||
       u.interruptWindup > 0
     ) {
@@ -4658,7 +4672,7 @@ export class GameWorld {
       u.def?.isSiege ||
       unitJumpH <= 0.01 ||
       (u.entangledTimer || 0) > 0 ||
-      (u.immobilizedTimer || 0) > 0
+      ((u.immobilizedTimer || 0) > 0 && u.immobilizedKind !== 'imobilizer')
     ) {
       return false;
     }
@@ -4729,7 +4743,8 @@ export class GameWorld {
       }
     } else {
       const jumpScale = Math.sqrt(Math.max(0.05, unitJumpH / 6.0));
-      u.vy = 7.85 * PHYSICS_PARAMS.p_jumpheight * jumpScale;
+      const immobJumpMult = (u.immobilizedTimer || 0) > 0 && u.immobilizedKind === 'imobilizer' ? 0.5 : 1.0;
+      u.vy = 7.85 * PHYSICS_PARAMS.p_jumpheight * jumpScale * immobJumpMult;
       const walkAirSpd = (u.speed || 7.35) * (u.sprinting ? PHYSICS_PARAMS.p_sprintSpeed : 1.0);
       const curCoastSpd = Math.hypot(u._drxVx || 0, u._drxVz || 0);
       if (curCoastSpd > walkAirSpd * 1.02) {
@@ -4858,26 +4873,13 @@ export class GameWorld {
         if (u.isPlayer) this.sfx.play('mana_kit', 0.24);
         else if (typeof this.sfx.playAt === 'function') this.sfx.playAt('mana_kit', u.x, u.z, 0.14, 34);
       } else if (utilId === 'mana_stone') {
-        // Official beast_mana_stone.object: passive mana regen while carried + thrown crystal shards that refill mana on pickup.
-        const fwdX = Math.sin(u.yaw || 0);
-        const fwdZ = Math.cos(u.yaw || 0);
-        const sx = u.x + fwdX * 2.2;
-        const sz = u.z + fwdZ * 2.2;
-        if (!Array.isArray(this.goodieBags)) this.goodieBags = [];
-        this.goodieBags.push({
-          id: `manashard_${Date.now()}_${Math.floor(Math.random() * 1e6)}`,
-          x: sx,
-          y: this.heightAt(sx, sz),
-          z: sz,
-          team: u.team,
-          dropperId: null,
-          isManaShard: true,
-          manaGain: utilDef.manaRestore || 75,
-          gold: 0,
-          ammo: 0,
-          ttl: 30.0,
-        });
-        this.addFloatingText(sx, u.y + 2.1, sz, 'MANA SHARDS!', '#a855f7');
+        // Official beast_mana_stone.object: useWeaponFire=1 thrown ballistic crystal (gravity 0.9, bounce 0.65,
+        // hitWorld='die', fuseTime=5000ms) that shatters into a mana shard pickup on impact/detonation.
+        const thrown = this.throwTacticalItem(u, utilDef);
+        if (thrown) {
+          thrown.manaRestore = utilDef.manaRestore || 75;
+        }
+        this.addFloatingText(u.x, u.y + 2.1, u.z, 'MANA STONE!', '#a855f7');
         if (u.isPlayer) this.sfx.play('mana_kit', 0.24);
         else if (typeof this.sfx.playAt === 'function') this.sfx.playAt('mana_kit', u.x, u.z, 0.14, 34);
       } else if (utilId === 'blessed_potion') {
@@ -4988,14 +4990,18 @@ export class GameWorld {
       armTimer: 0.25,
       life: itemDef.duration || 45,
       radius: itemDef.radius || 4.6,
-      unitDamage: itemDef.unitDamage || 90,
-      bldgDamage: itemDef.bldgDamage || 0,
-      slowDuration: itemDef.slowDuration || 4.5,
+      unitDamage: itemDef.unitDamage ?? 0,
+      bldgDamage: itemDef.bldgDamage ?? 0,
+      slowDuration: itemDef.slowDuration || 0,
       manaDrain: itemDef.manaDrain || 80,
       staminaDrain: itemDef.staminaDrain || 50,
+      manaRestore: itemDef.manaRestore || 0,
+      _hitUnitIds: new Set(),
     };
 
-    this._enforceMaxDeployment(u.id, itemDef.id, itemDef.maxDeployment || 2, this.deployables);
+    if ((itemDef.maxDeployment || 0) > 0) {
+      this._enforceMaxDeployment(u.id, itemDef.id, itemDef.maxDeployment, this.deployables);
+    }
     this.deployables.push(dep);
     if (Array.isArray(this.thrownItems)) {
       this.thrownItems.push(dep);
@@ -5015,12 +5021,16 @@ export class GameWorld {
         if (dep.kind === 'disruptor') {
           foe.mana = Math.max(0, (foe.mana || 0) - dep.manaDrain);
           foe.stamina = Math.max(0, (foe.stamina || 0) - dep.staminaDrain);
-          foe.slowTimer = Math.max(foe.slowTimer || 0, dep.slowDuration || 4.0);
-          this._damageUnit(foe, dep.unitDamage || 160, u, false);
-          dep._appliedInitialPulse = true;
+          if (dep.slowDuration > 0) {
+            foe.slowTimer = Math.max(foe.slowTimer || 0, dep.slowDuration);
+          }
+          if (dep.unitDamage > 0) {
+            this._damageUnit(foe, dep.unitDamage, u, false);
+            dep._hitUnitIds.add(foe.id);
+          }
         } else if (dep.kind === 'imobilizer' || dep.kind === 'beast_snare') {
           foe.immobilizedTimer = Math.max(foe.immobilizedTimer || 0, dep.slowDuration || 4.5);
-          foe.slowTimer = Math.max(foe.slowTimer || 0, dep.slowDuration || 4.5);
+          foe.immobilizedKind = dep.kind;
         }
       }
     }
@@ -9715,21 +9725,90 @@ export class GameWorld {
           });
         }
 
-        // Bounce off enemy units (hitUnit = "bounce") using 3D unit OBB hitbox
+        // Helper to detonate thrown mana_stone / imobilizer / beast_snare cleanly on impact or fuse expiry
+        const detonateThrownNonDisruptor = () => {
+          const owner = this.units.find((u) => u.id === dep.ownerId);
+          if (dep.kind === 'mana_stone') {
+            if (!Array.isArray(this.goodieBags)) this.goodieBags = [];
+            this.goodieBags.push({
+              id: `manashard_${Date.now()}_${Math.floor(Math.random() * 1e6)}`,
+              x: dep.x,
+              y: this.heightAt(dep.x, dep.z),
+              z: dep.z,
+              team: dep.team,
+              dropperId: null,
+              isManaShard: true,
+              manaGain: dep.manaRestore || 75,
+              gold: 0,
+              ammo: 0,
+              ttl: 30.0,
+            });
+            this.aoeZones.push({
+              x: dep.x,
+              y: dep.y,
+              z: dep.z,
+              radius: dep.radius || 5.75,
+              color: [0.68, 0.36, 1.0],
+              life: 0.75,
+              maxLife: 0.75,
+            });
+            this.addFloatingText(dep.x, dep.y + 1.8, dep.z, 'MANA SHARDS!', '#a855f7');
+            if (typeof this.sfx.playAt === 'function') this.sfx.playAt('mana_kit', dep.x, dep.z, 0.22, 42);
+          } else {
+            const fxCol = dep.kind === 'beast_snare' ? [0.68, 0.36, 1.0] : [0.35, 0.85, 1.0];
+            this.aoeZones.push({
+              x: dep.x,
+              y: dep.y,
+              z: dep.z,
+              radius: dep.radius,
+              color: fxCol,
+              life: 0.85,
+              maxLife: 0.85,
+            });
+            for (const foe of this.units) {
+              if (foe.dead || foe.inCommanderSeat || foe.team === dep.team) continue;
+              const hbox = getUnitHitbox3D(foe);
+              const d3 = hbox
+                ? Math.hypot(
+                    Math.max(0, pointToOBBSignedDist2D(dep.x, dep.z, hbox)),
+                    Math.max(0, dep.y < hbox.minY ? hbox.minY - dep.y : dep.y > hbox.maxY ? dep.y - hbox.maxY : 0)
+                  )
+                : dist2D(dep.x, dep.z, foe.x, foe.z);
+              if (d3 <= dep.radius + (hbox ? 0.1 : foe.radius)) {
+                foe.immobilizedTimer = Math.max(foe.immobilizedTimer || 0, dep.slowDuration || 4.5);
+                foe.immobilizedKind = dep.kind;
+                if (dep.unitDamage > 0) this._damageUnit(foe, dep.unitDamage, owner, false);
+              }
+            }
+            if (typeof this.sfx.playAt === 'function') this.sfx.playAt('explosion', dep.x, dep.z, 0.24, 52);
+          }
+          const tIdx = Array.isArray(this.thrownItems) ? this.thrownItems.indexOf(dep) : -1;
+          if (tIdx >= 0) this.thrownItems.splice(tIdx, 1);
+          this.deployables.splice(i, 1);
+        };
+
+        // Unit collision: honor hitUnit = "die" (beast_snare) vs "bounce" (disruptor, imobilizer, mana_stone)
+        let detonatedOnUnit = false;
         for (const foe of this.units) {
           if (foe.dead || foe.inCommanderSeat || foe.team === dep.team) continue;
           const hbox = getUnitHitbox3D(foe);
           const hit3d = hbox ? intersectSegmentOBB3D(dep.prevX, dep.prevY, dep.prevZ, dep.x, dep.y, dep.z, hbox, 0.28) : null;
           if (hit3d) {
-            const bCoeff = dep.bounce || 0.65;
-            dep.vx = -dep.vx * bCoeff;
-            dep.vz = -dep.vz * bCoeff;
-            dep.bounceCount = (dep.bounceCount || 0) + 1;
+            if (dep.hitUnit === 'die' && dep.kind !== 'disruptor') {
+              detonateThrownNonDisruptor();
+              detonatedOnUnit = true;
+            } else {
+              const bCoeff = dep.bounce || 0.65;
+              dep.vx = -dep.vx * bCoeff;
+              dep.vz = -dep.vz * bCoeff;
+              dep.bounceCount = (dep.bounceCount || 0) + 1;
+            }
             break;
           }
         }
+        if (detonatedOnUnit) continue;
 
-        // Terrain collision (hitWorld = "die" for Immobilizer, "bounce" for Disruptor & Entropy Snare)
+        // Terrain collision (hitWorld = "die" for Immobilizer, Entropy Snare & Mana Stone; "bounce" for Disruptor)
         const gy = this.heightAt(dep.x, dep.z);
         if (dep.y <= gy) {
           dep.y = gy;
@@ -9739,33 +9818,7 @@ export class GameWorld {
             dep.vy = 0;
             dep.vz = 0;
             dep.armTimer = 0;
-            // Immobilizer activates magnetic snare field ONCE on landing and is consumed (fixes double-explosion!)
-            const owner = this.units.find((u) => u.id === dep.ownerId);
-            this.aoeZones.push({
-              x: dep.x,
-              y: dep.y,
-              z: dep.z,
-              radius: dep.radius,
-              color: [0.35, 0.85, 1.0],
-              life: 0.85,
-              maxLife: 0.85,
-            });
-            for (const foe of this.units) {
-              if (foe.dead || foe.inCommanderSeat || foe.team === dep.team) continue;
-              const hbox = getUnitHitbox3D(foe);
-              const d3 = hbox
-                ? Math.hypot(Math.max(0, pointToOBBSignedDist2D(dep.x, dep.z, hbox)), Math.max(0, dep.y < hbox.minY ? hbox.minY - dep.y : dep.y > hbox.maxY ? dep.y - hbox.maxY : 0))
-                : dist2D(dep.x, dep.z, foe.x, foe.z);
-              if (d3 <= dep.radius + (hbox ? 0.1 : foe.radius)) {
-                foe.immobilizedTimer = Math.max(foe.immobilizedTimer || 0, dep.slowDuration || 4.5);
-                foe.slowTimer = Math.max(foe.slowTimer || 0, dep.slowDuration || 4.5);
-                if (dep.unitDamage > 0) this._damageUnit(foe, dep.unitDamage, owner, false);
-              }
-            }
-            if (typeof this.sfx.playAt === 'function') this.sfx.playAt('explosion', dep.x, dep.z, 0.24, 52);
-            const tIdx = Array.isArray(this.thrownItems) ? this.thrownItems.indexOf(dep) : -1;
-            if (tIdx >= 0) this.thrownItems.splice(tIdx, 1);
-            this.deployables.splice(i, 1);
+            detonateThrownNonDisruptor();
             continue;
           } else {
             const bCoeff = dep.bounce || 0.65;
@@ -9782,7 +9835,7 @@ export class GameWorld {
           }
         }
 
-        // Fuse expiration detonation for thrown Disruptor / Entropy Snare
+        // Fuse expiration detonation for thrown Disruptor / Entropy Snare / Immobilizer / Mana Stone
         if (dep.fuseTimer <= 0) {
           const owner = this.units.find((u) => u.id === dep.ownerId);
           if (dep.kind === 'disruptor') {
@@ -9802,20 +9855,23 @@ export class GameWorld {
               if (dist2D(dep.x, dep.z, foe.x, foe.z) <= rad + foe.radius) {
                 foe.mana = Math.max(0, (foe.mana || 0) - (dep.manaDrain || 85));
                 foe.stamina = Math.max(0, (foe.stamina || 0) - (dep.staminaDrain || 55));
-                foe.slowTimer = Math.max(foe.slowTimer || 0, dep.slowDuration || 4.0);
-                if (!dep._appliedInitialPulse) {
-                  this._damageUnit(foe, dep.unitDamage || 160, owner, false);
+                if (dep.slowDuration > 0) {
+                  foe.slowTimer = Math.max(foe.slowTimer || 0, dep.slowDuration);
+                }
+                if (dep.unitDamage > 0 && (!dep._hitUnitIds || !dep._hitUnitIds.has(foe.id))) {
+                  this._damageUnit(foe, dep.unitDamage, owner, false);
+                  if (dep._hitUnitIds) dep._hitUnitIds.add(foe.id);
                 }
               }
             }
             for (const b of this.buildings) {
               if (b.hp <= 0 || b.team === dep.team) continue;
               if (dist2D(dep.x, dep.z, b.x, b.z) <= rad + b.radius) {
-                b.disruptedTimer = 6.0;
+                b.disruptedTimer = Math.max(b.disruptedTimer || 0, 6.0);
                 if (dep.bldgDamage > 0) this._damageBuilding(b, dep.bldgDamage, owner);
               }
             }
-            // Clear nearby enemy Landmines / Fire Wards
+            // Clear nearby enemy Landmines / Fire Wards / Demo Charges / Immolate Charges
             for (let j = this.deployables.length - 1; j >= 0; j--) {
               if (j === i) continue;
               const other = this.deployables[j];
@@ -9823,16 +9879,21 @@ export class GameWorld {
                 other.life = 0;
               }
             }
+            if (Array.isArray(this.demoCharges)) {
+              for (let j = this.demoCharges.length - 1; j >= 0; j--) {
+                const dc = this.demoCharges[j];
+                if (dc && dc.team !== dep.team && dist2D(dep.x, dep.z, dc.x, dc.z) <= rad) {
+                  this.demoCharges.splice(j, 1);
+                }
+              }
+            }
             const tIdx = Array.isArray(this.thrownItems) ? this.thrownItems.indexOf(dep) : -1;
             if (tIdx >= 0) this.thrownItems.splice(tIdx, 1);
             this.deployables.splice(i, 1);
             continue;
           } else {
-            dep.inFlight = false;
-            dep.vx = 0;
-            dep.vy = 0;
-            dep.vz = 0;
-            dep.armTimer = 0;
+            detonateThrownNonDisruptor();
+            continue;
           }
         }
         if (dep.inFlight) continue;
@@ -9920,7 +9981,12 @@ export class GameWorld {
       if (b.hp <= 0) continue;
       if (b.hitFlash > 0) b.hitFlash -= dt;
       if ((b.corrodedTimer || 0) > 0) b.corrodedTimer = Math.max(0, b.corrodedTimer - dt);
+      if ((b.disruptedTimer || 0) > 0) b.disruptedTimer = Math.max(0, b.disruptedTimer - dt);
       if (!b.built) {
+        continue;
+      }
+      // Disrupted buildings (human_disruptor) cannot heal or fire automated defense turrets
+      if ((b.disruptedTimer || 0) > 0) {
         continue;
       }
       // Healing Spire (beast_entropy_spire) structure healing aura (forcedScanRange 38.5m)
@@ -10285,7 +10351,12 @@ export class GameWorld {
       //  Summoner = 10 per 400ms [25/s]; Chaplain = 1 per 84ms [~10/s @ 20Hz]),
       // plus official passive state bonuses: Mana Stone (+1/s), Friendly Lair/Sublair/Shrine aura (+2/s), Blessing (+4/s).
       if ((u.maxMana || 0) > 0 && (u.mana ?? u.maxMana) < u.maxMana) {
-        const baseRateMs = Math.max(20, Number(u.def?.manaRegenRate) || 1000);
+        const hasManaStone =
+          u.utilityItemId === 'mana_stone' ||
+          u.utilityItem?.id === 'mana_stone' ||
+          (Array.isArray(u.itemSlots) && u.itemSlots.includes('mana_stone'));
+        const healerRateMult = hasManaStone && u.def?.isHealer ? 2.5 : 1.0;
+        const baseRateMs = Math.max(20, Math.round((Number(u.def?.manaRegenRate) || 1000) / healerRateMult));
         const baseAmt =
           typeof u.def?.manaRegenAmount === 'number'
             ? u.def.manaRegenAmount
@@ -10307,9 +10378,6 @@ export class GameWorld {
         }
         // Passive state bonuses (ticked per 1000ms matching state manaRegenAdd)
         let bonusPerSec = 0;
-        const hasManaStone =
-          (u.utilityItemId === 'mana_stone' || u.utilityItem?.id === 'mana_stone') &&
-          (u.utilityCharges || 0) > 0;
         if (hasManaStone) {
           bonusPerSec += u.def?.isHealer ? 2 : 1;
         }
@@ -10428,6 +10496,10 @@ export class GameWorld {
       if ((u.weaponHeat || 0) > 0 && u.rangedCooldown <= 0) {
         const coolRate = u.equippedWeapon?.heatCoolRate || 0.45;
         u.weaponHeat = Math.max(0, u.weaponHeat - coolRate * dt);
+      }
+      if (!u.weaponCharging && (u.spinupRatio || 0) > 0 && u.rangedCooldown <= 0) {
+        const spinDownMs = u.equippedWeapon?.spindownTimeMs || 250;
+        u.spinupRatio = Math.max(0, u.spinupRatio - (dt * 1000) / Math.max(50, spinDownMs));
       }
       if (u.buffFury > 0) u.buffFury -= dt;
       if (u.buffSwift > 0) u.buffSwift -= dt;

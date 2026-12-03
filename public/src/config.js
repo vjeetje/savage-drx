@@ -1703,7 +1703,7 @@ export const TACTICAL_ITEMS = {
     hitWorld: 'die',
     hitBuilding: 'bounce',
     hitUnit: 'bounce',
-    unitDamage: 75,
+    unitDamage: 0,
     slowDuration: 4.5,
     radius: 4.6,
     desc: 'Thrown magnetic snare grenade (gravity 0.90, bounce 0.65) that immobilizes enemies for 4.5s (2 charges).',
@@ -1770,11 +1770,32 @@ export const TACTICAL_ITEMS = {
     cost: 150,
     stoneCost: 0,
     maxCharges: 1,
+    maxDeployment: 0,
     cooldown: 9,
+    isThrown: true, // beast_mana_stone.object useWeaponFire 1
+    useWeaponFire: 1,
+    chargeTimeMs: 800,
+    chargeFlags: ['velocity'],
+    spinupTimeMs: 200,
+    velocity: 15.0,
+    vertVelocity: 4.0,
+    minVelocity: 0.0,
+    maxVelocity: 50.0,
+    gravity: 18.0, // beast_mana_stone.object gravity 0.9 * 20
+    bounce: 0.65,
+    fuseSeconds: 5.0,
+    hitWorld: 'die',
+    hitBuilding: 'bounce',
+    hitUnit: 'bounce',
+    unitDamage: 0,
+    bldgDamage: 0,
+    radius: 5.75, // radius 115 * 0.05
     manaRestore: 75,
     passiveManaRegenAdd: 1,
+    passiveHealerManaRegenAdd: 2,
+    passiveHealerManaRegenRateMult: 2.5,
     passiveManaRegenRateMs: 1000,
-    desc: 'Wearing attracts Newerth energy (+1 Mana/sec passive); activating shatters shards to restore Mana immediately.',
+    desc: 'Wearing attracts Newerth energy (+1 Mana/sec passive, +2 & 2.5x rate for healers); throwing shatters mana shards.',
   },
   beast_regen: {
     id: 'beast_regen',
@@ -1821,7 +1842,7 @@ export const TACTICAL_ITEMS = {
     cost: 250,
     stoneCost: 100,
     maxCharges: 3,
-    maxDeployment: 3,
+    maxDeployment: 0,
     hp: 250, // Live Silverback64 proven hp = 250
     maxHp: 250,
     cooldown: 10,
@@ -1837,10 +1858,10 @@ export const TACTICAL_ITEMS = {
     gravity: 18.0, // beast_snare.object gravity 0.9 * 20
     bounce: 0.65,
     fuseSeconds: 3.0,
-    hitWorld: 'bounce',
+    hitWorld: 'die',
     hitBuilding: 'bounce',
-    hitUnit: 'bounce',
-    unitDamage: 90,
+    hitUnit: 'die',
+    unitDamage: 0,
     slowDuration: 4.0,
     radius: 4.5,
     desc: 'Thrown living-root snare (gravity 0.90, bounce 0.65) that roots & cripples enemy movement for 4.0s (3 charges).',
@@ -4436,7 +4457,7 @@ export function applyOfficialParamsJson(data) {
       if (typeof o.twangTime === 'number') wDef.twangTime = o.twangTime;
       if (typeof o.minfov === 'number' && o.minfov > 0 && o.minfov < 90) wDef.minFov = o.minfov;
       if (typeof o.continuous === 'number') wDef.isContinuous = o.continuous === 1;
-      if (typeof o.overheatTime === 'number' && o.overheatTime > 0) wDef.overheatTimeMs = o.overheatTime;
+      if (typeof o.overheatTime === 'number' && o.overheatTime >= 0) wDef.overheatTimeMs = o.overheatTime;
       if (typeof o.hitWorld === 'string' && o.hitWorld) wDef.hitWorld = o.hitWorld;
       if (wId === 'scepter_heal' || wId === 'spore_heal') {
         if (typeof o.damage === 'number') wDef.damage = o.damage;
@@ -4458,6 +4479,24 @@ export function applyOfficialParamsJson(data) {
       } else if (typeof o.ammoMax === 'number' && o.ammoMax > 0) {
         itemDef.maxCharges = o.ammoMax;
       }
+      if (typeof o.useWeaponFire === 'number') {
+        itemDef.useWeaponFire = o.useWeaponFire;
+        if (o.useWeaponFire === 1) itemDef.isThrown = true;
+      }
+      if (typeof o.chargeTime === 'number' && o.chargeTime > 0) itemDef.chargeTimeMs = o.chargeTime;
+      if (typeof o.spinupTime === 'number' && o.spinupTime > 0) itemDef.spinupTimeMs = o.spinupTime;
+      const velMax = pickRangeVal(o.velocity, 1);
+      if (typeof velMax === 'number' && velMax > 0) itemDef.velocity = Number((velMax * 0.05).toFixed(2));
+      const vVelMax = pickRangeVal(o.vertVelocity, 1);
+      if (typeof vVelMax === 'number' && vVelMax > 0) itemDef.vertVelocity = Number((vVelMax * 0.05).toFixed(2));
+      if (typeof o.minVelocity === 'number' && o.minVelocity >= 0) itemDef.minVelocity = Number((o.minVelocity * 0.05).toFixed(2));
+      if (typeof o.maxVelocity === 'number' && o.maxVelocity > 0) itemDef.maxVelocity = Number((o.maxVelocity * 0.05).toFixed(2));
+      if (typeof o.bounce === 'number' && o.bounce >= 0) itemDef.bounce = o.bounce;
+      if (typeof o.hitWorld === 'string' && o.hitWorld) itemDef.hitWorld = o.hitWorld;
+      if (typeof o.hitBuilding === 'string' && o.hitBuilding) itemDef.hitBuilding = o.hitBuilding;
+      if (typeof o.hitUnit === 'string' && o.hitUnit) itemDef.hitUnit = o.hitUnit;
+      const radMax = pickRangeVal(o.radius, 1);
+      if (typeof radMax === 'number' && radMax > 0) itemDef.radius = Number((radMax * 0.05).toFixed(2));
       if (typeof o.gravity === 'number' && o.gravity >= 0 && itemDef.isThrown) {
         itemDef.gravity = Number((o.gravity * 20.0).toFixed(2));
       }
@@ -4477,7 +4516,10 @@ export function applyOfficialParamsJson(data) {
         itemDef.fuseSeconds = Number((fuseMs / 1000).toFixed(3));
       }
       const dmgMax = pickRangeVal(o.damage, 1);
-      if (typeof dmgMax === 'number' && dmgMax > 0) {
+      if (typeof dmgMax === 'number' && dmgMax === 0) {
+        itemDef.unitDamage = 0;
+        itemDef.bldgDamage = 0;
+      } else if (typeof dmgMax === 'number' && dmgMax > 0) {
         if (typeof o.unitpierce === 'number' && o.unitpierce > 0 && itemId !== 'democharge') {
           itemDef.unitDamage = Math.round(dmgMax * o.unitpierce);
         }
