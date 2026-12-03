@@ -3635,6 +3635,11 @@ export class GameWorld {
             } else {
               u.beastShieldTimer = Math.max(u.beastShieldTimer || 0, durSec);
             }
+          } else if (powerId === 'human_electrify') {
+            u.buffFury = Math.max(u.buffFury || 0, durSec);
+          } else if (powerId === 'human_adrenaline') {
+            u.buffSwift = Math.max(u.buffSwift || 0, durSec);
+            u.stamina = Math.max(u.stamina || 0, u.maxStamina || 100);
           } else if (powerId === 'beast_recharge') {
             if ((u.maxMana || 0) > 0) u.mana = Math.min(u.maxMana, (u.mana || 0) + (offUp.manaRestore || 60));
           } else if (powerId === 'beast_guardian_health') {
@@ -5101,15 +5106,49 @@ export class GameWorld {
     }
   }
 
-  // Authentic Savage XR / DRX Thrown Ballistic Items (human_imobilizer.object, human_disruptor.object, beast_snare.object):
-  // Items with useWeaponFire=1 are hurled on a 3D ballistic arc with gravity=0.90 (16.2 m/s^2), bounce=0.65,
-  // chargeTime=800ms (+velocity), and fuseTime=3000..4000ms!
+  startItemCharge(u, slotNum = 4) {
+    if (!u || u.dead || u.inCommanderSeat || u.stunTimer > 0) return false;
+    const itemId =
+      slotNum === 3 ? u.utilityItemId : slotNum === 5 ? u.packItemId : u.tacticalItemId;
+    const itemDef = itemId ? TACTICAL_ITEMS[itemId] : null;
+    if (!itemDef || !itemDef.isThrown) return false;
+    u.itemCharging = true;
+    u.itemChargeSlot = slotNum;
+    u.itemChargeId = itemDef.id;
+    u.itemChargeTime = 0;
+    u.itemChargeRatio = 0;
+    return true;
+  }
+
+  updateItemCharge(u, dt) {
+    if (!u || !u.itemCharging) return 0;
+    const itemDef = u.itemChargeId ? TACTICAL_ITEMS[u.itemChargeId] : null;
+    const maxSec = Math.max(0.1, (itemDef?.chargeTimeMs || 800) / 1000);
+    u.itemChargeTime = Math.min(maxSec + 2.0, (u.itemChargeTime || 0) + dt);
+    u.itemChargeRatio = clamp(u.itemChargeTime / maxSec, 0, 1);
+    return u.itemChargeRatio;
+  }
+
+  releaseItemCharge(u) {
+    if (!u || !u.itemCharging) return null;
+    const itemDef = u.itemChargeId ? TACTICAL_ITEMS[u.itemChargeId] : null;
+    const ratio = clamp(u.itemChargeRatio || 0, 0, 1);
+    u.itemCharging = false;
+    u.itemChargeTime = 0;
+    u.itemChargeRatio = 0;
+    if (!itemDef) return null;
+    return this.throwTacticalItem(u, itemDef, { chargeRatio: ratio });
+  }
+
+  // Authentic Savage XR / DRX Thrown Ballistic Items (human_imobilizer.object, human_disruptor.object, beast_snare.object, beast_mana_stone.object):
+  // Items with useWeaponFire=1 are hurled on a 3D ballistic arc with gravity=0.90 (18.0 m/s^2), bounce=0.65,
+  // chargeTime=800ms (+velocity), and fuseTime=3000..5000ms!
   throwTacticalItem(u, itemDef, opts = undefined) {
     if (!u || !itemDef) return null;
     const chargeRatio =
       opts && typeof opts.chargeRatio === 'number' ? clamp(opts.chargeRatio, 0, 1) : 0.45;
-    const minVel = itemDef.minVelocity ?? 6.0;
-    const maxVel = itemDef.maxVelocity ?? 32.0;
+    const minVel = Math.max(4.0, itemDef.minVelocity || 4.0);
+    const maxVel = Math.max(minVel + 4.0, itemDef.maxVelocity || 32.0);
     const baseHorizSpd =
       opts && typeof opts.chargeRatio === 'number'
         ? minVel + (maxVel - minVel) * chargeRatio
@@ -5548,6 +5587,21 @@ export class GameWorld {
     if (attacker && !attacker.dead && !attacker.isWorker && !npc.returningHome) {
       npc.aggroTargetId = attacker.id;
       npc.aggroMemoryTimer = 6.0;
+      // Official packSize / packRange aggro propagation for social wilderness NPCs
+      const packRad = Number(npc.def?.packRange || 0);
+      const packLim = Math.max(0, Number(npc.def?.packSize || 0));
+      if (packRad > 0 && packLim > 0 && Array.isArray(this.npcs)) {
+        let alerted = 0;
+        for (const mate of this.npcs) {
+          if (mate === npc || mate.dead || mate.npcType !== npc.npcType) continue;
+          if (dist2D(npc.x, npc.z, mate.x, mate.z) <= packRad) {
+            mate.aggroTargetId = attacker.id;
+            mate.aggroMemoryTimer = 6.0;
+            alerted += 1;
+            if (alerted >= packLim) break;
+          }
+        }
+      }
     }
     if (attacker?.isPlayer) {
       this.hitmarkerTimer = 0.14;

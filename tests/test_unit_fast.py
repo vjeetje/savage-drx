@@ -5232,6 +5232,66 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertIn("startWeaponLoop(", sfx_js)
         self.assertIn("stopWeaponLoop(", sfx_js)
 
+    def test_unit_114_round5_charge_throw_upgrades_and_npc_pack(self):
+        """Round 5 Batch 3 & 4:
+        (1) Slot 3-5 charge-throw (startItemCharge/updateItemCharge/releaseItemCharge) scales throw speed and enforces >=4.0 m/s tap floor.
+        (2) OFFICIAL_UPGRADES includes human_electrify & human_adrenaline (10s durations) wired into castCommanderPower.
+        (3) _damageNPC propagates pack aggro within packRange up to packSize."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { OFFICIAL_UPGRADES, TACTICAL_ITEMS } from './src/config.js';
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            const p = w.player;
+            p.utilityItemId = 'mana_stone';
+            p.tacticalItemId = 'imobilizer';
+
+            // Tap throw floor >= 4.0 m/s even at chargeRatio=0
+            const tapDep = w.throwTacticalItem(p, TACTICAL_ITEMS.mana_stone, { chargeRatio: 0.0 });
+            const tapSpd = Math.hypot(tapDep.vx, tapDep.vz);
+
+            // Charge-throw scales velocity upward
+            w.startItemCharge(p, 4);
+            w.updateItemCharge(p, 0.8);
+            const fullDep = w.releaseItemCharge(p);
+            const fullSpd = Math.hypot(fullDep.vx, fullDep.vz);
+
+            // human_electrify & human_adrenaline in OFFICIAL_UPGRADES
+            p.buffFury = 0; p.buffSwift = 0; p.stamina = 10;
+            const elecOk = w.castCommanderPower('ally', 'human_electrify', p.x, p.z);
+            const adrenOk = w.castCommanderPower('ally', 'human_adrenaline', p.x, p.z);
+
+            // Pack aggro propagation
+            const n1 = { id: 88001, npcType: 'monkit', def: { packRange: 20, packSize: 2, goldReward: 100, xpReward: 10 }, x: 0, y: 0, z: 0, hp: 500, maxHp: 500, dead: false };
+            const n2 = { id: 88002, npcType: 'monkit', def: { packRange: 20, packSize: 2 }, x: 8, y: 0, z: 0, hp: 500, maxHp: 500, dead: false, aggroTargetId: null };
+            const n3 = { id: 88003, npcType: 'monkit', def: { packRange: 20, packSize: 2 }, x: 60, y: 0, z: 0, hp: 500, maxHp: 500, dead: false, aggroTargetId: null };
+            w.npcs = [n1, n2, n3];
+            w._damageNPC(n1, 50, p);
+
+            print(JSON.stringify({
+              tapSpd, fullSpd,
+              hasElecUp: Boolean(OFFICIAL_UPGRADES.human_electrify),
+              hasAdrenUp: Boolean(OFFICIAL_UPGRADES.human_adrenaline),
+              elecOk, adrenOk,
+              furyDur: p.buffFury, swiftDur: p.buffSwift,
+              mateAlerted: n2.aggroTargetId === p.id,
+              farNotAlerted: n3.aggroTargetId === null,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertGreaterEqual(r["tapSpd"], 3.9, "Tap-throw must enforce >= 4.0 m/s velocity floor")
+        self.assertGreater(r["fullSpd"], r["tapSpd"] * 3.0, "Full 800ms charge-throw must scale velocity upward")
+        self.assertTrue(r["hasElecUp"])
+        self.assertTrue(r["hasAdrenUp"])
+        self.assertTrue(r["elecOk"])
+        self.assertTrue(r["adrenOk"])
+        self.assertAlmostEqual(r["furyDur"], 10.0, delta=0.1)
+        self.assertAlmostEqual(r["swiftDur"], 10.0, delta=0.1)
+        self.assertTrue(r["mateAlerted"], "Nearby pack mate within packRange must receive aggro")
+        self.assertTrue(r["farNotAlerted"], "Distant NPC outside packRange must not aggro")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

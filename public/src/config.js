@@ -2482,8 +2482,12 @@ export const PROP_OBB_SPECS = {
   bush: { solid: false, walkable: false, blocksPlacement: false, halfX: 1.2, halfZ: 1.2, minY: 0.0, maxY: 1.4 },
   stone_wall: { solid: true, walkable: false, blocksPlacement: true, halfX: 5.2, halfZ: 0.95, minY: -0.5, maxY: 3.4 },
   spawnflag: { solid: false, walkable: false, blocksPlacement: false, halfX: 0.4, halfZ: 0.4, minY: 0.0, maxY: 3.5 },
-  blocker_square: { solid: true, walkable: false, blocksPlacement: true, halfX: 8.5, halfZ: 8.5, minY: -5.0, maxY: 60.0 },
-  blocker_long: { solid: true, walkable: false, blocksPlacement: true, halfX: 18.5, halfZ: 6.5, minY: -5.0, maxY: 60.0 },
+  hutfence: { solid: true, walkable: false, blocksPlacement: true, offsetX: 0.026, offsetZ: -0.002, halfX: 1.67, halfZ: 0.15, minY: -0.02, maxY: 1.683 },
+  fence_segment: { solid: true, walkable: false, blocksPlacement: true, offsetX: 0.027, offsetZ: -0.039, halfX: 2.444, halfZ: 0.243, minY: -1.143, maxY: 2.936 },
+  stone_fence_straight: { solid: true, walkable: false, blocksPlacement: true, offsetX: -0.03, offsetZ: 0.0, halfX: 4.07, halfZ: 0.349, minY: -0.02, maxY: 1.936 },
+  stone_fence_post: { solid: true, walkable: false, blocksPlacement: true, offsetX: 0.0, offsetZ: 0.0, halfX: 0.5, halfZ: 0.52, minY: -0.078, maxY: 2.948 },
+  blocker_square: { solid: true, walkable: false, blocksPlacement: true, halfX: 8.02, halfZ: 0.15, minY: -8.02, maxY: 8.02 },
+  blocker_long: { solid: true, walkable: false, blocksPlacement: true, halfX: 16.057, halfZ: 0.15, minY: -8.02, maxY: 8.02 },
 };
 
 export const UNIT_HITBOX_SPECS = {
@@ -3942,6 +3946,8 @@ export const OFFICIAL_UPGRADES = {
   beast_altar_drop_fire: { faction: 'beast', name: 'Summon Fire Altar', pool: 'fire', amount: 100, durationMs: 10000, researchTimeMs: 0, playerCost: 0, activateCost: {stone: 50, fire: 50} },
   beast_altar_drop_strata: { faction: 'beast', name: 'Summon Strata Altar', pool: 'strata', amount: 100, durationMs: 10000, researchTimeMs: 0, playerCost: 0, activateCost: {stone: 50, strata: 50} },
   human_magnetic_shield: { faction: 'human', name: 'Shield', durationMs: 10000, researchTimeMs: 25000, playerCost: 300, activateCost: {magnetic: 75} },
+  human_electrify: { faction: 'human', name: 'Electrify', damageMult: 3.0, durationMs: 10000, researchTimeMs: 25000, playerCost: 300, activateCost: {electric: 75} },
+  human_adrenaline: { faction: 'human', name: 'Adrenaline', speedMult: 2.0, durationMs: 10000, researchTimeMs: 25000, playerCost: 300, activateCost: {chemical: 75} },
   human_drop_ammo: { faction: 'human', name: 'Ammo Drop', radius: 10, durationMs: 10000, researchTimeMs: 25000, playerCost: 300, activateCost: {gold: 500} },
   human_drop_health: { faction: 'human', name: 'Health Drop', radius: 10, heal: 150, durationMs: 10000, researchTimeMs: 25000, playerCost: 300, activateCost: {gold: 1000} },
   human_cache_drop_chemical: { faction: 'human', name: 'Deploy Chemical Cache', pool: 'chemical', amount: 100, durationMs: 10000, researchTimeMs: 0, playerCost: 0, activateCost: {stone: 50, chemical: 50} },
