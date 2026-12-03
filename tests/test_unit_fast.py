@@ -4818,6 +4818,83 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertIn("if (p.faction === 'beast') {", hud_js)
         self.assertIn("const pools = Array.isArray(ally.resourcePools) ? ally.resourcePools : null;", hud_js)
 
+    def test_unit_107_server_sync_and_sim_p1_parity(self):
+        """External Server & Sim P1s (GAP-2, GAP-4, GAP-NPC-COMBAT, GAP-WORKER-LABOR-ECONOMY):
+        (1) Stamina reconciliation replays unacknowledged sprint drain on top of pov.stamina.
+        (2) getSpawnBuildings exposes captured team-owned Duel spawnflags.
+        (3) NPC hydration sets aggroRange, attackMissileChance, fleeChance, forceInventory0/1 (Kongor boulder, Monkit bow, Chiprel flee, Zizard 0 melee dmg).
+        (4) _progressBuilding respects CVARS.sv_xp_repair=0 and ECONOMY_PARAMS.repairMult."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { NPC_DEFS, applyOfficialParamsJson } from './src/config.js';
+
+            const params = JSON.parse(readFile('public/assets/params.json'));
+            applyOfficialParamsJson(params);
+
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            w.drxRemoteActive = true;
+            w.isNativeDemo = false;
+
+            // (1) Stamina unacknowledged sprint replay
+            const p = w.player;
+            w._drxInputHistory = [
+              { seq: 10, dtSec: 0.05, sprinting: true, dx: 0, dz: 0, vyImpulse: 0 },
+              { seq: 11, dtSec: 0.20, sprinting: true, dx: 0, dz: 0, vyImpulse: 0 },
+            ];
+            w._reconcileLocalDrxPlayer({
+              pov: { x: p.x, y: p.y, z: p.z, hp: 250, maxHp: 250, status: 4, stamina: 5000, maxStamina: 5000, ackedClientSeq: 10 },
+            });
+            const replayedStam = p.stamina;
+
+            // (2) Captured spawnflag included in getSpawnBuildings
+            w.props.push({ id: 55501, kind: 'spawnflag', team: 'ally', x: 12, y: 0, z: 12, name: 'Center Flag' });
+            const hasFlagSpawn = w.getSpawnBuildings('ally').some((s) => s.defId === 'spawnflag');
+
+            // (3) Kongor ranged boulder attack (local simulation)
+            w.drxRemoteActive = false;
+            const kongor = {
+              id: 77701, npcType: 'kongor', def: NPC_DEFS.kongor,
+              x: 0, y: w.heightAt(0, 0), z: 0, homeX: 0, homeZ: 0,
+              hp: 2000, maxHp: 2000, dead: false, attackCooldown: 0, aggroTargetId: p.id, aggroMemoryTimer: 10,
+              radius: 1.5, scale: 1.0,
+            };
+            p.x = 12; p.z = 0; p.y = w.heightAt(12, 0);
+            w.npcs = [kongor];
+            const projsBefore = w.projectiles.length;
+            w._updateNPCs(0.05);
+            const kongorFiredBoulder = w.projectiles.length > projsBefore;
+
+            // (4) Repair grants 0 XP per sv_xp_repair=0
+            const b = w.buildings.find((x) => x.team === 'ally' && x.built);
+            b.hp = b.maxHp - 200;
+            const xpBefore = p.xp || 0;
+            w._progressBuilding(b, 1.0, p);
+            const xpAfterRepair = p.xp || 0;
+
+            print(JSON.stringify({
+              replayedStam,
+              hasFlagSpawn,
+              kongorMissile: NPC_DEFS.kongor.forceInventory0,
+              monkitMissile: NPC_DEFS.monkit.forceInventory1,
+              chiprelFlee: NPC_DEFS.chiprel.fleeChance,
+              zizardDmg: NPC_DEFS.zizard.damage,
+              kongorFiredBoulder,
+              repairXpDelta: xpAfterRepair - xpBefore,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertLess(r["replayedStam"], 99.0, "Unacknowledged sprint input must drain replayed stamina below 100")
+        self.assertTrue(r["hasFlagSpawn"], "Captured team spawnflag must appear in getSpawnBuildings()")
+        self.assertEqual(r["kongorMissile"], "npc_boulder")
+        self.assertEqual(r["monkitMissile"], "human_bow")
+        self.assertEqual(r["chiprelFlee"], 1.0)
+        self.assertEqual(r["zizardDmg"], 0)
+        self.assertTrue(r["kongorFiredBoulder"], "Kongor must fire ranged npc_boulder projectile at mid-range target")
+        self.assertEqual(r["repairXpDelta"], 0, "Repairing completed building must follow CVARS.sv_xp_repair=0")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

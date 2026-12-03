@@ -3123,7 +3123,30 @@ export class GameWorld {
   }
 
   getSpawnBuildings(teamKey) {
-    return this.buildings.filter((b) => b.team === teamKey && b.hp > 0 && b.built && b.isSpawn);
+    const bSpawns = this.buildings.filter((b) => b.team === teamKey && b.hp > 0 && b.built && b.isSpawn);
+    if (Array.isArray(this.props) && this.props.length > 0) {
+      for (let i = 0; i < this.props.length; i++) {
+        const pr = this.props[i];
+        if (pr && pr.kind === 'spawnflag' && pr.team === teamKey) {
+          bSpawns.push({
+            id: pr.drxEntId ?? pr.id ?? (90000 + i),
+            defId: 'spawnflag',
+            name: pr.name || 'Spawn Flag',
+            team: teamKey,
+            x: pr.x,
+            y: pr.y ?? this.heightAt(pr.x, pr.z),
+            z: pr.z,
+            hp: 1000,
+            maxHp: 1000,
+            radius: 2.0,
+            built: true,
+            isSpawn: true,
+            isSpawnFlag: true,
+          });
+        }
+      }
+    }
+    return bSpawns;
   }
 
   hasCompletedBuilding(teamKey, defId) {
@@ -4801,9 +4824,10 @@ export class GameWorld {
     ) {
       return false;
     }
+    const jumpPhys = this.drxRemoteActive && !this.isNativeDemo ? this.getDrxPhysicsParams() : PHYSICS_PARAMS;
     const jumpCost =
       u.maxStamina > 0
-        ? Math.round(PHYSICS_PARAMS.p_jumpStaminaCost / (PHYSICS_PARAMS.staminaMsPerPoint || 50))
+        ? Math.round((jumpPhys.p_jumpStaminaCost ?? PHYSICS_PARAMS.p_jumpStaminaCost) / (PHYSICS_PARAMS.staminaMsPerPoint || 50))
         : 0;
     // Official game64.so Phys_Walk (0x1765f2..0x17661d): jumping always succeeds even at 0 stamina
     // (p_jumpStaminaRequired = 0), subtracting p_jumpStaminaCost clamped at 0.
@@ -4811,7 +4835,7 @@ export class GameWorld {
       u.stamina = Math.max(0, u.stamina - jumpCost);
       u.sprintRegenDelay = Math.max(
         u.sprintRegenDelay || 0,
-        PHYSICS_PARAMS.p_sprintRegainDelay / 1000
+        (jumpPhys.p_sprintRegainDelay ?? PHYSICS_PARAMS.p_sprintRegainDelay) / 1000
       );
     }
 
@@ -5498,6 +5522,15 @@ export class GameWorld {
         builder && builder.isWorker
           ? builder.repairRate || ECONOMY_PARAMS.worker.repairRate
           : Math.round(40 * secondsAdded);
+      const repMult = typeof ECONOMY_PARAMS.repairMult === 'number' ? ECONOMY_PARAMS.repairMult : 0.5;
+      const t = this.teams[b.team];
+      if (t && repMult > 0 && b.maxHp > 0 && (b.redstoneCost || b.goldCost)) {
+        const hpFrac = Math.min(repairHp, b.maxHp - b.hp) / b.maxHp;
+        const rCost = Math.floor((b.redstoneCost || 0) * hpFrac * repMult);
+        const gCost = Math.floor((b.goldCost || 0) * hpFrac * repMult);
+        if (rCost > 0 && t.redstone >= rCost) t.redstone -= rCost;
+        if (gCost > 0 && t.gold >= gCost) t.gold -= gCost;
+      }
       b.hp = Math.min(b.maxHp, b.hp + repairHp);
     }
     const justCompleted = !wasBuilt && Boolean(b.built);
@@ -5511,8 +5544,13 @@ export class GameWorld {
       this.onBuildingUpdated(b, { completed: justCompleted });
     }
     if (builder && !builder.isWorker) {
-      this._awardPersonalGold(builder, 6);
-      this._grantXP(builder, 5);
+      const xpPerUnit = wasBuilt
+        ? Number(CVARS?.sv_xp_repair ?? 0)
+        : Number(CVARS?.sv_xp_build ?? 0.0015);
+      const hpDelta = Math.max(0, b.hp - prevHp);
+      const xpGain = xpPerUnit > 0 ? Math.max(1, Math.round(hpDelta * xpPerUnit)) : 0;
+      if (!wasBuilt) this._awardPersonalGold(builder, 6);
+      if (xpGain > 0) this._grantXP(builder, xpGain);
     }
   }
 
@@ -8243,7 +8281,22 @@ export class GameWorld {
       }
     }
     if (pov && Number.isFinite(Number(pov.stamina)) && p.maxStamina > 0) {
-      p.stamina = clamp(Number(pov.stamina) / msPerPt, 0, p.maxStamina);
+      let predStam = clamp(Number(pov.stamina) / msPerPt, 0, p.maxStamina);
+      // Replay unacknowledged sprint drain & jump costs on top of authoritative pov.stamina
+      const ackSeqS = pov && Number.isFinite(Number(pov.ackedClientSeq)) ? Number(pov.ackedClientSeq) : 0;
+      if (Array.isArray(this._drxInputHistory) && this._drxInputHistory.length > 0 && ackSeqS > 0) {
+        const sPhys = this.getDrxPhysicsParams();
+        const drainRate = ((sPhys.p_staminaDepleteSpeed ?? PHYSICS_PARAMS.p_staminaDepleteSpeed ?? 1.2) * 1000) / msPerPt;
+        const jCost = Math.round((sPhys.p_jumpStaminaCost ?? PHYSICS_PARAMS.p_jumpStaminaCost ?? 0) / msPerPt);
+        for (let hi = 0; hi < this._drxInputHistory.length; hi++) {
+          const h = this._drxInputHistory[hi];
+          if (h.seq <= ackSeqS) continue;
+          const hDt = Number(h.dtSec || 0.05);
+          if (h.vyImpulse > 0 && jCost > 0) predStam = Math.max(0, predStam - jCost);
+          if (h.sprinting) predStam = Math.max(0, predStam - drainRate * hDt);
+        }
+      }
+      p.stamina = clamp(predStam, 0, p.maxStamina);
     }
     if (!p.dead && (!Number.isFinite(authStatus) || authStatus === 4) && Number.isFinite(authX) && Number.isFinite(authZ)) {
       const worldHalf = this.mapDef?.worldHalf || 160;
@@ -11696,10 +11749,69 @@ export class GameWorld {
         atkRange * 0.72 + (target ? target.radius : 0.85) * 0.55
       );
       if (target) {
-        const arrived = this._steerTowards(npc, target.x, target.z, stopReach, dt);
+        const shouldFlee =
+          ((npc.def.fleeChance || 0) > 0 && npc.hp / Math.max(1, npc.maxHp) <= (npc.def.fleeThreshhold ?? 0.5)) ||
+          (npc.def.attackMeleeChance === 0 && (npc.def.attackMissileChance || 0) === 0);
+        if (shouldFlee) {
+          const awayX = npc.x + (npc.x - target.x);
+          const awayZ = npc.z + (npc.z - target.z);
+          this._steerTowards(npc, awayX, awayZ, 0.5, dt);
+          continue;
+        }
         const dx = target.x - npc.x;
         const dz = target.z - npc.z;
         const d = Math.hypot(dx, dz);
+        // Official NPC ranged missile attack (e.g. Kongor npc_boulder, Monkit human_bow)
+        const missileKey = npc.def.forceInventory0 || npc.def.forceInventory1 || null;
+        if (
+          missileKey &&
+          (npc.def.attackMissileChance || 0) > 0 &&
+          d > atkRange &&
+          d <= 24.0 &&
+          npc.attackCooldown <= 0 &&
+          (npc.pendingAttackTimer || 0) <= 0
+        ) {
+          npc.yaw = Math.atan2(dx, dz);
+          npc.attackCooldown = npc.def.attackCooldown || 1.4;
+          npc.attackAnim = 1.0;
+          const mWep = Object.values(WEAPON_DEFS).find((w) => w?.objectKey === missileKey) || WEAPON_DEFS.bow;
+          const mSpd = Math.min(48, Math.max(18, mWep?.speed || 26));
+          const mGrav = mWep?.gravity || 12.0;
+          const flightT = d / Math.max(1, mSpd);
+          const dy = (target.y + 1.0) - (npc.y + 1.5);
+          const vy = dy / Math.max(0.1, flightT) + 0.5 * mGrav * flightT;
+          this.projectiles.push({
+            id: this.nextEntityId++,
+            ownerId: npc.id,
+            team: 'npc',
+            weaponId: mWep?.id || 'bow',
+            x: npc.x + (dx / (d || 1)) * 0.9,
+            y: npc.y + 1.5,
+            z: npc.z + (dz / (d || 1)) * 0.9,
+            prevX: npc.x,
+            prevY: npc.y + 1.5,
+            prevZ: npc.z,
+            vx: (dx / (d || 1)) * mSpd,
+            vy,
+            vz: (dz / (d || 1)) * mSpd,
+            gravity: mGrav,
+            bounce: Number(mWep?.bounce || 0),
+            bouncesLeft: Number(mWep?.bounce || 0) > 0 ? 2 : 0,
+            hitWorld: mWep?.hitWorld || 'die',
+            life: Math.max(2.0, flightT + 1.5),
+            baseDamage: npc.def.damage || mWep?.damage || 45,
+            damage: npc.def.damage || mWep?.damage || 45,
+            unitPierce: 1.0,
+            bldPierce: 0.5,
+            siegePierce: 1.0,
+            splash: mWep?.splash || 0,
+            hitIds: new Set(),
+            fx: mWep?.fx || {},
+            color: mWep?.color || [0.9, 0.7, 0.3],
+          });
+          continue;
+        }
+        const arrived = this._steerTowards(npc, target.x, target.z, stopReach, dt);
         const hb = getUnitHitbox3D(target);
         const hbDist = hb ? pointToOBBSignedDist2D(npc.x, npc.z, hb) : d - (target.radius || 0.85);
         const npcMinY = (npc.y || 0) - 0.85;

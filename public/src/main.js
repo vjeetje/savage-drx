@@ -6875,6 +6875,7 @@ export class SavageDRXClient {
                 dz,
                 vyImpulse,
                 onGround: Boolean(p.onGround),
+                sprinting: Boolean(p.sprinting),
               });
             }
             this.mpClient.sendDrxInput({
