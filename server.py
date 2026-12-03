@@ -2659,6 +2659,10 @@ class SilverbackSession:
                                 "p_jumpheight": _ss_float("p_jumpheight", 1.0),
                                 "p_staminaDepleteSpeed": _ss_float("p_staminaDepleteSpeed", 1.2),
                                 "p_sprintDeadZone": _ss_float("p_sprintDeadZone", 1000.0),
+                                "p_jumpStaminaCost": _ss_float("p_jumpStaminaCost", 0.0),
+                                "p_sprintRegainDelay": _ss_float("p_sprintRegainDelay", 200.0),
+                                "p_sprintRegenFast": _ss_float("p_sprintRegenFast", 1.5),
+                                "p_sprintRegenSlow": _ss_float("p_sprintRegenSlow", 0.75),
                                 "svr_realfps": _ss_float("svr_realfps", 40.0),
                             }
                             proj_ents = sorted(
@@ -3159,7 +3163,8 @@ class SilverbackSession:
                 cmds.append(p_cmd)
                 pending_buys.append((wep_tid, 1))
         for it in clean_items:
-            it_tid = self._resolve_object_type_id(str(it["objectKey"]))
+            it_key = str(it["objectKey"]).strip()
+            it_tid = self._resolve_object_type_id(it_key)
             if it_tid is not None:
                 sl_idx = int(it["slot"])
                 it_cmd = f"purchase {it_tid} {sl_idx}"
@@ -3951,9 +3956,9 @@ def _fetch_and_parse_drx_map_uncached(
                 "stairs": "stairs",
                 "ruins_ramp": "ruins_ramp",
                 "fence": "fence",
-                "fence_segment": "fence",
-                "stone_fence_straight": "fence",
-                "stone_fence_post": "fence",
+                "fence_segment": "fence_segment",
+                "stone_fence_straight": "stone_fence_straight",
+                "stone_fence_post": "stone_fence_post",
                 "ruins_wall": "ruins_wall",
                 "ruins_frontgate": "ruins_frontgate",
                 "mountain_wall_connector": "ruins_wall",
@@ -3972,7 +3977,7 @@ def _fetch_and_parse_drx_map_uncached(
                 "waterfallskinny": "waterfallskinny",
                 "riverleftarc": "riverleftarc",
                 "riverrightarc": "riverrightarc",
-                "hutfence": "fence",
+                "hutfence": "hutfence",
                 "ruins_tower": "ruins_tower",
                 "stone_watchtower": "stone_watchtower",
                 "ruins_village": "ruins_village",

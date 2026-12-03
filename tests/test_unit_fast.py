@@ -5148,6 +5148,48 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertAlmostEqual(r["magTimer"], 10.0, delta=0.1, msg="human_magnetic_shield must set magShieldTimer=10s")
         self.assertLess(r["mitigatedDmg"], 100, "Active Magnetic Shield must mitigate incoming damage in _damageUnit")
 
+    def test_unit_112_round5_reconcile_vel_airborne_y_and_cvars(self):
+        """Round 5 Batch 1:
+        (1) _reconcileLocalDrxPlayer blends _drxVx/_drxVz/airVx/airVz toward authoritative server velocity on XZ drift.
+        (2) Airborne vertical reconciliation corrects errY > 0.15m (tightened from 0.45m deadband).
+        (3) server.py exports p_jumpStaminaCost, p_sprintRegainDelay, p_sprintRegenFast, p_sprintRegenSlow."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.drxRemoteActive = true;
+            w.isNativeDemo = false;
+            const p = w.player;
+            p.drxServerSpawned = true;
+            w._drxAwaitingSpawnSnap = false;
+            p.x = 10.0; p.z = 10.0;
+            const gy = w.heightAt(10.0, 10.0);
+            p.y = gy + 2.0; p.onGround = false; p.vy = 1.0;
+            p._drxVx = 8.0; p._drxVz = 0; p.airVx = 8.0; p.airVz = 0;
+            w._reconcileLocalDrxPlayer({
+              pov: {
+                x: 10.6, y: gy + 2.30, z: 10.0,
+                vel_x: 0, vel_y: 0, vel_z: 20, flags: 0,
+                hp: 250, maxHp: 250, status: 4,
+              },
+            });
+            print(JSON.stringify({
+              newDrxVx: p._drxVx,
+              newAirVx: p.airVx,
+              newY: p.y,
+              initY: gy + 2.0,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertLess(r["newDrxVx"], 7.5, "Horizontal velocity must blend toward authoritative server velocity")
+        self.assertLess(r["newAirVx"], 7.5, "Airborne velocity must blend toward authoritative server velocity")
+        self.assertGreater(r["newY"], r["initY"] + 0.05, "Airborne errY=0.30m must now be corrected (>0.15m deadband)")
+
+        srv_py = (Path(__file__).resolve().parents[1] / "server.py").read_text()
+        self.assertIn('"p_jumpStaminaCost":', srv_py)
+        self.assertIn('"p_sprintRegainDelay":', srv_py)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

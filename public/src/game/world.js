@@ -8417,6 +8417,14 @@ export class GameWorld {
             p._drxReconcileShiftZ = (p._drxReconcileShiftZ || 0) + corrZ;
             p._drxVisErrX = clamp((p._drxVisErrX || 0) - corrX, -3.5, 3.5);
             p._drxVisErrZ = clamp((p._drxVisErrZ || 0) - corrZ, -3.5, 3.5);
+            // Gently blend residual horizontal velocity toward authoritative server velocity so drift doesn't compound
+            const velBlend = err > 1.0 ? 0.45 : 0.25;
+            p._drxVx = (p._drxVx || 0) + (srvVxM - (p._drxVx || 0)) * velBlend;
+            p._drxVz = (p._drxVz || 0) + (srvVzM - (p._drxVz || 0)) * velBlend;
+            if (!p.onGround) {
+              p.airVx = (p.airVx || 0) + (srvVxM - (p.airVx || 0)) * velBlend;
+              p.airVz = (p.airVz || 0) + (srvVzM - (p.airVz || 0)) * velBlend;
+            }
           }
           // Official game64.so CL_PredictPlayerState (0x139180): smooth pos[2] with cl_zlerp ONLY when grounded;
           // while airborne, match server vy & only gently nudge large vertical drift so falling/landing never jitters!
@@ -8430,11 +8438,11 @@ export class GameWorld {
             if (typeof p.renderPrevY === 'number') p.renderPrevY += corrY;
             p._drxVisErrY = clamp((p._drxVisErrY || 0) - corrY, -2.0, 2.0);
           } else if (!expectedGrounded || !p.onGround) {
-            if (Math.abs(expectedVy - (p.vy || 0)) > 0.45) {
+            if (Math.abs(expectedVy - (p.vy || 0)) > 0.35) {
               p.vy = expectedVy;
             }
-            if (Math.abs(errY) > 0.45) {
-              const corrY = errY * 0.25;
+            if (Math.abs(errY) > 0.15) {
+              const corrY = errY * 0.35;
               p.y += corrY;
               if (typeof p.renderPrevY === 'number') p.renderPrevY += corrY;
             }
