@@ -537,6 +537,16 @@ export class GameWorld {
       p_waterspeed: Number(srv?.p_waterspeed) > 0 ? Number(srv.p_waterspeed) : PHYSICS_PARAMS.p_waterspeed,
       p_groundfriction: Number(srv?.p_groundfriction) > 0 ? Number(srv.p_groundfriction) : (PHYSICS_PARAMS.p_groundfriction || 10.0),
       p_aircontrol: Number(srv?.p_aircontrol) > 0 ? Number(srv.p_aircontrol) : (PHYSICS_PARAMS.p_aircontrol || 1.5),
+      p_gravity: Number(srv?.p_gravity) > 0 ? Number(srv.p_gravity) : (PHYSICS_PARAMS.p_gravity || 1.0),
+      p_jumpheight: Number(srv?.p_jumpheight) > 0 ? Number(srv.p_jumpheight) : (PHYSICS_PARAMS.p_jumpheight || 1.0),
+      p_jumpStaminaCost:
+        srv?.p_jumpStaminaCost !== undefined
+          ? Number(srv.p_jumpStaminaCost)
+          : PHYSICS_PARAMS.p_jumpStaminaCost,
+      p_sprintRegainDelay:
+        Number(srv?.p_sprintRegainDelay) > 0
+          ? Number(srv.p_sprintRegainDelay)
+          : PHYSICS_PARAMS.p_sprintRegainDelay,
       p_staminaDepleteSpeed:
         Number(srv?.p_staminaDepleteSpeed) > 0
           ? Number(srv.p_staminaDepleteSpeed)
@@ -4064,8 +4074,8 @@ export class GameWorld {
         trailPoints: fxCfg.ribbonSprite ? [{ x: sx, y: sy, z: sz }] : null,
         yaw: Math.atan2(pdx, pdz),
         pitch: -Math.atan2(pdy, horiz),
-        life: r.range && projSpeed > 1 ? Math.min(r.fuseSeconds || 3.5, r.range / projSpeed) : (r.fuseSeconds || 3.5),
-        maxLife: r.range && projSpeed > 1 ? Math.min(r.fuseSeconds || 3.5, r.range / projSpeed) : (r.fuseSeconds || 3.5),
+        life: r.fuseSeconds > 0 && projSpeed > 500 ? r.fuseSeconds : (r.range && projSpeed > 1 ? Math.min(r.fuseSeconds || 3.5, r.range / projSpeed) : (r.fuseSeconds || 3.5)),
+        maxLife: r.fuseSeconds > 0 && projSpeed > 500 ? r.fuseSeconds : (r.range && projSpeed > 1 ? Math.min(r.fuseSeconds || 3.5, r.range / projSpeed) : (r.fuseSeconds || 3.5)),
       });
 
       if (pi === 0) {
@@ -8218,7 +8228,7 @@ export class GameWorld {
     if (pov && typeof pov.xp === 'number' && Number.isFinite(pov.xp)) {
       p.xp = Math.max(0, Math.floor(pov.xp));
     }
-    if (pov && Array.isArray(pov.inventory) && pov.inventory.length > 0) {
+    if (pov && Array.isArray(pov.inventory)) {
       // Reconcile active inventory slot (0-based ps1_28 -> 1-based p.activeSlot 1..5)
       if (typeof pov.slot === 'number' && pov.slot >= 0 && pov.slot < 5) {
         const srvActiveSlot = pov.slot + 1;
@@ -8226,7 +8236,7 @@ export class GameWorld {
           p.activeSlot = srvActiveSlot;
         }
       }
-      // Slot 1 (0-based) = Ranged weapon + ammo
+      // Slot 1 (0-based) = Ranged weapon + ammo (clear optimistic ghost weapon if absent on live spawned player)
       const wepEntry = pov.inventory.find((x) => Number(x.slot) === 1);
       if (wepEntry && wepEntry.name) {
         const lowName = String(wepEntry.name).toLowerCase();
@@ -8240,6 +8250,10 @@ export class GameWorld {
         if (typeof wepEntry.ammo === 'number' && wepEntry.ammo >= 0) {
           p.ammo = wepEntry.ammo;
         }
+      } else if (pov.inventory.length > 0 && authStatus === 4) {
+        p.equippedWeapon = null;
+        p.weaponId = null;
+        p.ammo = 0;
       } else if (typeof pov.ammo === 'number' && pov.ammo >= 0 && p.activeSlot === 2) {
         p.ammo = pov.ammo;
       }

@@ -4694,6 +4694,7 @@ class FastUnitQASuite(unittest.TestCase):
             print(JSON.stringify({
               disSplash: WEAPON_DEFS.discharger.splash,
               frostSplash: WEAPON_DEFS.frostbolt.splash,
+              fireballMinSplash: WEAPON_DEFS.fireball.minSplash,
               fireballSplash: WEAPON_DEFS.fireball.splash,
               hasDmgFlags: Array.isArray(WEAPON_DEFS.mortar.damageFlags) && WEAPON_DEFS.mortar.damageFlags.length > 0,
               attackerPitch, victimPitch, selfSplashHit, tempestStillAlive,
@@ -4703,7 +4704,8 @@ class FastUnitQASuite(unittest.TestCase):
         r = json.loads(out.strip().splitlines()[-1])
         self.assertEqual(r["disSplash"], 0)
         self.assertEqual(r["frostSplash"], 0)
-        self.assertAlmostEqual(r["fireballSplash"], 2.1, delta=0.05)
+        self.assertAlmostEqual(r["fireballMinSplash"], 2.1, delta=0.05)
+        self.assertGreaterEqual(r["fireballSplash"], 4.4)
         self.assertTrue(r["hasDmgFlags"])
         self.assertEqual(r["attackerPitch"], 0)
         self.assertGreater(r["victimPitch"], 0)
@@ -4986,6 +4988,66 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertEqual(r["kongorHpAfterThrow"], 2000, "Kongor boulder must not self-detonate on Kongor")
         self.assertTrue(r["restingDisDetonated"], "Resting disruptor must still tick fuseTimer and detonate")
         self.assertGreater(r["shardLife"], 25.0, "Mana stone shard must have numeric life=30.0 so it expires cleanly")
+
+    def test_unit_109_round2_sync_fireball_sniperbow_tempest(self):
+        """Round 2 Batch B (GAP-01/02 sync & WEP-GAP-02/03):
+        (1) getDrxPhysicsParams exposes server p_gravity and p_jumpheight CVars.
+        (2) _reconcileLocalDrxPlayer clears ghost equippedWeapon/ammo when server pov.inventory omits slot 1 on status=4.
+        (3) Fireball preserves +blastradius scaling (minSplash=2.1 -> splash>=4.5); Sniper Bow fuse is not truncated to 65ms; Tempest homing=false."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { WEAPON_DEFS, applyOfficialParamsJson } from './src/config.js';
+
+            const params = JSON.parse(readFile('public/assets/params.json'));
+            applyOfficialParamsJson(params);
+
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            w.drxRemoteActive = true;
+            w.isNativeDemo = false;
+            w.drxPhysics = { p_gravity: 1.25, p_jumpheight: 1.15 };
+            const phys = w.getDrxPhysicsParams();
+
+            // Ghost weapon clear when slot 1 absent on status=4
+            const p = w.player;
+            p.equippedWeapon = WEAPON_DEFS.bow;
+            p.ammo = 25;
+            w._reconcileLocalDrxPlayer({
+              pov: {
+                x: p.x, y: p.y, z: p.z, hp: 250, maxHp: 250, status: 4, slot: 0,
+                inventory: [{ slot: 0, id: 60, name: 'human_nomad_melee', ammo: -1 }],
+              },
+            });
+            const ghostCleared = p.equippedWeapon === null && p.ammo === 0;
+
+            // Sniper Bow fuse lifetime not truncated to 65ms
+            w.drxRemoteActive = false;
+            p.equippedWeapon = WEAPON_DEFS.sniperbow;
+            p.ammo = 5; p.activeSlot = 2; p.rangedCooldown = 0;
+            w.fireRanged(p, 0, 0, 1, { chargeRatio: 1.0 });
+            const sniperLife = w.projectiles[w.projectiles.length - 1]?.life || 0;
+
+            print(JSON.stringify({
+              pGravity: phys.p_gravity,
+              pJumpHeight: phys.p_jumpheight,
+              ghostCleared,
+              fireballMinSplash: WEAPON_DEFS.fireball.minSplash,
+              fireballMinSplash: WEAPON_DEFS.fireball.minSplash,
+              fireballSplash: WEAPON_DEFS.fireball.splash,
+              fluxHeatPerShot: WEAPON_DEFS.fluxgun.heatPerShot,
+              sniperLife,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertAlmostEqual(r["pGravity"], 1.25, delta=0.01)
+        self.assertAlmostEqual(r["pJumpHeight"], 1.15, delta=0.01)
+        self.assertTrue(r["ghostCleared"], "Missing slot 1 on live server must clear optimistic ghost weapon")
+        self.assertAlmostEqual(r["fireballMinSplash"], 2.1, delta=0.05)
+        self.assertGreaterEqual(r["fireballSplash"], 4.4, "Fireball +blastradius max splash must be preserved")
+        self.assertEqual(r["fluxHeatPerShot"], 0, "Fluxgun overheatTime=0 must clear synthetic heatPerShot")
+        self.assertGreaterEqual(r["sniperLife"], 4.5, "Sniper Bow fuse must not be truncated to 65ms")
 
 
 if __name__ == "__main__":

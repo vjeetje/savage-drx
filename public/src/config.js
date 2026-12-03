@@ -4462,7 +4462,22 @@ export function applyOfficialParamsJson(data) {
       if (typeof o.hitBlock === 'string' && o.hitBlock) wDef.hitBlock = o.hitBlock;
       const wRadMax = pickRangeVal(o.radius, 1);
       if (typeof wRadMax === 'number' && wRadMax >= 0) {
-        wDef.splash = Number((wRadMax * 0.05).toFixed(2));
+        const radM = Number((wRadMax * 0.05).toFixed(2));
+        const hasBlastCharge =
+          Array.isArray(wDef.chargeFlags) &&
+          (wDef.chargeFlags.includes('blastradius') || wDef.chargeFlags.includes('+blastradius'));
+        if (hasBlastCharge && radM > 0) {
+          wDef.minSplash = radM;
+          wDef.splash = Math.max(wDef.splash || 0, Number((radM * 2.15).toFixed(2)));
+        } else {
+          wDef.splash = radM;
+        }
+      }
+      if (typeof o.accuracy === 'number' && o.accuracy > 0 && o.accuracy <= 1) {
+        wDef.accuracy = o.accuracy;
+      }
+      if (o.overheatTime === 0 && (!Array.isArray(o.heatFlags) || !o.heatFlags.some((f) => f === '+accuracy' || f === 'accuracy'))) {
+        wDef.heatPerShot = 0;
       }
       if (Array.isArray(o.damageFlags)) {
         wDef.damageFlags = o.damageFlags.slice();
