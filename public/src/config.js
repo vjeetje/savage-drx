@@ -1785,8 +1785,8 @@ export const TACTICAL_ITEMS = {
     bounce: 0.65,
     fuseSeconds: 5.0,
     hitWorld: 'die',
-    hitBuilding: 'bounce',
-    hitUnit: 'bounce',
+    hitBuilding: 'die',
+    hitUnit: 'die',
     unitDamage: 0,
     bldgDamage: 0,
     radius: 5.75, // radius 115 * 0.05
@@ -4459,6 +4459,7 @@ export function applyOfficialParamsJson(data) {
       if (typeof o.continuous === 'number') wDef.isContinuous = o.continuous === 1;
       if (typeof o.overheatTime === 'number' && o.overheatTime >= 0) wDef.overheatTimeMs = o.overheatTime;
       if (typeof o.hitWorld === 'string' && o.hitWorld) wDef.hitWorld = o.hitWorld;
+      if (typeof o.hitBlock === 'string' && o.hitBlock) wDef.hitBlock = o.hitBlock;
       const wRadMax = pickRangeVal(o.radius, 1);
       if (typeof wRadMax === 'number' && wRadMax >= 0) {
         wDef.splash = Number((wRadMax * 0.05).toFixed(2));

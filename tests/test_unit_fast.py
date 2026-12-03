@@ -4895,6 +4895,98 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertTrue(r["kongorFiredBoulder"], "Kongor must fire ranged npc_boulder projectile at mid-range target")
         self.assertEqual(r["repairXpDelta"], 0, "Repairing completed building must follow CVARS.sv_xp_repair=0")
 
+    def test_unit_108_round2_combat_npc_disruptor_manastone_p0(self):
+        """Round 2 P0 edge cases:
+        (1) WEP-GAP-01: '+energy' bypasses Human Shield Block, '+no_reaction' suppresses camHitPitch, mortar hitBlock='bounce' bounces off shield.
+        (2) NPC GAP-01: Kongor boulder does not self-detonate on Kongor and spawns outside Kongor's hitbox.
+        (3) Disruptor GAP-01: resting disruptor (inFlight=false) keeps ticking fuseTimer and detonates cleanly with EMP/drain.
+        (4) Mana Stone GAP-02: shattered mana shard has numeric life=30.0 (not NaN) and expires cleanly."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { WEAPON_DEFS, TACTICAL_ITEMS, NPC_DEFS, applyOfficialParamsJson } from './src/config.js';
+
+            const params = JSON.parse(readFile('public/assets/params.json'));
+            applyOfficialParamsJson(params);
+
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            const p = w.player;
+            const foe = w.units.find((u) => !u.dead && u.team !== p.team);
+            foe.x = p.x; foe.z = p.z + 5; foe.y = w.heightAt(foe.x, foe.z);
+            foe.yaw = Math.PI; foe.blocking = true; foe.stunTimer = 0;
+            foe.hp = 500; foe.maxHp = 500; foe.camHitPitch = 0;
+
+            // (1a) +no_reaction suppresses camHitPitch
+            w._damageUnit(foe, 20, p, false, { noReaction: true });
+            const noReactPitch = foe.camHitPitch;
+
+            // (1b) +energy (discharger) bypasses Human Shield Block
+            w.projectiles.push({
+              id: 9101, ownerId: p.id, team: p.team, weaponId: 'discharger',
+              x: foe.x, y: foe.y + 1.0, z: foe.z, prevX: foe.x, prevY: foe.y + 1.0, prevZ: foe.z - 2.0,
+              vx: 0, vy: 0, vz: 30, gravity: 0, life: 1.0,
+              baseDamage: 100, damage: 100, unitPierce: 1.0, bldPierce: 1.0, siegePierce: 1.0,
+              splash: 0, unblockable: false, damageFlags: ['+energy'], hitIds: new Set(), fx: {}, color: [0.3, 0.9, 1],
+            });
+            const hpPreEnergy = foe.hp;
+            w._updateProjectiles(0.05);
+            const energyDmgDealt = hpPreEnergy - foe.hp;
+
+            // (2) Kongor ranged boulder does NOT self-detonate on Kongor
+            const kongor = {
+              id: 9201, npcType: 'kongor', def: NPC_DEFS.kongor,
+              x: 0, y: w.heightAt(0, 0), z: 0, homeX: 0, homeZ: 0,
+              hp: 2000, maxHp: 2000, dead: false, attackCooldown: 0, aggroTargetId: p.id, aggroMemoryTimer: 10,
+              radius: 1.5, scale: 1.0,
+            };
+            p.x = 12; p.z = 0; p.y = w.heightAt(12, 0);
+            w.npcs = [kongor];
+            w._updateNPCs(0.05);
+            w._updateProjectiles(0.05);
+            const kongorHpAfterThrow = kongor.hp;
+
+            // (3) Resting disruptor (inFlight=false) keeps ticking fuseTimer and detonates
+            foe.x = 40; foe.z = 40; foe.y = w.heightAt(40, 40); foe.hp = 500; foe.mana = 100;
+            w.deployables.push({
+              id: 9301, kind: 'disruptor', ownerId: p.id, team: p.team,
+              isThrown: true, inFlight: false, x: 40.5, y: foe.y, z: 40,
+              vx: 0, vy: 0, vz: 0, fuseTimer: 0.02, life: 40, radius: 5.75,
+              unitDamage: 360, bldgDamage: 36, slowDuration: 0, manaDrain: 85, staminaDrain: 55,
+              _hitUnitIds: new Set(),
+            });
+            w.update(0.05, {});
+            const restingDisDetonated = foe.hp < 500 && foe.mana < 100;
+
+            // (4) Mana Stone shard has numeric life > 0
+            w.goodieBags = [];
+            w.deployables.push({
+              id: 9401, kind: 'mana_stone', ownerId: p.id, team: p.team,
+              isThrown: true, inFlight: false, x: 50, y: w.heightAt(50, 50), z: 50,
+              vx: 0, vy: 0, vz: 0, fuseTimer: 0.01, life: 40, radius: 5.75,
+              manaRestore: 75, _hitUnitIds: new Set(),
+            });
+            w.update(0.05, {});
+            const shardLife = (w.goodieBags.find((b) => b.isManaShard)?.life) || 0;
+
+            print(JSON.stringify({
+              noReactPitch,
+              energyDmgDealt,
+              mortarHitBlock: WEAPON_DEFS.mortar.hitBlock,
+              kongorHpAfterThrow,
+              restingDisDetonated,
+              shardLife,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(r["noReactPitch"], 0)
+        self.assertGreaterEqual(r["energyDmgDealt"], 90, "+energy projectile must bypass Human Shield Block")
+        self.assertEqual(r["mortarHitBlock"], "bounce")
+        self.assertEqual(r["kongorHpAfterThrow"], 2000, "Kongor boulder must not self-detonate on Kongor")
+        self.assertTrue(r["restingDisDetonated"], "Resting disruptor must still tick fuseTimer and detonate")
+        self.assertGreater(r["shardLife"], 25.0, "Mana stone shard must have numeric life=30.0 so it expires cleanly")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -4023,6 +4023,7 @@ export class GameWorld {
         bounce: Number(r.bounce || 0),
         bouncesLeft: Number(r.bounce || 0) > 0 ? 3 : 0,
         hitWorld: r.hitWorld || (Number(r.bounce || 0) > 0 ? 'bounce' : 'die'),
+        hitBlock: r.hitBlock || null,
         damageFlags: Array.isArray(r.damageFlags) ? r.damageFlags : [],
         baseDamage: r.damage > 0 ? Math.max(1, Math.round(r.damage * dmgMult)) : 0,
         damage: r.damage > 0 ? Math.max(1, Math.round(r.damage * (r.unitPierce ?? 1.0) * dmgMult)) : 0,
@@ -5709,10 +5710,11 @@ export class GameWorld {
       }
     }
 
+    const noReaction = Boolean(opts && opts.noReaction);
     if (attacker && attacker.isPlayer) {
       this.hitmarkerTimer = 0.14;
       if (!wasBlocked) {
-        if (target) {
+        if (target && !noReaction) {
           target.camHitPitch = Math.min(0.14, (target.camHitPitch || 0) + 0.032);
         }
         this.sfx.play('hitmarker', 0.2);
@@ -5727,7 +5729,7 @@ export class GameWorld {
     } else if (!wasBlocked && typeof this.sfx.playAt === 'function') {
       this.sfx.playAt('hitmarker', target.x, target.z, 0.14, 34);
     }
-    if (!wasBlocked) {
+    if (!wasBlocked && !noReaction) {
       if (target.def?.isSiege) {
         this._spawnImpactEffect('boulder_impact', target.x, target.y + 1.1, target.z, [1.0, 0.72, 0.32]);
       } else {
@@ -9930,51 +9932,9 @@ export class GameWorld {
         continue;
       }
 
-      // Authentic 3D Thrown Item Ballistics & Bounce Physics (useWeaponFire=1, gravity=0.90, bounce=0.65)
-      if (dep.isThrown && dep.inFlight) {
-        dep.prevX = dep.x;
-        dep.prevY = dep.y;
-        dep.prevZ = dep.z;
-        dep.vy -= (dep.gravity || 16.2) * dt;
-        dep.x = clamp(dep.x + dep.vx * dt, -this.worldHalf + 4, this.worldHalf - 4);
-        dep.y += dep.vy * dt;
-        dep.z = clamp(dep.z + dep.vz * dt, -this.worldHalf + 4, this.worldHalf - 4);
+      // Authentic 3D Thrown Item Ballistics & Fuse Countdown (decoupled from inFlight so resting disruptor still detonates!)
+      if (dep.isThrown) {
         dep.fuseTimer = (dep.fuseTimer ?? 3.0) - dt;
-
-        // Bounce off buildings using 3D multi-part OBBs (hitBuilding = "bounce")
-        for (const b of this.buildings) {
-          if (b.hp <= 0) continue;
-          const hitB = intersectSegmentBuildingOBBs3D(dep.prevX, dep.prevY, dep.prevZ, dep.x, dep.y, dep.z, b, 0.25);
-          if (hitB) {
-            const bCoeff = dep.bounce || 0.65;
-            dep.x = dep.prevX;
-            dep.z = dep.prevZ;
-            dep.vx = -dep.vx * bCoeff;
-            dep.vz = -dep.vz * bCoeff;
-            dep.bounceCount = (dep.bounceCount || 0) + 1;
-            break;
-          }
-        }
-
-        // Bounce off solid props (trees, rocks, fences, walls)
-        if (this.nav && typeof this.nav.forEachNearbyPropOBB === 'function') {
-          let bouncedProp = false;
-          this.nav.forEachNearbyPropOBB(dep.x, dep.z, 1.5, (prObb) => {
-            if (bouncedProp) return;
-            const hitPr = intersectSegmentOBB3D(dep.prevX, dep.prevY, dep.prevZ, dep.x, dep.y, dep.z, prObb, 0.18);
-            if (hitPr) {
-              const bCoeff = dep.bounce || 0.65;
-              dep.x = dep.prevX;
-              dep.z = dep.prevZ;
-              dep.vx = -dep.vx * bCoeff;
-              dep.vz = -dep.vz * bCoeff;
-              dep.bounceCount = (dep.bounceCount || 0) + 1;
-              bouncedProp = true;
-            }
-          });
-        }
-
-        // Helper to detonate thrown mana_stone / imobilizer / beast_snare cleanly on impact or fuse expiry
         const detonateThrownNonDisruptor = () => {
           const owner = this.units.find((u) => u.id === dep.ownerId);
           if (dep.kind === 'mana_stone') {
@@ -9990,6 +9950,7 @@ export class GameWorld {
               manaGain: dep.manaRestore || 75,
               gold: 0,
               ammo: 0,
+              life: 30.0,
               ttl: 30.0,
             });
             this.aoeZones.push({
@@ -10036,55 +9997,105 @@ export class GameWorld {
           this.deployables.splice(i, 1);
         };
 
-        // Unit collision: honor hitUnit = "die" (beast_snare) vs "bounce" (disruptor, imobilizer, mana_stone)
-        let detonatedOnUnit = false;
-        for (const foe of this.units) {
-          if (foe.dead || foe.inCommanderSeat || foe.team === dep.team) continue;
-          const hbox = getUnitHitbox3D(foe);
-          const hit3d = hbox ? intersectSegmentOBB3D(dep.prevX, dep.prevY, dep.prevZ, dep.x, dep.y, dep.z, hbox, 0.28) : null;
-          if (hit3d) {
-            if (dep.hitUnit === 'die' && dep.kind !== 'disruptor') {
-              detonateThrownNonDisruptor();
-              detonatedOnUnit = true;
-            } else {
-              const bCoeff = dep.bounce || 0.65;
-              dep.vx = -dep.vx * bCoeff;
-              dep.vz = -dep.vz * bCoeff;
-              dep.bounceCount = (dep.bounceCount || 0) + 1;
-            }
-            break;
-          }
-        }
-        if (detonatedOnUnit) continue;
+        if (dep.inFlight) {
+          dep.prevX = dep.x;
+          dep.prevY = dep.y;
+          dep.prevZ = dep.z;
+          dep.vy -= (dep.gravity || 16.2) * dt;
+          dep.x = clamp(dep.x + dep.vx * dt, -this.worldHalf + 4, this.worldHalf - 4);
+          dep.y += dep.vy * dt;
+          dep.z = clamp(dep.z + dep.vz * dt, -this.worldHalf + 4, this.worldHalf - 4);
 
-        // Terrain collision (hitWorld = "die" for Immobilizer, Entropy Snare & Mana Stone; "bounce" for Disruptor)
-        const gy = this.heightAt(dep.x, dep.z);
-        if (dep.y <= gy) {
-          dep.y = gy;
-          if (dep.hitWorld === 'die') {
-            dep.inFlight = false;
-            dep.vx = 0;
-            dep.vy = 0;
-            dep.vz = 0;
-            dep.armTimer = 0;
-            detonateThrownNonDisruptor();
-            continue;
-          } else {
-            const bCoeff = dep.bounce || 0.65;
-            dep.bounceCount = (dep.bounceCount || 0) + 1;
-            dep.vy = Math.abs(dep.vy) * bCoeff;
-            dep.vx *= bCoeff;
-            dep.vz *= bCoeff;
-            if (Math.hypot(dep.vx, dep.vy, dep.vz) < 1.35) {
+          // Building collision: honor hitBuilding === 'die' (mana_stone) vs 'bounce'
+          let detonatedOnBld = false;
+          for (const b of this.buildings) {
+            if (b.hp <= 0) continue;
+            const hitB = intersectSegmentBuildingOBBs3D(dep.prevX, dep.prevY, dep.prevZ, dep.x, dep.y, dep.z, b, 0.25);
+            if (hitB) {
+              if (dep.hitBuilding === 'die' && dep.kind !== 'disruptor') {
+                detonateThrownNonDisruptor();
+                detonatedOnBld = true;
+              } else {
+                const bCoeff = dep.bounce || 0.65;
+                dep.x = dep.prevX;
+                dep.z = dep.prevZ;
+                dep.vx = -dep.vx * bCoeff;
+                dep.vz = -dep.vz * bCoeff;
+                dep.bounceCount = (dep.bounceCount || 0) + 1;
+              }
+              break;
+            }
+          }
+          if (detonatedOnBld) continue;
+
+          // Bounce off solid props (trees, rocks, fences, walls)
+          if (this.nav && typeof this.nav.forEachNearbyPropOBB === 'function') {
+            let bouncedProp = false;
+            this.nav.forEachNearbyPropOBB(dep.x, dep.z, 1.5, (prObb) => {
+              if (bouncedProp) return;
+              const hitPr = intersectSegmentOBB3D(dep.prevX, dep.prevY, dep.prevZ, dep.x, dep.y, dep.z, prObb, 0.18);
+              if (hitPr) {
+                const bCoeff = dep.bounce || 0.65;
+                dep.x = dep.prevX;
+                dep.z = dep.prevZ;
+                dep.vx = -dep.vx * bCoeff;
+                dep.vz = -dep.vz * bCoeff;
+                dep.bounceCount = (dep.bounceCount || 0) + 1;
+                bouncedProp = true;
+              }
+            });
+          }
+
+          // Unit collision: honor hitUnit = "die" (beast_snare, mana_stone) vs "bounce" (disruptor, imobilizer)
+          let detonatedOnUnit = false;
+          for (const foe of this.units) {
+            if (foe.dead || foe.inCommanderSeat || foe.team === dep.team) continue;
+            const hbox = getUnitHitbox3D(foe);
+            const hit3d = hbox ? intersectSegmentOBB3D(dep.prevX, dep.prevY, dep.prevZ, dep.x, dep.y, dep.z, hbox, 0.28) : null;
+            if (hit3d) {
+              if (dep.hitUnit === 'die' && dep.kind !== 'disruptor') {
+                detonateThrownNonDisruptor();
+                detonatedOnUnit = true;
+              } else {
+                const bCoeff = dep.bounce || 0.65;
+                dep.vx = -dep.vx * bCoeff;
+                dep.vz = -dep.vz * bCoeff;
+                dep.bounceCount = (dep.bounceCount || 0) + 1;
+              }
+              break;
+            }
+          }
+          if (detonatedOnUnit) continue;
+
+          // Terrain collision
+          const gy = this.heightAt(dep.x, dep.z);
+          if (dep.y <= gy) {
+            dep.y = gy;
+            if (dep.hitWorld === 'die') {
               dep.inFlight = false;
               dep.vx = 0;
               dep.vy = 0;
               dep.vz = 0;
+              dep.armTimer = 0;
+              detonateThrownNonDisruptor();
+              continue;
+            } else {
+              const bCoeff = dep.bounce || 0.65;
+              dep.bounceCount = (dep.bounceCount || 0) + 1;
+              dep.vy = Math.abs(dep.vy) * bCoeff;
+              dep.vx *= bCoeff;
+              dep.vz *= bCoeff;
+              if (Math.hypot(dep.vx, dep.vy, dep.vz) < 1.35) {
+                dep.inFlight = false;
+                dep.vx = 0;
+                dep.vy = 0;
+                dep.vz = 0;
+              }
             }
           }
         }
 
-        // Fuse expiration detonation for thrown Disruptor / Entropy Snare / Immobilizer / Mana Stone
+        // Fuse expiration detonation ALWAYS ticks for thrown items (even after coming to rest on terrain!)
         if (dep.fuseTimer <= 0) {
           const owner = this.units.find((u) => u.id === dep.ownerId);
           if (dep.kind === 'disruptor') {
@@ -10120,7 +10131,6 @@ export class GameWorld {
                 if (dep.bldgDamage > 0) this._damageBuilding(b, dep.bldgDamage, owner);
               }
             }
-            // Clear nearby enemy Landmines / Fire Wards / Demo Charges / Immolate Charges
             for (let j = this.deployables.length - 1; j >= 0; j--) {
               if (j === i) continue;
               const other = this.deployables[j];
@@ -10145,7 +10155,8 @@ export class GameWorld {
             continue;
           }
         }
-        if (dep.inFlight) continue;
+        // Thrown items must NEVER fall through to stationary proximity-mine trigger logic
+        continue;
       }
 
       if (dep.armTimer > 0) continue;
@@ -11762,7 +11773,10 @@ export class GameWorld {
         const dz = target.z - npc.z;
         const d = Math.hypot(dx, dz);
         // Official NPC ranged missile attack (e.g. Kongor npc_boulder, Monkit human_bow)
-        const missileKey = npc.def.forceInventory0 || npc.def.forceInventory1 || null;
+        const invCandidates = [npc.def.forceInventory0, npc.def.forceInventory1].filter(
+          (k) => k && !String(k).includes('melee')
+        );
+        const missileKey = invCandidates[0] || null;
         if (
           missileKey &&
           (npc.def.attackMissileChance || 0) > 0 &&
@@ -11780,17 +11794,22 @@ export class GameWorld {
           const flightT = d / Math.max(1, mSpd);
           const dy = (target.y + 1.0) - (npc.y + 1.5);
           const vy = dy / Math.max(0.1, flightT) + 0.5 * mGrav * flightT;
+          const spawnOff = Math.max(1.25, (npc.radius || 0.9) + 0.95);
+          const spX = npc.x + (dx / (d || 1)) * spawnOff;
+          const spY = npc.y + 1.5;
+          const spZ = npc.z + (dz / (d || 1)) * spawnOff;
+          const mDmg = mWep?.damage || npc.def.damage || 45;
           this.projectiles.push({
             id: this.nextEntityId++,
             ownerId: npc.id,
             team: 'npc',
             weaponId: mWep?.id || 'bow',
-            x: npc.x + (dx / (d || 1)) * 0.9,
-            y: npc.y + 1.5,
-            z: npc.z + (dz / (d || 1)) * 0.9,
-            prevX: npc.x,
-            prevY: npc.y + 1.5,
-            prevZ: npc.z,
+            x: spX,
+            y: spY,
+            z: spZ,
+            prevX: spX,
+            prevY: spY,
+            prevZ: spZ,
             vx: (dx / (d || 1)) * mSpd,
             vy,
             vz: (dz / (d || 1)) * mSpd,
@@ -11799,12 +11818,14 @@ export class GameWorld {
             bouncesLeft: Number(mWep?.bounce || 0) > 0 ? 2 : 0,
             hitWorld: mWep?.hitWorld || 'die',
             life: Math.max(2.0, flightT + 1.5),
-            baseDamage: npc.def.damage || mWep?.damage || 45,
-            damage: npc.def.damage || mWep?.damage || 45,
-            unitPierce: 1.0,
-            bldPierce: 0.5,
-            siegePierce: 1.0,
+            baseDamage: mDmg,
+            damage: mDmg,
+            unitPierce: mWep?.unitPierce ?? 1.0,
+            bldPierce: mWep?.bldPierce ?? 0.5,
+            siegePierce: mWep?.siegePierce ?? 1.0,
             splash: mWep?.splash || 0,
+            unblockable: Boolean(mWep?.fx?.unblockable),
+            damageFlags: Array.isArray(mWep?.damageFlags) ? mWep.damageFlags : [],
             hitIds: new Set(),
             fx: mWep?.fx || {},
             color: mWep?.color || [0.9, 0.7, 0.3],
@@ -12074,12 +12095,29 @@ export class GameWorld {
               }
             }
 
-            // Human frontal RMB Shield Block deflects standard bolts & spells with metallic parry sparks!
+            // Human frontal RMB Shield Block deflects standard non-energy bolts (energy/+no_block bypasses; mortar bounces off shield)
             const tfx = Math.sin(target.yaw);
             const tfz = Math.cos(target.yaw);
             const vHoriz = Math.hypot(p.vx, p.vz) || 1;
             const faceDot = (-p.vx * tfx + -p.vz * tfz) / vHoriz;
-            if (target.blocking && target.stunTimer <= 0 && !p.unblockable && faceDot >= 0.0) {
+            const pFlags = Array.isArray(p.damageFlags) ? p.damageFlags : [];
+            const pBypassesBlock =
+              pFlags.includes('+energy') ||
+              pFlags.includes('energy') ||
+              pFlags.includes('+no_block') ||
+              (pFlags.length === 0 && Boolean(p.unblockable));
+            const pNoReaction = pFlags.includes('+no_reaction') || pFlags.includes('no_reaction');
+            if (target.blocking && target.stunTimer <= 0 && !pBypassesBlock && faceDot >= 0.0) {
+              if (p.hitBlock === 'bounce' && (p.bouncesLeft || 0) > 0) {
+                p.vx = -p.vx * (p.bounce || 0.6);
+                p.vz = -p.vz * (p.bounce || 0.6);
+                p.vy = Math.max(2.2, Math.abs(p.vy) * (p.bounce || 0.6));
+                p.bouncesLeft -= 1;
+                p.hitIds.clear();
+                this._spawnShieldBlockEffect(target, p.prevX, p.prevZ, false);
+                if (shooter?.isPlayer || target.isPlayer) this.sfx.play('block', 0.26);
+                break;
+              }
               const blockPower = clamp(
                 (target.def?.blockPower ?? 0.75) + (target.bonusBlockPower || 0),
                 0,
@@ -12087,7 +12125,7 @@ export class GameWorld {
               );
               const chip = Math.max(1, Math.round(finalDmg * (1 - blockPower)));
               target.stamina = Math.max(0, target.stamina - 6);
-              this._damageUnit(target, chip, shooter, true);
+              this._damageUnit(target, chip, shooter, true, { noReaction: pNoReaction });
               this._spawnShieldBlockEffect(target, p.prevX, p.prevZ, false);
               if (shooter?.isPlayer || target.isPlayer) {
                 this.sfx.play('block', 0.26);
@@ -12109,7 +12147,7 @@ export class GameWorld {
               removeProj = true;
               break;
             }
-            this._damageUnit(target, finalDmg, shooter, false);
+            this._damageUnit(target, finalDmg, shooter, false, { noReaction: pNoReaction });
             this._applyWeaponOnHitEffects(shooter, target, p, finalDmg);
             if (!p.pierce) {
               removeProj = true;
@@ -12120,9 +12158,9 @@ export class GameWorld {
       }
 
       // Wilderness NPC 3D Hitbox check!
-      if (!removeProj) {
+      if (!removeProj && p.team !== 'npc') {
         for (const npc of this.npcs) {
-          if (npc.dead || p.hitIds.has(npc.id)) continue;
+          if (npc.dead || npc.id === p.ownerId || p.hitIds.has(npc.id)) continue;
           const hbox = getUnitHitbox3D(npc);
           const hit3d = intersectSegmentOBB3D(
             p.prevX,
@@ -12373,7 +12411,7 @@ export class GameWorld {
       }
     }
     for (const npc of this.npcs) {
-      if (npc.dead) continue;
+      if (npc.dead || npc.id === p.ownerId || p.team === 'npc') continue;
       const hbox = getUnitHitbox3D(npc);
       const dH = hbox ? Math.max(0, pointToOBBSignedDist2D(p.x, p.z, hbox)) : dist2D(p.x, p.z, npc.x, npc.z);
       const dV = hbox ? (p.y < hbox.minY ? hbox.minY - p.y : p.y > hbox.maxY ? p.y - hbox.maxY : 0) : Math.abs(p.y - (npc.y || 0));
