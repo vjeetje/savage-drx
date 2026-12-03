@@ -1,0 +1,952 @@
+{
+  "schema_version": 2,
+  "description": "Zero-grind Savage DRX Cloudtop scenario specifications spanning items, units, weapons, and tech trees using native game64.so sandbox & bot commands.",
+  "scenarios": {
+    "item_immobilizer_snare": {
+      "category": "item",
+      "targets": ["human_imobilizer", "human_legionnaire", "beast_stalker"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_legionnaire",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1",
+        "set sv_botEnable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_imobilizer 3 3"
+      ],
+      "capture_png_times": [1.0, 2.0, 3.0, 4.8, 7.5],
+      "events": [
+        [0.4, "key", "4", 1],
+        [0.55, "key", "4", 0],
+        [1.5, "btn", 1, 1],
+        [1.7, "btn", 1, 0],
+        [3.6, "btn", 1, 1],
+        [3.8, "btn", 1, 0],
+        [5.2, "key", "w", 1],
+        [7.2, "key", "w", 0]
+      ]
+    },
+    "item_landmine_trigger": {
+      "category": "item",
+      "targets": ["human_landmine", "human_nomad", "beast_stalker"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_nomad",
+      "duration": 11.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1",
+        "set sv_botEnable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_landmine 5 3"
+      ],
+      "capture_png_times": [1.0, 2.4, 4.2, 6.8, 9.2],
+      "events": [
+        [0.4, "key", "4", 1],
+        [0.55, "key", "4", 0],
+        [1.5, "btn", 1, 1],
+        [1.7, "btn", 1, 0],
+        [2.2, "key", "s", 1],
+        [3.8, "key", "s", 0],
+        [4.8, "btn", 1, 1],
+        [5.0, "btn", 1, 0],
+        [5.4, "key", "s", 1],
+        [6.6, "key", "s", 0]
+      ]
+    },
+    "item_motion_sensor_reveal": {
+      "category": "item",
+      "targets": ["human_motion_sensor", "human_nomad", "beast_stalker"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_nomad",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1",
+        "set sv_botEnable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_motion_sensor 3 3"
+      ],
+      "capture_png_times": [1.0, 2.4, 4.4, 7.5],
+      "events": [
+        [0.4, "key", "4", 1],
+        [0.55, "key", "4", 0],
+        [1.5, "btn", 1, 1],
+        [1.7, "btn", 1, 0],
+        [2.3, "key", "s", 1],
+        [4.0, "key", "s", 0]
+      ]
+    },
+    "item_beast_fire_ward": {
+      "category": "item",
+      "targets": ["beast_fire_trap", "beast_stalker", "human_nomad"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_stalker",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1",
+        "set sv_botEnable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 beast_fire_trap 5 3"
+      ],
+      "capture_png_times": [1.0, 2.4, 4.4, 7.5],
+      "events": [
+        [0.4, "key", "4", 1],
+        [0.55, "key", "4", 0],
+        [1.5, "btn", 1, 1],
+        [1.7, "btn", 1, 0],
+        [2.3, "key", "s", 1],
+        [4.0, "key", "s", 0]
+      ]
+    },
+    "item_beast_snare": {
+      "category": "item",
+      "targets": ["beast_snare", "beast_predator", "human_nomad"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_predator",
+      "duration": 9.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 beast_snare 3 3"
+      ],
+      "capture_png_times": [1.0, 2.2, 4.0, 6.5],
+      "events": [
+        [0.4, "key", "4", 1],
+        [0.55, "key", "4", 0],
+        [1.5, "btn", 1, 1],
+        [1.7, "btn", 1, 0],
+        [3.5, "btn", 1, 1],
+        [3.7, "btn", 1, 0]
+      ]
+    },
+    "item_human_disruptor": {
+      "category": "item",
+      "targets": ["human_disruptor", "human_legionnaire", "beast_stalker"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_legionnaire",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1",
+        "set sv_botEnable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_disruptor 3 3"
+      ],
+      "capture_png_times": [1.0, 2.0, 4.5, 6.5],
+      "events": [
+        [0.4, "key", "4", 1],
+        [0.55, "key", "4", 0],
+        [1.4, "btn", 1, 1],
+        [1.6, "btn", 1, 0]
+      ]
+    },
+    "item_human_relocater": {
+      "category": "item",
+      "targets": ["human_relocater", "human_legionnaire"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_legionnaire",
+      "duration": 11.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_relocater 1 3"
+      ],
+      "capture_png_times": [1.0, 2.2, 5.5, 8.5],
+      "events": [
+        [0.4, "key", "4", 1],
+        [0.55, "key", "4", 0],
+        [1.4, "btn", 1, 1],
+        [1.6, "btn", 1, 0],
+        [2.2, "key", "w", 1],
+        [5.2, "key", "w", 0],
+        [6.0, "btn", 1, 1],
+        [6.2, "btn", 1, 0]
+      ]
+    },
+    "tech_human_unlock_chain": {
+      "category": "tech_tree",
+      "targets": [
+        "human_stronghold",
+        "human_arsenal",
+        "human_research_center",
+        "human_magnetic_factory",
+        "human_legionnaire",
+        "human_coilrifle",
+        "human_imobilizer",
+        "human_landmine",
+        "human_motion_sensor"
+      ],
+      "map": "crossroads",
+      "team": 1,
+      "spawn_id": 186,
+      "unit": "human_nomad",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 0",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_botEnable 1"
+      ],
+      "post_spawn_cmds": [
+        "givemoney 50000 0",
+        "researchobject 1 human_arsenal 1 1 1 1",
+        "researchobject 1 human_research_center 1 1 1 1",
+        "researchobject 1 human_magnetic_factory 1 1 1 1",
+        "researchobject 1 human_legionnaire 1 1 1 1",
+        "researchobject 1 human_coilrifle 1 1 1 1",
+        "researchobject 1 human_imobilizer 1 1 1 1",
+        "researchobject 1 human_landmine 1 1 1 1",
+        "researchobject 1 human_motion_sensor 1 1 1 1",
+        "giveitem 0 human_coilrifle 12 1",
+        "giveitem 0 human_imobilizer 2 3"
+      ],
+      "capture_png_times": [1.5, 4.0, 7.0],
+      "events": [
+        [0.5, "key", "2", 1],
+        [0.65, "key", "2", 0],
+        [1.2, "btn", 1, 1],
+        [1.4, "btn", 1, 0],
+        [2.5, "key", "4", 1],
+        [2.65, "key", "4", 0],
+        [3.4, "btn", 1, 1],
+        [3.6, "btn", 1, 0]
+      ]
+    },
+    "tech_beast_unlock_chain": {
+      "category": "tech_tree",
+      "targets": [
+        "beast_lair",
+        "beast_sublair",
+        "beast_fire_shrine",
+        "beast_entropy_shrine",
+        "beast_predator",
+        "beast_behemoth",
+        "beast_fire_trap",
+        "beast_snare"
+      ],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_predator",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 0",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_botEnable 1"
+      ],
+      "post_spawn_cmds": [
+        "givemoney 50000 0",
+        "researchobject 2 beast_sublair 1 1 1 1",
+        "researchobject 2 beast_fire_shrine 1 1 1 1",
+        "researchobject 2 beast_entropy_shrine 1 1 1 1",
+        "researchobject 2 beast_predator 1 1 1 1",
+        "researchobject 2 beast_fire2 1 1 1 1",
+        "researchobject 2 beast_fire_trap 1 1 1 1",
+        "researchobject 2 beast_snare 1 1 1 1",
+        "giveitem 0 beast_fire2 20 1",
+        "giveitem 0 beast_fire_trap 5 3"
+      ],
+      "capture_png_times": [1.5, 4.0, 7.0],
+      "events": [
+        [0.5, "key", "2", 1],
+        [0.65, "key", "2", 0],
+        [1.2, "btn", 1, 1],
+        [1.4, "btn", 1, 0],
+        [2.5, "key", "4", 1],
+        [2.65, "key", "4", 0],
+        [3.4, "btn", 1, 1],
+        [3.6, "btn", 1, 0]
+      ]
+    },
+    "item_human_demo_pack": {
+      "category": "item",
+      "targets": ["human_demo_pack", "human_savage"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_savage",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_demo_pack 2 3"
+      ],
+      "capture_png_times": [1.0, 2.4, 4.4, 7.5],
+      "events": [
+        [0.4, "key", "4", 1],
+        [0.55, "key", "4", 0],
+        [1.5, "btn", 1, 1],
+        [1.7, "btn", 1, 0],
+        [2.3, "key", "s", 1],
+        [4.0, "key", "s", 0]
+      ]
+    },
+    "item_human_medkit": {
+      "category": "item",
+      "targets": ["human_medkit", "human_nomad"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_nomad",
+      "duration": 9.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_medkit 3 3"
+      ],
+      "capture_png_times": [1.0, 2.4, 4.4],
+      "events": [
+        [0.4, "key", "4", 1],
+        [0.55, "key", "4", 0],
+        [1.5, "btn", 1, 1],
+        [1.7, "btn", 1, 0],
+        [2.3, "key", "s", 1],
+        [3.8, "key", "s", 0]
+      ]
+    },
+    "weapon_human_launcher_scattergun": {
+      "category": "weapon",
+      "targets": ["human_launcher", "human_scattergun", "human_legionnaire"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_legionnaire",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_launcher 10 1",
+        "giveitem 0 human_scattergun 24 2"
+      ],
+      "capture_png_times": [1.0, 2.5, 5.0, 7.5],
+      "events": [
+        [0.4, "key", "2", 1],
+        [0.55, "key", "2", 0],
+        [1.4, "btn", 1, 1],
+        [1.6, "btn", 1, 0],
+        [3.8, "key", "3", 1],
+        [3.95, "key", "3", 0],
+        [5.2, "btn", 1, 1],
+        [5.4, "btn", 1, 0]
+      ]
+    },
+    "weapon_beast_entropy_strata": {
+      "category": "weapon",
+      "targets": ["beast_entropy2", "beast_strata3", "beast_predator"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_predator",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 beast_entropy2 20 1",
+        "giveitem 0 beast_strata3 20 2"
+      ],
+      "capture_png_times": [1.0, 2.5, 5.0, 7.5],
+      "events": [
+        [0.4, "key", "2", 1],
+        [0.55, "key", "2", 0],
+        [1.4, "btn", 1, 1],
+        [1.6, "btn", 1, 0],
+        [3.8, "key", "3", 1],
+        [3.95, "key", "3", 0],
+        [5.2, "btn", 1, 1],
+        [5.4, "btn", 1, 0]
+      ]
+    },
+    "unit_siege_ballista_catapult": {
+      "category": "unit",
+      "targets": ["human_ballista", "human_catapult", "human_fluxgun", "human_pulsegun"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_ballista",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_fluxgun 100 1",
+        "giveitem 0 human_pulsegun 25 2"
+      ],
+      "capture_png_times": [1.5, 4.5, 7.5],
+      "events": [
+        [0.8, "key", "w", 1],
+        [3.5, "key", "w", 0],
+        [4.2, "btn", 1, 1],
+        [4.5, "btn", 1, 0]
+      ]
+    },
+    "unit_beast_behemoth_summoner": {
+      "category": "unit",
+      "targets": ["beast_behemoth", "beast_summoner", "beast_mana_stone", "beast_stamina_boost"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_behemoth",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 beast_mana_stone 2 3",
+        "giveitem 0 beast_stamina_boost 2 4"
+      ],
+      "capture_png_times": [1.5, 4.5, 7.5],
+      "events": [
+        [0.8, "key", "w", 1],
+        [3.2, "key", "w", 0],
+        [3.8, "key", "4", 1],
+        [3.95, "key", "4", 0],
+        [4.5, "btn", 1, 1],
+        [4.7, "btn", 1, 0],
+        [5.5, "key", "5", 1],
+        [5.65, "key", "5", 0],
+        [6.2, "btn", 1, 1],
+        [6.4, "btn", 1, 0]
+      ]
+    },
+    "crossroads_live_bot_npc_combat": {
+      "category": "combat",
+      "targets": ["human_nomad", "human_bow", "human_crossbow", "human_repeater", "beast_stalker"],
+      "map": "crossroads",
+      "team": 1,
+      "spawn_id": 186,
+      "unit": "human_nomad",
+      "duration": 12.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1",
+        "set sv_botEnable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_bow 20 1",
+        "giveitem 0 human_crossbow 30 2",
+        "giveitem 0 human_repeater 100 3"
+      ],
+      "capture_png_times": [1.5, 4.5, 8.0, 10.5],
+      "events": [
+        [0.5, "key", "2", 1],
+        [0.65, "key", "2", 0],
+        [1.0, "key", "w", 1],
+        [3.5, "key", "w", 0],
+        [4.0, "btn", 1, 1],
+        [4.4, "btn", 1, 0],
+        [5.2, "key", "3", 1],
+        [5.35, "key", "3", 0],
+        [6.0, "btn", 1, 1],
+        [6.2, "btn", 1, 0],
+        [7.2, "key", "4", 1],
+        [7.35, "key", "4", 0],
+        [8.0, "btn", 1, 1],
+        [8.4, "btn", 1, 0]
+      ]
+    },
+    "item_human_ammo_pack": {
+      "category": "item",
+      "targets": ["human_ammo_pack", "human_sniperbow", "human_discharger", "human_legionnaire"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_legionnaire",
+      "duration": 10.0,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 human_sniperbow 6 1",
+        "giveitem 0 human_discharger 8 2",
+        "giveitem 0 human_ammo_pack 3 3"
+      ],
+      "capture_png_times": [1.0, 2.4, 5.0, 7.6],
+      "events": [
+        [0.4, "key", "2", 1], [0.55, "key", "2", 0],
+        [1.2, "btn", 1, 1], [1.9, "btn", 1, 0],
+        [2.5, "key", "3", 1], [2.65, "key", "3", 0],
+        [3.3, "btn", 1, 1], [4.1, "btn", 1, 0],
+        [4.8, "key", "4", 1], [4.95, "key", "4", 0],
+        [5.6, "btn", 1, 1], [5.8, "btn", 1, 0],
+        [6.6, "key", "2", 1], [6.75, "key", "2", 0],
+        [7.4, "btn", 1, 1], [8.0, "btn", 1, 0]
+      ]
+    },
+    "item_beast_protect": {
+      "category": "item",
+      "targets": ["beast_protect", "beast_strata2", "beast_predator"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_predator",
+      "duration": 9.5,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 beast_strata2 1 1",
+        "giveitem 0 beast_protect 3 3"
+      ],
+      "capture_png_times": [1.0, 2.5, 4.8, 7.2],
+      "events": [
+        [0.4, "key", "4", 1], [0.55, "key", "4", 0],
+        [1.4, "btn", 1, 1], [1.6, "btn", 1, 0],
+        [2.3, "key", "w", 1], [4.0, "key", "w", 0],
+        [4.5, "key", "2", 1], [4.65, "key", "2", 0],
+        [5.4, "btn", 1, 1], [5.7, "btn", 1, 0],
+        [6.5, "key", "1", 1], [6.65, "key", "1", 0]
+      ]
+    },
+    "item_beast_camouflage": {
+      "category": "item",
+      "targets": ["beast_camouflage", "beast_fire2", "beast_stalker"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_stalker",
+      "duration": 9.5,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 beast_fire2 1 1",
+        "giveitem 0 beast_camouflage 3 3"
+      ],
+      "capture_png_times": [1.0, 2.5, 5.0, 7.4],
+      "events": [
+        [0.4, "key", "4", 1], [0.55, "key", "4", 0],
+        [1.4, "btn", 1, 1], [1.6, "btn", 1, 0],
+        [2.2, "key", "w", 1], [4.4, "key", "w", 0],
+        [5.0, "key", "1", 1], [5.15, "key", "1", 0],
+        [5.6, "btn", 1, 1], [5.8, "btn", 1, 0],
+        [6.6, "key", "2", 1], [6.75, "key", "2", 0],
+        [7.2, "btn", 1, 1], [7.5, "btn", 1, 0]
+      ]
+    },
+    "item_beast_immolate": {
+      "category": "item",
+      "targets": ["beast_immolate", "beast_fire3", "beast_stalker"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_stalker",
+      "duration": 9.5,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 beast_fire3 1 1",
+        "giveitem 0 beast_immolate 3 3"
+      ],
+      "capture_png_times": [1.0, 2.5, 5.0, 7.2],
+      "events": [
+        [0.4, "key", "2", 1], [0.55, "key", "2", 0],
+        [1.3, "btn", 1, 1], [1.6, "btn", 1, 0],
+        [2.6, "key", "4", 1], [2.75, "key", "4", 0],
+        [3.6, "btn", 1, 1], [3.8, "btn", 1, 0],
+        [4.5, "key", "w", 1], [6.5, "key", "w", 0]
+      ]
+    },
+    "item_beast_tracking_sense": {
+      "category": "item",
+      "targets": ["beast_tracking_sense", "beast_entropy1", "beast_strata1", "beast_shaman"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_shaman",
+      "duration": 9.5,
+      "init_cvars": [
+        "set sv_doWarmup 1",
+        "set sv_allowWarmupAllTechs 1",
+        "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1",
+        "set sv_ignoreMoney 1",
+        "set sv_useCommanders 0",
+        "set g_allunitsavailable 1",
+        "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [
+        "giveitem 0 beast_entropy1 1 1",
+        "giveitem 0 beast_strata1 1 2",
+        "giveitem 0 beast_tracking_sense 3 3"
+      ],
+      "capture_png_times": [1.0, 2.5, 5.0, 7.2],
+      "events": [
+        [0.4, "key", "4", 1], [0.55, "key", "4", 0],
+        [1.4, "btn", 1, 1], [1.6, "btn", 1, 0],
+        [2.5, "key", "2", 1], [2.65, "key", "2", 0],
+        [3.3, "btn", 1, 1], [3.6, "btn", 1, 0],
+        [4.8, "key", "3", 1], [4.95, "key", "3", 0],
+        [5.6, "btn", 1, 1], [5.9, "btn", 1, 0]
+      ]
+    },
+    "unit_anim_human_savage": {
+      "category": "unit",
+      "targets": ["human_savage", "human_savage_melee", "human_coilrifle"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_savage",
+      "duration": 10.5,
+      "init_cvars": [
+        "set sv_doWarmup 1", "set sv_allowWarmupAllTechs 1", "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1", "set sv_ignoreMoney 1", "set sv_useCommanders 0",
+        "set g_allunitsavailable 1", "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": ["giveitem 0 human_coilrifle 1 1"],
+      "capture_png_times": [0.4, 1.4, 3.6, 5.2, 6.6, 8.2],
+      "events": [
+        [0.6, "key", "w", 1], [1.2, "key", "Shift_L", 1], [1.6, "key", "space", 1], [1.75, "key", "space", 0],
+        [2.1, "key", "Shift_L", 0], [2.2, "key", "w", 0],
+        [2.4, "key", "a", 1], [2.9, "key", "a", 0],
+        [3.3, "btn", 1, 1], [3.45, "btn", 1, 0],
+        [3.9, "btn", 1, 1], [4.05, "btn", 1, 0],
+        [4.5, "btn", 1, 1], [4.65, "btn", 1, 0],
+        [5.1, "btn", 1, 1], [5.25, "btn", 1, 0],
+        [6.1, "btn", 3, 1], [7.0, "btn", 3, 0],
+        [7.4, "key", "2", 1], [7.55, "key", "2", 0],
+        [8.1, "btn", 1, 1], [8.35, "btn", 1, 0]
+      ]
+    },
+    "unit_anim_human_medic": {
+      "category": "unit",
+      "targets": ["human_medic", "human_medic_melee", "human_heal"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_medic",
+      "duration": 10.5,
+      "init_cvars": [
+        "set sv_doWarmup 1", "set sv_allowWarmupAllTechs 1", "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1", "set sv_ignoreMoney 1", "set sv_useCommanders 0",
+        "set g_allunitsavailable 1", "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [],
+      "capture_png_times": [0.4, 1.4, 3.6, 6.2, 8.2],
+      "events": [
+        [0.6, "key", "w", 1], [1.2, "key", "Shift_L", 1], [1.6, "key", "space", 1], [1.75, "key", "space", 0],
+        [2.1, "key", "Shift_L", 0], [2.2, "key", "w", 0],
+        [3.1, "btn", 1, 1], [3.25, "btn", 1, 0],
+        [3.8, "btn", 1, 1], [3.95, "btn", 1, 0],
+        [4.6, "btn", 3, 1], [5.5, "btn", 3, 0],
+        [6.0, "key", "2", 1], [6.15, "key", "2", 0],
+        [6.7, "btn", 1, 1], [8.4, "btn", 1, 0]
+      ]
+    },
+    "unit_anim_human_worker": {
+      "category": "unit",
+      "targets": ["human_worker", "human_worker_melee"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_worker",
+      "duration": 9.5,
+      "init_cvars": [
+        "set sv_doWarmup 1", "set sv_allowWarmupAllTechs 1", "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1", "set sv_ignoreMoney 1", "set sv_useCommanders 0",
+        "set g_allunitsavailable 1", "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [],
+      "capture_png_times": [0.4, 1.5, 3.8, 5.8],
+      "events": [
+        [0.6, "key", "w", 1], [1.4, "key", "space", 1], [1.55, "key", "space", 0], [2.2, "key", "w", 0],
+        [2.6, "key", "d", 1], [3.2, "key", "d", 0],
+        [3.6, "btn", 1, 1], [3.8, "btn", 1, 0],
+        [4.4, "btn", 1, 1], [4.6, "btn", 1, 0],
+        [5.2, "btn", 1, 1], [6.8, "btn", 1, 0]
+      ]
+    },
+    "unit_anim_human_catapult": {
+      "category": "unit",
+      "targets": ["human_catapult", "human_catapult_weapon"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_catapult",
+      "duration": 10.5,
+      "init_cvars": [
+        "set sv_doWarmup 1", "set sv_allowWarmupAllTechs 1", "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1", "set sv_ignoreMoney 1", "set sv_useCommanders 0",
+        "set g_allunitsavailable 1", "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [],
+      "capture_png_times": [0.5, 1.8, 4.2, 7.6],
+      "events": [
+        [0.6, "key", "w", 1], [2.2, "key", "w", 0],
+        [2.5, "key", "s", 1], [3.4, "key", "s", 0],
+        [4.0, "btn", 1, 1], [4.3, "btn", 1, 0],
+        [7.4, "btn", 1, 1], [7.7, "btn", 1, 0]
+      ]
+    },
+    "unit_anim_human_ballista": {
+      "category": "unit",
+      "targets": ["human_ballista", "human_ballista_weapon"],
+      "map": "duel_garden_beta11",
+      "team": 1,
+      "spawn_id": 130,
+      "unit": "human_ballista",
+      "duration": 10.5,
+      "init_cvars": [
+        "set sv_doWarmup 1", "set sv_allowWarmupAllTechs 1", "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1", "set sv_ignoreMoney 1", "set sv_useCommanders 0",
+        "set g_allunitsavailable 1", "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [],
+      "capture_png_times": [0.5, 1.8, 4.2, 7.4],
+      "events": [
+        [0.6, "key", "w", 1], [2.2, "key", "w", 0],
+        [2.5, "key", "a", 1], [3.3, "key", "a", 0],
+        [4.0, "btn", 1, 1], [4.3, "btn", 1, 0],
+        [7.2, "btn", 1, 1], [7.5, "btn", 1, 0]
+      ]
+    },
+    "unit_anim_beast_worker": {
+      "category": "unit",
+      "targets": ["beast_worker", "beast_worker_melee"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_worker",
+      "duration": 9.5,
+      "init_cvars": [
+        "set sv_doWarmup 1", "set sv_allowWarmupAllTechs 1", "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1", "set sv_ignoreMoney 1", "set sv_useCommanders 0",
+        "set g_allunitsavailable 1", "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [],
+      "capture_png_times": [0.4, 1.5, 3.8, 5.8],
+      "events": [
+        [0.6, "key", "w", 1], [1.4, "key", "space", 1], [1.55, "key", "space", 0], [2.2, "key", "w", 0],
+        [2.6, "key", "a", 1], [3.2, "key", "a", 0],
+        [3.6, "btn", 1, 1], [3.8, "btn", 1, 0],
+        [4.4, "btn", 1, 1], [4.6, "btn", 1, 0],
+        [5.2, "btn", 1, 1], [6.8, "btn", 1, 0]
+      ]
+    },
+    "unit_anim_beast_summoner": {
+      "category": "unit",
+      "targets": ["beast_summoner", "beast_summoner_melee", "beast_summoner_weapon"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_summoner",
+      "duration": 10.5,
+      "init_cvars": [
+        "set sv_doWarmup 1", "set sv_allowWarmupAllTechs 1", "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1", "set sv_ignoreMoney 1", "set sv_useCommanders 0",
+        "set g_allunitsavailable 1", "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [],
+      "capture_png_times": [0.4, 1.5, 3.6, 5.8, 8.0],
+      "events": [
+        [0.6, "key", "w", 1], [1.2, "btn", 3, 1], [1.35, "btn", 3, 0], [2.2, "key", "w", 0],
+        [3.0, "btn", 1, 1], [3.15, "btn", 1, 0],
+        [3.7, "btn", 1, 1], [3.85, "btn", 1, 0],
+        [4.4, "btn", 1, 1], [4.55, "btn", 1, 0],
+        [5.5, "key", "2", 1], [5.65, "key", "2", 0],
+        [6.2, "btn", 1, 1], [6.5, "btn", 1, 0],
+        [7.4, "btn", 1, 1], [7.7, "btn", 1, 0]
+      ]
+    },
+    "unit_anim_beast_behemoth": {
+      "category": "unit",
+      "targets": ["beast_behemoth", "beast_behemoth_melee"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_behemoth",
+      "duration": 10.5,
+      "init_cvars": [
+        "set sv_doWarmup 1", "set sv_allowWarmupAllTechs 1", "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1", "set sv_ignoreMoney 1", "set sv_useCommanders 0",
+        "set g_allunitsavailable 1", "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [],
+      "capture_png_times": [0.4, 1.6, 3.8, 5.6, 7.6],
+      "events": [
+        [0.6, "key", "w", 1], [1.3, "key", "Shift_L", 1], [1.9, "key", "space", 1], [2.05, "key", "space", 0],
+        [2.6, "key", "Shift_L", 0], [2.7, "key", "w", 0],
+        [3.4, "btn", 1, 1], [3.6, "btn", 1, 0],
+        [4.6, "btn", 1, 1], [4.8, "btn", 1, 0],
+        [5.8, "btn", 1, 1], [6.0, "btn", 1, 0],
+        [7.2, "btn", 3, 1], [7.5, "btn", 3, 0]
+      ]
+    },
+    "unit_anim_beast_glider": {
+      "category": "unit",
+      "targets": ["beast_glider", "beast_glider_spikes"],
+      "map": "duel_garden_beta11",
+      "team": 2,
+      "spawn_id": 132,
+      "unit": "beast_glider",
+      "duration": 10.5,
+      "init_cvars": [
+        "set sv_doWarmup 1", "set sv_allowWarmupAllTechs 1", "set sv_allowWarmupInfiniteGold 1",
+        "set sv_allowWarmupAllSpawnLocs 1", "set sv_ignoreMoney 1", "set sv_useCommanders 0",
+        "set g_allunitsavailable 1", "set g_allweaponsavailable 1"
+      ],
+      "post_spawn_cmds": [],
+      "capture_png_times": [0.4, 1.8, 3.8, 6.2],
+      "events": [
+        [0.6, "key", "w", 1], [1.0, "key", "space", 1], [1.4, "key", "space", 0],
+        [2.0, "key", "space", 1], [2.6, "key", "space", 0],
+        [3.4, "btn", 1, 1], [3.7, "btn", 1, 0],
+        [4.6, "btn", 1, 1], [4.9, "btn", 1, 0],
+        [5.8, "btn", 3, 1], [6.2, "btn", 3, 0],
+        [7.2, "key", "w", 0]
+      ]
+    }
+  }
+}

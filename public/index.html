@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Savage DRX — Battle for Newerth (macOS Client)</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-faction="human">
+  <div id="viewport-root">
+    <canvas id="gl-canvas" tabindex="0"></canvas>
+    <canvas id="overlay-canvas"></canvas>
+  </div>
+
+  <!-- AUTHENTIC SAVAGE XR / DRX MAIN MENU & TEAM SELECTION LOBBY -->
+  <section id="menu-screen" class="screen-overlay" data-faction="human">
+    <!-- Full-height painted faction artwork from official nfm_human_race.tga / nfm_beast_race.tga -->
+    <div class="menu-hero-art" aria-hidden="true"></div>
+
+    <!-- Classic Savage DRX Top Navigation Tabs (ui_menu.cfg) -->
+    <nav id="menu-nav-tabs" class="menu-nav-tabs" aria-label="Main Menu Sections">
+      <button type="button" class="menu-nav-tab" data-menutab="online">Play Online [DRX Servers]</button>
+      <button type="button" class="menu-nav-tab active" data-menutab="skirmish">Skirmish / Local</button>
+      <button type="button" id="open-demo-browser-btn" class="menu-nav-tab">Replays (.demo)</button>
+      <button type="button" class="menu-nav-tab" data-menutab="tutorial">Tutorial</button>
+      <button type="button" class="menu-nav-tab" data-menutab="options">Options</button>
+      <button type="button" class="menu-nav-tab" data-menutab="credits">Credits</button>
+    </nav>
+
+    <div class="menu-layout">
+      <!-- Iconic Left Carved Stone & Timber Pillar (nfm_mainmenu_buttons.tga) -->
+      <aside class="menu-pillar">
+        <div class="pillar-brand">
+          <img src="/assets/gui/logo_savage.png" class="savage-logo-img" alt="SAVAGE">
+          <div class="newerth-badge-row">
+            <img src="/assets/gui/logo_newerth.png" class="newerth-logo-img" alt="The Battle for Newerth">
+            <span class="drx-edition-pill">DRX</span>
+          </div>
+          <h1 class="sr-only">SAVAGE DRX</h1>
+        </div>
+
+        <div class="pillar-buttons">
+          <button type="button" id="start-match-btn" class="savage-wood-btn primary-cta">
+            ENTER BATTLEFIELD
+          </button>
+          <button type="button" id="enter-lobby-btn" class="hud-btn savage-small-btn">
+            TEAM LOBBY (SQUAD / CMDR)
+          </button>
+
+          <div class="pillar-section-label">GAME MODE</div>
+          <div class="choice-group pillar-choice-group" id="gamemode-choices">
+            <button type="button" class="choice-btn savage-slot-btn active" data-gamemode="rts">
+              <span class="choice-title">RTS Battle</span>
+              <span class="choice-desc">Stronghold vs Lair + Post-Game Duels</span>
+            </button>
+            <button type="button" class="choice-btn savage-slot-btn" data-gamemode="duel">
+              <span class="choice-title">1v1 Duel Arena</span>
+              <span class="choice-desc">Pure Savage XR Duel Showdown</span>
+            </button>
+            <button type="button" class="choice-btn savage-slot-btn" data-gamemode="sandbox" title="Sandbox mode with 10,000 Gold, Tier 3 unlocked, and instant testing">
+              <span class="choice-title">Practice / Sandbox</span>
+              <span class="choice-desc">10,000 Gold • Tier 3 All Tech Unlocked</span>
+            </button>
+            <button type="button" class="choice-btn savage-slot-btn" data-gamemode="tutorial" title="Interactive guided tutorial with .gs scripts and spatial .trigger checkpoints">
+              <span class="choice-title">Tutorial (.gs)</span>
+              <span class="choice-desc">Guided Basic &amp; Duel Masterclass Training</span>
+            </button>
+            <button type="button" class="choice-btn savage-slot-btn" data-gamemode="multiplayer">
+              <span class="choice-title">Multiplayer</span>
+              <span class="choice-desc">Live WebSocket Rooms (RTS &amp; Duel)</span>
+            </button>
+          </div>
+
+          <div class="pillar-section-label">STARTING ROLE</div>
+          <div class="choice-group pillar-choice-group" id="role-choices">
+            <button type="button" class="choice-btn savage-slot-btn active" data-role="warrior">
+              <span class="choice-title">Field Warrior</span>
+              <span class="choice-desc">3P Melee [1] • 1P Ranged [2]</span>
+            </button>
+            <button type="button" class="choice-btn savage-slot-btn" data-role="commander">
+              <span class="choice-title">RTS Commander</span>
+              <span class="choice-desc">Build, Research &amp; Cast [C]</span>
+            </button>
+            <button type="button" class="choice-btn savage-slot-btn" data-role="spectator">
+              <span class="choice-title">Spectator (Free Overview)</span>
+              <span class="choice-desc">Observe AI Warhosts &amp; Drop In [C]</span>
+            </button>
+          </div>
+
+          <div class="pillar-section-label">SOUNDTRACK &amp; ARCHIVE</div>
+          <div id="menu-audio-bar" class="menu-audio-bar">
+            <button type="button" id="menu-music-btn" class="hud-btn savage-small-btn">Music: ON [M]</button>
+            <button type="button" id="menu-next-track-btn" class="hud-btn savage-small-btn">Next Track [N]</button>
+            <button type="button" id="menu-sfx-btn" class="hud-btn savage-small-btn">Audio: ON</button>
+            <button type="button" id="menu-options-btn" class="hud-btn savage-small-btn">Settings [O]</button>
+            <button type="button" id="import-s2z-btn" class="hud-btn savage-small-btn">Mount .s2z Mod</button>
+          </div>
+          <input type="file" id="s2z-file-input" class="hidden" accept=".s2z,.zip,.model,.tga">
+        </div>
+
+        <div class="pillar-footer">
+          <div id="menu-track-label" class="track-pill">Soundtrack: The Savage Age</div>
+          <div id="s2z-import-status" class="s2z-status">Loading Official Savage DRX Assets...</div>
+        </div>
+      </aside>
+
+      <!-- Right Skirmish & Faction Crest Stage -->
+      <main class="menu-stage">
+        <header class="stage-banner">
+          <div class="drx-tag">SILVERBACK 83 HZ RTSS ENGINE • OFFICIAL SAVAGE DRX ASSETS</div>
+          <p id="menu-subtitle" class="drx-subtitle">
+            Choose your allegiance in Newerth — Command the Legion of Man or unleash The Beast Horde
+          </p>
+        </header>
+
+        <!-- Official Painted Team Selection Crests (nfm_human_team_select & nfm_beast_team_select) -->
+        <section class="team-select-row">
+          <h2 class="parchment-heading">1. Choose Allegiance</h2>
+          <div class="choice-group crest-choices" id="faction-choices">
+            <button type="button" class="choice-btn crest-card active" data-faction="human">
+              <img src="/assets/gui/team_human.png" class="crest-art" alt="">
+              <span class="crest-overlay">
+                <span class="choice-title">Legion of Man</span>
+                <span class="choice-desc">Strongholds, Shield Block, Coilrifle, Fluxgun, Chaplains &amp; Siege Engines</span>
+              </span>
+            </button>
+            <button type="button" class="choice-btn crest-card" data-faction="beast">
+              <img src="/assets/gui/team_beast.png" class="crest-art" alt="">
+              <span class="crest-overlay">
+                <span class="choice-title">The Beast Horde</span>
+                <span class="choice-desc">Organic Lairs, Pounce Leap, Entropy &amp; Tempest Arcana, Predators &amp; Behemoths</span>
+              </span>
+            </button>
+            <button type="button" class="choice-btn crest-card auto-crest-card" data-faction="auto">
+              <span class="crest-overlay">
+                <span class="choice-title">Auto-Assign</span>
+                <span class="choice-desc">Balanced / Random — Auto-join Newerth Warhost</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Battlefield Arena & Skirmish Rules -->
+        <section class="battlefield-config-panel">
+          <div class="map-preview-box">
+            <div class="map-preview-frame">
+              <img id="menu-map-preview" src="/assets/maps/eden2_overhead.jpg" class="map-preview-img" alt="Selected Arena Radar">
+              <span id="menu-map-caption" class="map-preview-caption">EDEN2 RIVER VALLEY</span>
+            </div>
+          </div>
+
+          <div class="skirmish-controls-col">
+            <h2 class="parchment-heading">2. Battlefield &amp; Skirmish Rules</h2>
+            <div class="form-row">
+              <label for="map-select">World Map</label>
+              <select id="map-select" class="drx-select">
+                <option value="eden2">Eden2 — Official Newerth River Valley (Monkits &amp; Rope Bridge)</option>
+                <option value="xr_skirmish">XR Skirmish — Fortified Stronghold vs Lair + Kongor Boss</option>
+                <option value="crossroads">Crossroads — Official 128x128 Wheatlands &amp; Ruins</option>
+                <option value="xr_duel_show">XR Duel Show — Official 1v1 Duel Arena</option>
+                <option value="normandy">Normandy Beachhead (Coastal Assault)</option>
+                <option value="endofdays">End of Days (Volcanic Caldera)</option>
+                <option value="winter">Winter Glacier (snowblind.s2z + xmas0.s2z Holiday Pack)</option>
+                <option value="alpenglow">Alpenglow (world/alpenglow.s2z)</option>
+                <option value="alpinevalley">Alpine Valley (world/alpinevalley.s2z)</option>
+                <option value="battlefront_fixed">Battlefront Fixed (world/battlefront_fixed.s2z)</option>
+                <option value="benchmark">Benchmark Arena (world/benchmark.s2z)</option>
+                <option value="borderwar">Border War (world/borderwar.s2z)</option>
+                <option value="bunker">Bunker Ridge (world/bunker.s2z)</option>
+                <option value="dryhills">Dry Hills (world/dryhills.s2z)</option>
+                <option value="glacierpeak">Glacier Peak (world/glacierpeak.s2z)</option>
+                <option value="glacierpoint">Glacier Point (world/glacierpoint.s2z)</option>
+                <option value="losthills">Lost Hills (world/losthills.s2z)</option>
+                <option value="morning_sep">Morning Sep (world/morning_sep.s2z)</option>
+                <option value="moss">Moss Caverns (world/moss.s2z)</option>
+                <option value="sacrificeledge">Sacrifice Ledge (world/sacrificeledge.s2z)</option>
+                <option value="savagegrounds1_fixed">Savage Grounds (world/savagegrounds1_fixed.s2z)</option>
+                <option value="snowblind">Snowblind (world/snowblind.s2z)</option>
+                <option value="tropical">Tropical Isles (world/tropical.s2z)</option>
+                <option value="tuskanflats">Tuskan Flats (world/tuskanflats.s2z)</option>
+                <option value="xr_duel_tutor2">XR Duel Tutor 2 (world/xr_duel_tutor2.s2z)</option>
+                <option value="xr_tutorial_b1">XR Beast Tutorial (world/xr_tutorial_b1.s2z)</option>
+                <option value="xr_tutorial_h1">XR Human Tutorial (world/xr_tutorial_h1.s2z)</option>
+                <option value="blank32">Blank 32x32 Sandbox (graveyard/world/blank32.s2z)</option>
+                <option value="blank64">Blank 64x64 Sandbox (graveyard/world/blank64.s2z)</option>
+                <option value="blank96">Blank 96x96 Sandbox (graveyard/world/blank96.s2z)</option>
+                <option value="blank128">Blank 128x128 Sandbox (graveyard/world/blank128.s2z)</option>
+                <option value="blank192">Blank 192x192 Sandbox (graveyard/world/blank192.s2z)</option>
+                <option value="blank256">Blank 256x256 Sandbox (graveyard/world/blank256.s2z)</option>
+              </select>
+            </div>
+
+            <div class="form-row-inline">
+              <div class="form-row">
+                <label for="teamsize-select">Army Size</label>
+                <select id="teamsize-select" class="drx-select">
+                  <option value="7">7 vs 7 (Skirmish)</option>
+                  <option value="10" selected>10 vs 10 (Standard)</option>
+                  <option value="14">14 vs 14 (War)</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <label for="difficulty-select">Enemy Commander AI</label>
+                <select id="difficulty-select" class="drx-select">
+                  <option value="normal">Standard</option>
+                  <option value="veteran" selected>Veteran</option>
+                  <option value="savage">Savage</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-inline">
+              <div class="form-row">
+                <label for="scriptmode-select">Script Ruleset (.object)</label>
+                <select id="scriptmode-select" class="drx-select">
+                  <option value="standard" selected>Standard Rules (script/standard)</option>
+                  <option value="instagib">Instagib Rail-Coil (script/instagib)</option>
+                  <option value="samurai">Samurai Bushido Melee (script/samurai)</option>
+                  <option value="deathmatch">Arena Deathmatch (script/deathmatch)</option>
+                  <option value="footy">Artifact Footy Soccer (script/footy)</option>
+                  <option value="tag">Crown Tag Arena (script/tag)</option>
+                  <option value="elementary">Elementary Classic 1.0 (script/elementary)</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <label for="tod-select">Time of Day (.tod)</label>
+                <select id="tod-select" class="drx-select">
+                  <option value="noon" selected>740.tod — Standard Noon</option>
+                  <option value="dawn">210.tod — Golden Dawn</option>
+                  <option value="dusk">1045.tod — Crimson Dusk</option>
+                  <option value="night">0.tod — Moonlit Night</option>
+                  <option value="eclipse">1270.tod — Blood Eclipse</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="binary-tip-ticker" class="binary-tip-ticker">
+              <div class="tip-ticker-content">
+                <span class="tip-badge">SAVAGE TIP (ui_tips.cfg)</span>
+                <span id="binary-tip-text" class="tip-text">Hold RMB in Slot [1] Melee for a timed 600ms Shield Parry (Legion) or high-velocity Pounce Leap (Beast); press [F] Interrupt to shatter enemy shields!</span>
+              </div>
+              <button type="button" id="next-tip-btn" class="hud-btn savage-small-btn">Next Tip</button>
+            </div>
+
+            <div class="controls-hotbar-strip">
+              <span><strong>[WASD/ZQSD]</strong> Move</span>
+              <span><strong>[Shift]</strong> Sprint</span>
+              <span><strong>[1]</strong> 3P Melee</span>
+              <span><strong>[2]</strong> 1P Ranged</span>
+              <span><strong>[3-5]</strong> Pack</span>
+              <span><strong>[RMB]</strong> Block/Leap</span>
+              <span><strong>[F]</strong> Interrupt</span>
+              <span><strong>[B]</strong> Armory</span>
+              <span><strong>[C]</strong> Commander</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Real-Time Multiplayer Room Browser & Host Panel -->
+        <!-- DRX Live Server Browser (Play Online — /api/drx_servers + WebSocket bridge) -->
+        <section id="drx-server-browser" class="battlefield-config-panel drx-sb-panel hidden">
+          <div class="drx-sb-header">
+            <div>
+              <h2 class="parchment-heading">3. Live Savage DRX Server Browser</h2>
+              <div id="drx-sb-status-text" class="mp-status-text">Querying Savage DRX masterserver (masterserver.newerth.com)...</div>
+            </div>
+            <div class="drx-sb-actions">
+              <button type="button" id="drx-refresh-btn" class="hud-btn savage-small-btn">Refresh Servers</button>
+              <button type="button" id="drx-connect-btn" class="savage-wood-btn mp-host-cta">CONNECT TO SERVER</button>
+            </div>
+          </div>
+          <div class="drx-auth-bar">
+            <span id="drx-auth-status-text" class="drx-auth-status">DRX Account: Guest (Not signed in)</span>
+            <div class="drx-auth-actions">
+              <button type="button" id="drx-open-login-btn" class="hud-btn stone-pill-btn">Sign In</button>
+              <button type="button" id="drx-logout-btn" class="hud-btn stone-pill-btn hidden">Sign Out</button>
+            </div>
+          </div>
+          <div class="drx-sb-filter-bar">
+            <button type="button" class="hud-btn stone-pill-btn drx-filter-btn active" data-drxfilter="all">All Servers</button>
+            <button type="button" class="hud-btn stone-pill-btn drx-filter-btn" data-drxfilter="rts">RTS Battle</button>
+            <button type="button" class="hud-btn stone-pill-btn drx-filter-btn" data-drxfilter="duel">Duel Arena</button>
+            <button type="button" class="hud-btn stone-pill-btn drx-filter-btn" data-drxfilter="empty">Not Full</button>
+          </div>
+          <div class="drx-sb-table-wrap">
+            <table id="drx-server-table" class="drx-server-table">
+              <thead>
+                <tr>
+                  <th>Server Name</th>
+                  <th>Map</th>
+                  <th>Mode</th>
+                  <th>Players</th>
+                  <th>Ping</th>
+                  <th>Address</th>
+                </tr>
+              </thead>
+              <tbody id="drx-server-rows"></tbody>
+            </table>
+          </div>
+          <div class="drx-sb-connect-row">
+            <label for="drx-manual-addr" class="drx-sb-addr-label">Direct IP:Port</label>
+            <input type="text" id="drx-manual-addr" class="drx-select drx-addr-input" placeholder="e.g. 193.148.168.5:11235" maxlength="48" autocomplete="off">
+            <button type="button" id="drx-manual-connect-btn" class="hud-btn stone-pill-btn highlight-btn">Connect [Enter]</button>
+          </div>
+          <div id="drx-map-status" class="drx-map-status">Map Sync: Ready (.s2z auto-download on connect)</div>
+          <div id="drx-live-roster" class="drx-live-roster">Select a server to inspect live A2S_PLAYER / ST_SERVER_INFO roster.</div>
+        </section>
+
+        <section id="multiplayer-lobby-box" class="battlefield-config-panel mp-lobby-panel hidden">
+          <div class="mp-lobby-header">
+            <div>
+              <h2 class="parchment-heading">3. Real-Time Multiplayer Lobby</h2>
+              <div id="mp-status-text" class="mp-status-text">Host a room or join an active local session on 127.0.0.1.</div>
+            </div>
+            <div class="mp-lobby-actions">
+              <button type="button" id="mp-refresh-btn" class="hud-btn savage-small-btn">Refresh Rooms</button>
+              <button type="button" id="mp-host-btn" class="savage-wood-btn mp-host-cta">HOST &amp; ENTER ROOM</button>
+            </div>
+          </div>
+          <div class="mp-host-form">
+            <div class="form-row">
+              <label for="mp-room-name">Room Name</label>
+              <input type="text" id="mp-room-name" class="drx-select" maxlength="24" value="Newerth Arena">
+            </div>
+            <div class="form-row">
+              <label for="mp-mode-select">Room Ruleset</label>
+              <select id="mp-mode-select" class="drx-select">
+                <option value="rts">RTS Battle (Stronghold vs Lair)</option>
+                <option value="duel">1v1 Duel Arena (Duel Showdown)</option>
+              </select>
+            </div>
+          </div>
+          <div id="mp-rooms-list" class="mp-rooms-list"></div>
+        </section>
+
+        <!-- Authentic Silverback Tutorial Track Selector (gui/standard/menu/ui_tutorial.cfg) -->
+        <section id="menu-tutorial-panel" class="battlefield-config-panel tutorial-stage-panel hidden">
+          <div class="tutorial-stage-header">
+            <h2 class="parchment-heading">3. SAVAGE TRAINING GROUNDS (UI_TUTORIAL.CFG)</h2>
+            <p class="mp-status-text">Master movement, 3P melee combos, shield parry, beast leap, mining &amp; RTS command on official tutorial maps.</p>
+          </div>
+          <div class="tutorial-tracks-grid">
+            <div class="tutorial-track-card">
+              <img src="/assets/gui/team_human.png" class="tutorial-track-img" alt="">
+              <div class="tutorial-track-body">
+                <h3>Human Basic Training</h3>
+                <p>xr_tutorial_h1 &bull; Nomad movement, Hatchet melee, Shield Block, Crossbow &amp; Armory [B].</p>
+                <button type="button" class="savage-wood-btn tutorial-launch-btn" data-tuttrack="human_basic" data-tutmap="xr_tutorial_h1" data-tutfaction="human">
+                  START HUMAN TUTORIAL
+                </button>
+              </div>
+            </div>
+            <div class="tutorial-track-card">
+              <img src="/assets/gui/team_beast.png" class="tutorial-track-img" alt="">
+              <div class="tutorial-track-body">
+                <h3>Beast Basic Training</h3>
+                <p>xr_tutorial_b1 &bull; Scavenger Pounce Leap, Spit Arcana, Summoner &amp; Predator rush.</p>
+                <button type="button" class="savage-wood-btn tutorial-launch-btn" data-tuttrack="beast_basic" data-tutmap="xr_tutorial_b1" data-tutfaction="beast">
+                  START BEAST TUTORIAL
+                </button>
+              </div>
+            </div>
+            <div class="tutorial-track-card">
+              <img src="/assets/gui/portrait_legionnaire.png" class="tutorial-track-img tutorial-track-contain" alt="">
+              <div class="tutorial-track-body">
+                <h3>Duel &amp; Block Masterclass</h3>
+                <p>xr_duel_tutor2 &bull; Timed 600ms Shield Parry, [F] Interrupt Stun &amp; Downhill Bunny-Hop.</p>
+                <button type="button" class="savage-wood-btn tutorial-launch-btn" data-tuttrack="duel_masterclass" data-tutmap="xr_duel_tutor2" data-tutfaction="human">
+                  START DUEL MASTERCLASS
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- AUTHENTIC SAVAGE XR / DRX IN-GAME HUD (CORNER-ANCHORED FACTION-SKINNED LAYOUT) -->
+  <div id="game-hud" class="hidden faction-human">
+    <!-- Top-Left Radar Minimap + Obituary Feed (Authentic ui_player.cfg player_minimap_panel) -->
+    <aside id="minimap-panel" class="minimap-panel">
+      <div class="minimap-canvas-wrap">
+        <canvas id="minimap-canvas" width="204" height="204"></canvas>
+        <div class="minimap-frame-overlay" aria-hidden="true"></div>
+      </div>
+      <div class="minimap-footer-bar">
+        <span id="map-title-label" class="minimap-map-name">EDEN2</span>
+        <button type="button" id="rally-ping-btn" class="mini-stone-btn" title="Project 3D Rally Beacon [G]">Rally [G]</button>
+      </div>
+      <div class="minimap-legend">
+        <span class="leg-gold">Gold</span>
+        <span class="leg-red">Red</span>
+        <span class="leg-npc">NPCs</span>
+        <span class="leg-ally">Ally</span>
+        <span class="leg-enemy">Enemy</span>
+      </div>
+    </aside>
+
+    <!-- Kill / Commander Obituary Feed under Top-Left Minimap -->
+    <aside id="event-feed" class="event-feed"></aside>
+
+    <!-- In-Game Chat Input Bar (toggled with [Enter]) -->
+    <div id="chat-input-bar" class="chat-input-bar hidden" aria-label="In-Game Chat">
+      <span class="chat-input-prefix">SAY:</span>
+      <input id="chat-input" class="chat-input-field" type="text" maxlength="140" placeholder="Type message and press Enter..." autocomplete="off" />
+    </div>
+
+    <!-- Top-Center Taskbar & Top-Right Team Status Panel (Authentic ui_player.cfg + ui_team_status.cfg) -->
+    <header id="top-hud">
+      <!-- Top-Center Carved Task & Mode Strip (human_taskbar_new / beast_taskbar_new) -->
+      <div id="top-taskbar" class="taskbar-center-dock">
+        <div class="taskbar-order-plate">
+          <span id="match-timer" class="mono-stat timer-pill">00:00</span>
+          <div id="status-banner" class="status-banner">
+            [1] 3P Melee • [2] 1P Ranged • [WASD/ZQSD] Move • [C] Commander • [B] Armory
+          </div>
+          <span id="perf-pill" class="perf-pill-wrap"><span id="fps-counter" class="mono-stat fps-pill">60 FPS</span></span>
+          <span id="drx-connection-pill" class="mono-stat drx-connection-pill hidden">DRX: Offline</span>
+        </div>
+        <div class="center-controls taskbar-actions">
+          <button type="button" id="switch-mode-btn" class="hud-btn stone-pill-btn highlight-btn" title="Switch Warrior / Commander [C]">
+            <span id="mode-badge">WARRIOR MODE</span> [C]
+          </button>
+          <button type="button" id="open-loadout-btn" class="hud-btn stone-pill-btn">Armory [B]</button>
+          <button type="button" id="scoreboard-btn" class="hud-btn stone-pill-btn" title="Live Match Scoreboard [Tab]">Scoreboard [Tab]</button>
+          <button type="button" id="voice-menu-btn" class="hud-btn stone-pill-btn" title="Quick Voice Chat Callouts [T]">Voice [T]</button>
+          <button type="button" id="toggle-autocmd-btn" class="hud-btn stone-pill-btn">Auto-Cmd: ON</button>
+          <button type="button" id="toggle-music-btn" class="hud-btn stone-pill-btn" title="Toggle Music [M] (Shift+M Mute All)">Music: ON [M]</button>
+          <button type="button" id="next-track-btn" class="hud-btn stone-pill-btn" title="Next Soundtrack Song [N]">Track [N]</button>
+          <button type="button" id="toggle-gfx-btn" class="hud-btn stone-pill-btn">Graphics: ULTRA</button>
+          <button type="button" id="open-options-btn" class="hud-btn stone-pill-btn" title="Engine &amp; Gameplay Settings [O]">Settings [O]</button>
+          <button type="button" id="console-btn" class="hud-btn stone-pill-btn" title="Silverback Engine Console &amp; .cfg Interpreter [~]">Console [~]</button>
+          <button type="button" id="open-help-btn" class="hud-btn stone-pill-btn">Help [H]</button>
+          <button type="button" id="open-ingamemenu-btn" class="hud-btn stone-pill-btn" title="Open Savage In-Game Menu [Esc]">Menu [Esc]</button>
+        </div>
+
+        <!-- Non-blocking Duel Mode & Post-Game Duel Arena Banner -->
+        <div id="duel-arena-bar" class="duel-arena-bar hidden">
+          <span id="duel-banner-title" class="duel-banner-title">DUEL ARENA</span>
+          <span id="duel-score-pill" class="mono-stat duel-score-pill">0 – 0</span>
+          <button type="button" id="duel-next-btn" class="hud-btn stone-pill-btn" title="Cycle Challenger Warform">Next Challenger</button>
+          <button type="button" id="duel-melee-btn" class="hud-btn stone-pill-btn" title="Toggle Pure Melee Duel">Melee Only: OFF</button>
+          <button type="button" id="duel-summary-btn" class="hud-btn stone-pill-btn hidden">Match Summary</button>
+          <button type="button" id="duel-rematch-btn" class="hud-btn stone-pill-btn">Rematch</button>
+          <button type="button" id="duel-menu-btn" class="hud-btn stone-pill-btn">Main Menu</button>
+        </div>
+
+        <!-- Interactive Guided Tutorial HUD Card (.gs & .trigger checkpoints) -->
+        <div id="tutorial-hud-card" class="tutorial-hud-card hidden">
+          <div class="tutorial-card-head">
+            <select id="tutorial-track-select" class="drx-select tutorial-track-select" aria-label="Select Tutorial Track">
+              <option value="human_basic">Human Basic Training (xr_tutorial_h1)</option>
+              <option value="beast_basic">Beast Basic Training (xr_tutorial_b1)</option>
+              <option value="duel_masterclass">Melee, Parry &amp; Block-Cancel Masterclass (xr_duel_tutor2)</option>
+            </select>
+            <span id="tutorial-script-label" class="mono-stat tutorial-script-badge">01_waypoint.trigger</span>
+            <span id="tutorial-step-label" class="mono-stat tutorial-step-badge">STEP 1 / 5</span>
+          </div>
+          <div class="tutorial-card-body">
+            <div id="tutorial-objective-text" class="tutorial-objective-text">Walk or Sprint into the glowing Waypoint Trigger Ring ahead.</div>
+            <button type="button" id="tutorial-next-step-btn" class="hud-btn stone-pill-btn highlight-btn">Advance Step [Skip]</button>
+          </div>
+        </div>
+
+        <!-- Active Team Vote Banner (gui/standard/ui_init_votes.cfg vote_panel) -->
+        <div id="active-vote-banner" class="active-vote-banner hidden">
+          <div class="vote-banner-info">
+            <span id="vote-title-text" class="vote-title-text">VOTE CALLED: Elect Commander</span>
+            <span id="vote-tally-text" class="mono-stat vote-tally-text">Yes: 1 | No: 0 | Time: 15s</span>
+          </div>
+          <div class="vote-banner-actions">
+            <button type="button" id="vote-yes-btn" class="hud-btn stone-pill-btn highlight-btn">Vote Yes [F1]</button>
+            <button type="button" id="vote-no-btn" class="hud-btn stone-pill-btn">Vote No [F2]</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authentic Silverback Left-Edge Squad Panel (ui_player.cfg player_squad_panel + ui_player_squad_block.cfg) -->
+      <div id="hud-squad-panel" class="hud-squad-panel hidden" aria-live="off">
+        <div class="hud-squad-header">
+          <img class="hud-sq-btn" src="/assets/gui/squad_beast_1.png" alt="">
+          <img class="hud-sq-btn" src="/assets/gui/squad_beast_2.png" alt="">
+          <img class="hud-sq-btn" src="/assets/gui/squad_beast_3.png" alt="">
+          <img class="hud-sq-btn" src="/assets/gui/squad_beast_4.png" alt="">
+          <img class="hud-sq-btn" src="/assets/gui/squad_beast_5.png" alt="">
+          <img class="hud-sq-btn" src="/assets/gui/squad_beast_6.png" alt="">
+          <img class="hud-sq-btn hud-sq-zero" src="/assets/gui/squad_0.png" alt="">
+          <img class="hud-sq-btn" src="/assets/gui/squad_downarrow.png" alt="">
+        </div>
+        <div class="hud-squad-block" id="hud-squad-block-0"><span class="hud-squad-name">Name goes here</span></div>
+        <div class="hud-squad-block" id="hud-squad-block-1"><span class="hud-squad-name">Name goes here</span></div>
+        <div class="hud-squad-block" id="hud-squad-block-2"><span class="hud-squad-name">Name goes here</span></div>
+        <div class="hud-squad-block" id="hud-squad-block-3"><span class="hud-squad-name">Name goes here</span></div>
+        <div class="hud-squad-block" id="hud-squad-block-4"><span class="hud-squad-name">Name goes here</span></div>
+        <div class="hud-squad-block" id="hud-squad-block-5"><span class="hud-squad-name">Name goes here</span></div>
+      </div>
+
+      <!-- Authentic Silverback Top-Center-Right Killfeed Obituary Strip (ui_player.cfg obituary_panel) -->
+      <div id="hud-killfeed" class="hud-killfeed" aria-live="off">
+        <div class="hud-killfeed-line hidden" id="hud-killfeed-line-0"><img class="hud-kf-skull hidden" alt=""><span class="hud-kf-text"></span></div>
+        <div class="hud-killfeed-line hidden" id="hud-killfeed-line-1"><img class="hud-kf-skull hidden" alt=""><span class="hud-kf-text"></span></div>
+        <div class="hud-killfeed-line hidden" id="hud-killfeed-line-2"><img class="hud-kf-skull hidden" alt=""><span class="hud-kf-text"></span></div>
+        <div class="hud-killfeed-line hidden" id="hud-killfeed-line-3"><img class="hud-kf-skull hidden" alt=""><span class="hud-kf-text"></span></div>
+        <div class="hud-killfeed-line hidden" id="hud-killfeed-line-4"><img class="hud-kf-skull hidden" alt=""><span class="hud-kf-text"></span></div>
+        <div class="hud-killfeed-line hidden" id="hud-killfeed-line-5"><img class="hud-kf-skull hidden" alt=""><span class="hud-kf-text"></span></div>
+      </div>
+
+      <!-- Top-Right Faction Team Status Box (HQ Integrity + Gold, Redstone, Workers, Tier) -->
+      <div class="team-status-dock">
+        <div class="hq-status ally-box">
+          <div class="hq-row">
+            <span id="ally-hq-label">ALLIED STRONGHOLD</span>
+            <span id="ally-hq-hp">25000 / 25000</span>
+          </div>
+          <progress id="ally-hq-bar" class="drx-progress ally-prog" value="25000" max="25000"></progress>
+          <img id="ally-hq-icon" src="/assets/icons/bldg_stronghold.png" class="ally-hq-ico" alt="">
+        </div>
+
+        <div class="hq-status enemy-box">
+          <div class="hq-row">
+            <span id="enemy-hq-label">ENEMY LAIR</span>
+            <span id="enemy-hq-hp">25000 / 25000</span>
+          </div>
+          <progress id="enemy-hq-bar" class="drx-progress enemy-prog" value="25000" max="25000"></progress>
+        </div>
+
+        <div class="econ-strip">
+          <div class="econ-pill gold-pill" title="Team Gold Treasury">
+            <img src="/assets/gui/gold_icon.png" class="econ-ico" alt="">
+            <span id="team-gold">1500</span>
+            <span class="team-pool-group">
+              <img id="team-pool-icon-0" src="/assets/gui/pool_chemical.png" class="team-pool-ico hidden" alt="">
+              <span id="team-pool-0" class="team-pool-val hidden">0</span>
+            </span>
+          </div>
+          <div class="econ-pill redstone-pill" title="Team Redstone Stockpile">
+            <img src="/assets/gui/redstone_icon.png" class="econ-ico" alt="">
+            <span id="team-redstone">1500</span>
+            <span class="team-pool-group">
+              <img id="team-pool-icon-1" src="/assets/gui/pool_electric.png" class="team-pool-ico hidden" alt="">
+              <span id="team-pool-1" class="team-pool-val hidden">0</span>
+            </span>
+          </div>
+          <div class="econ-pill worker-pill" title="Active Harvesters">
+            <img id="team-worker-icon" src="/assets/gui/worker_human_status.png" class="econ-ico" alt="">
+            <span id="team-workers">3</span>
+            <span class="team-pool-group">
+              <img id="team-pool-icon-2" src="/assets/gui/pool_magnetic.png" class="team-pool-ico hidden" alt="">
+              <span id="team-pool-2" class="team-pool-val hidden">0</span>
+            </span>
+          </div>
+          <div class="econ-pill personal-gold-pill" title="Carried Minerals &amp; Personal Gold">
+            <span class="carry-group">
+              <img src="/assets/gui/redstone_icon.png" class="econ-ico carry-ico" alt="">
+              <span id="carry-stone">0</span>
+              <img src="/assets/gui/gold_icon.png" class="econ-ico carry-ico" alt="">
+              <span id="carry-gold">0</span>
+            </span>
+            <span class="p-gold-group">
+              <img src="/assets/gui/coins_icon.png" class="econ-ico" alt="">
+              <span id="top-personal-gold">5000</span>
+            </span>
+          </div>
+          <div class="econ-pill no-commander-pill hidden" id="hud-no-commander" title="Your team has no commander">No commander!</div>
+          <div class="econ-pill tier-pill" title="HQ Tech Tier">
+            <span class="econ-label">TIER</span>
+            <span id="team-tier">I</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bottom-Left & Bottom-Right Authentic Savage Field Warrior HUD (Center Screen Clear!) -->
+    <section id="warrior-hud" class="warrior-corners-wrap">
+      <!-- Authentic Silverback Bottom-Left Chat Box + Hourglass Match Clock -->
+      <div id="hud-chat-clock-dock" class="hud-chat-clock-dock">
+        <div id="hud-chat-log" class="hud-chat-log" aria-live="off">
+          <div class="hud-chat-line" id="hud-chat-line-0"></div>
+          <div class="hud-chat-line" id="hud-chat-line-1"></div>
+          <div class="hud-chat-line" id="hud-chat-line-2"></div>
+          <div class="hud-chat-line" id="hud-chat-line-3"></div>
+          <div class="hud-chat-line" id="hud-chat-line-4"></div>
+        </div>
+        <div id="hud-clock-pill" class="hud-clock-pill" title="Match Elapsed Time">⌛ 000:00</div>
+      </div>
+
+      <!-- Legacy Left Dock (DOM IDs preserved for QA & live telemetry) -->
+      <div class="warrior-left-dock">
+        <div class="vital-gauge-hp" title="Warrior Health">
+          <div class="hp-tube-track">
+            <progress id="player-hp-bar" class="vertical-progress hp-vertical-prog" value="250" max="250"></progress>
+          </div>
+          <div class="hp-tube-frame" aria-hidden="true"></div>
+          <span id="player-hp-text" class="vital-readout hp-readout">250 / 250</span>
+        </div>
+
+        <div class="warrior-identity-plaque">
+          <div class="portrait-medallion">
+            <img id="player-unit-portrait" src="/assets/gui/portrait_nomad.png" class="unit-portrait-img" alt="">
+            <img id="player-unit-icon" class="drx-icon-xs portrait-corner-ico hidden" alt="">
+          </div>
+          <div class="identity-details">
+            <span class="unit-role-tag" id="player-faction-tag">LEGION OF MAN</span>
+            <div class="unit-name-big" id="player-unit-name">Nomad</div>
+            <div class="gold-pouch-row" title="Personal Gold (Slay Monkits for +1000g!)">
+              <img src="/assets/gui/coins_icon.png" class="coins-ico" alt="">
+              <strong id="personal-gold">5000</strong>
+              <span class="gold-lbl">GOLD</span>
+            </div>
+            <div id="active-buffs-row" class="buffs-row"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Right: Authentic Silverback Stepped Vitals Staircase + Compact 5-Slot Inventory Strip -->
+      <div class="warrior-right-dock">
+        <div class="inventory-bar-wrap">
+          <div id="hud-vitals-staircase" class="hud-vitals-staircase" aria-label="Player Vitals">
+            <div class="stair-xp-col" title="Experience">
+              <span id="hud-stair-xp-num" class="stair-num stair-xp-num">0</span>
+              <progress id="hud-stair-xp-bar" class="stair-xp-prog" value="0" max="40"></progress>
+            </div>
+            <div class="stair-col stair-mana-col" title="Mana / Block Power">
+              <span id="hud-stair-mana-num" class="stair-num stair-mana-num">0</span>
+              <div class="stair-track stair-mana-track">
+                <progress id="hud-stair-mana-bar" class="vertical-progress stair-mana-prog" value="0" max="100"></progress>
+              </div>
+            </div>
+            <div class="stair-col stair-stam-col" title="Stamina">
+              <span id="hud-stair-stam-num" class="stair-num stair-stam-num">100</span>
+              <div class="stair-track stair-stam-track">
+                <progress id="hud-stair-stam-bar" class="vertical-progress stair-stam-prog" value="100" max="100"></progress>
+              </div>
+            </div>
+            <div class="stair-col stair-hp-col" title="Health">
+              <span id="hud-stair-hp-num" class="stair-num stair-hp-num">250</span>
+              <div class="stair-track stair-hp-track">
+                <progress id="hud-stair-hp-bar" class="vertical-progress stair-hp-prog" value="250" max="250"></progress>
+              </div>
+            </div>
+          </div>
+          <div class="hotbar-row-wrap">
+            <span id="hud-ammo-readout" class="hud-ammo-readout hidden" title="Active Weapon Ammo / Charges"></span>
+            <div class="hotbar">
+            <button type="button" class="slot-btn active" id="slot-1-btn" title="[1] 3rd-Person Melee Weapon">
+              <span class="slot-key">1</span>
+              <img id="slot-1-icon" class="slot-item-img hidden" alt="">
+              <span class="slot-count hidden" id="slot-1-count"></span>
+              <span class="slot-caption">
+                <span class="slot-title" id="slot-1-name">Hatchet</span>
+                <span class="slot-sub" id="slot-1-sub">3P Melee</span>
+              </span>
+            </button>
+            <button type="button" class="slot-btn" id="slot-2-btn" title="[2] 1st-Person Ranged Weapon / Arcana">
+              <span class="slot-key">2</span>
+              <img id="slot-2-icon" class="slot-item-img hidden" alt="">
+              <span class="slot-count hidden" id="slot-2-count"></span>
+              <span class="slot-caption">
+                <span class="slot-title" id="slot-2-name">Crossbow</span>
+                <span class="slot-sub" id="slot-2-sub">1P Ranged</span>
+              </span>
+            </button>
+            <button type="button" class="slot-btn" id="slot-3-btn" title="[3] Field Kit / Mending">
+              <span class="slot-key">3</span>
+              <img id="slot-3-icon" class="slot-item-img hidden" alt="">
+              <span class="slot-count hidden" id="slot-3-count"></span>
+              <span class="slot-caption">
+                <span class="slot-title" id="slot-3-name">Build / Kit</span>
+                <span class="slot-sub" id="slot-3-sub">Ready</span>
+              </span>
+            </button>
+            <button type="button" class="slot-btn" id="slot-4-btn" title="[4] Demo Charge / Relocater / Snare">
+              <span class="slot-key">4</span>
+              <img id="slot-4-icon" class="slot-item-img hidden" alt="">
+              <span class="slot-count hidden" id="slot-4-count"></span>
+              <span class="slot-caption">
+                <span class="slot-title" id="slot-4-name">Demo Charge</span>
+                <span class="slot-sub" id="slot-4-sub">Ready</span>
+              </span>
+            </button>
+            <button type="button" class="slot-btn" id="slot-5-btn" title="[5] Pack Gear / Ward / Disruptor">
+              <span class="slot-key">5</span>
+              <img id="slot-5-icon" class="slot-item-img hidden" alt="">
+              <span class="slot-count hidden" id="slot-5-count"></span>
+              <span class="slot-caption">
+                <span class="slot-title" id="slot-5-name">Landmine</span>
+                <span class="slot-sub" id="slot-5-sub">Ready</span>
+              </span>
+            </button>
+            </div>
+          </div>
+          <div class="stam-xp-readout-row">
+            <span>XP: <strong id="player-xp">0 / 40</strong></span>
+            <span>STAMINA: <strong id="player-stam-text">150 / 150</strong></span>
+          </div>
+        </div>
+
+        <div class="vital-gauge-exp-stam" title="Level, Experience &amp; Sprint/Block Stamina">
+          <span class="level-box-badge" id="player-level">1</span>
+          <div class="xp-tube-track">
+            <progress id="player-xp-bar" class="vertical-progress xp-vertical-prog" value="0" max="40"></progress>
+          </div>
+          <div class="stam-tube-track">
+            <progress id="player-stam-bar" class="vertical-progress stam-vertical-prog" value="150" max="150"></progress>
+          </div>
+          <div class="exp-stam-frame" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom RTS Commander Console (human_nfm_command_panel / beast_nfm_command_panel) -->
+    <section id="commander-hud" class="commander-console hidden">
+      <div class="cmd-col cmd-sel-col">
+        <div class="cmd-section-title">SELECTION &amp; ORDERS</div>
+        <div id="cmd-selection-title" class="cmd-sel-name">Command Nexus Ready</div>
+        <div id="cmd-selection-desc" class="cmd-sel-desc">Drag LMB to select Workers/Warriors • RMB Mine/Ground/Structure</div>
+        <div id="cmd-selection-hp" class="cmd-sel-meta">WASD/ZQSD/Arrows to Pan • Scroll to Zoom • ESC Cancel</div>
+        <div id="commander-orders-bar" class="commander-orders-bar">
+          <button type="button" id="cmd-workers-gold-btn" class="mini-stone-btn" title="Order all Workers to mine Gold">Workers: Mine Gold</button>
+          <button type="button" id="cmd-workers-stone-btn" class="mini-stone-btn" title="Order all Workers to mine Redstone">Workers: Mine Redstone</button>
+          <button type="button" id="cmd-workers-repair-btn" class="mini-stone-btn" title="Order all Workers to Build/Repair Structures">Workers: Build/Repair</button>
+          <button type="button" id="cmd-demolish-bldg-btn" class="mini-stone-btn" title="Salvage Selected Structure for +50% Gold &amp; Redstone">Salvage Structure (+50%)</button>
+        </div>
+      </div>
+
+      <div class="cmd-col cmd-tech-col">
+        <div class="cmd-section-title">WORKFORCE &amp; TECH RESEARCH</div>
+        <div id="cmd-tech-grid" class="cmd-grid tech-cmd-grid"></div>
+      </div>
+
+      <div class="cmd-col cmd-power-col">
+        <div class="cmd-section-title">
+          <span>TACTICAL POWERS</span>
+          <span id="cmd-mana-text">80 / 100 Mana</span>
+        </div>
+        <progress id="cmd-mana-bar" class="drx-progress mana-prog" value="80" max="100"></progress>
+        <div id="cmd-powers-grid" class="cmd-grid powers-grid"></div>
+      </div>
+
+      <div class="cmd-col cmd-build-col">
+        <div class="cmd-section-title">
+          <span>BUILD STRUCTURES [1–0]</span>
+          <button type="button" id="cmd-rotate-btn" class="mini-stone-btn" title="Rotate Pending Structure 45° [R]">Rotate [R]</button>
+        </div>
+        <div id="cmd-build-grid" class="cmd-grid build-icon-grid"></div>
+      </div>
+    </section>
+
+    <!-- Spectator Mode HUD Banner & Navigation Controls -->
+    <section id="spectator-hud" class="spectator-console hidden" aria-label="Spectator Navigation">
+      <div class="spec-banner">
+        <div class="spec-badge">SPECTATOR MODE</div>
+        <div id="spec-target-info" class="spec-target-info">Freecam Mode (WASD + Mouse to fly • Space: Follow Player • 1/2: Join Team)</div>
+        <div class="spec-actions-bar">
+          <button type="button" id="spec-prev-btn" class="mini-stone-btn" title="Cycle to Previous Player [◀ / Left Arrow]">◀ Prev Player</button>
+          <button type="button" id="spec-freecam-btn" class="mini-stone-btn" title="Toggle Free Flight Freecam [Space]">Freecam [Space]</button>
+          <button type="button" id="spec-next-btn" class="mini-stone-btn" title="Cycle to Next Player [▶ / Right Arrow]">Next Player ▶</button>
+          <button type="button" id="spec-team-human-btn" class="mini-stone-btn" title="Join Legion (Humans) [1]">Join Humans [1]</button>
+          <button type="button" id="spec-team-beast-btn" class="mini-stone-btn" title="Join Horde (Beasts) [2]">Join Beasts [2]</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Crosshair & Quick Voice Chat / Tactical Callout Menu (script/standard/voice/*.voice) -->
+    <div id="crosshair" class="hud-crosshair" data-color="gold" aria-hidden="true"></div>
+
+    <!-- Authentic Savage Death / Respawn Tactical Overlay (game64.so CL_EnterPlayerMode dead state) -->
+    <div id="death-respawn-banner" class="death-respawn-banner hidden" aria-live="polite">
+      <div class="death-respawn-head">
+        <span id="death-respawn-title" class="death-respawn-title">FALLEN IN BATTLE</span>
+        <span id="death-respawn-timer" class="mono-stat death-respawn-timer">Respawn in 4s</span>
+      </div>
+      <div id="death-respawn-hint" class="death-respawn-hint">Wait for a Healer &bull; [Space] Spectate Teammates &bull; [L] or [B] Pick Unit / Spawn</div>
+      <div class="death-respawn-actions">
+        <button type="button" id="death-respawn-now-btn" class="hud-btn stone-pill-btn highlight-btn" disabled>Respawn [LMB]</button>
+        <button type="button" id="death-spectate-btn" class="hud-btn stone-pill-btn">Spectate [Space]</button>
+        <button type="button" id="death-loadout-btn" class="hud-btn stone-pill-btn">Loadout / Unit [L]</button>
+      </div>
+    </div>
+
+    <aside id="voice-callout-menu" class="voice-callout-overlay hidden" aria-label="Quick Voice Callouts">
+      <div class="voice-callout-header">VOICE CHAT CALLOUTS [T] — Press 1–6</div>
+      <div class="voice-callout-list">
+        <button type="button" class="voice-callout-item" data-callout="need_medic">
+          <span class="voice-key">[1]</span>
+          <span class="voice-text">"I need a healer!"</span>
+          <span class="voice-sub">Requests nearby Chaplain/Summoner heal</span>
+        </button>
+        <button type="button" class="voice-callout-item" data-callout="attack_base">
+          <span class="voice-key">[2]</span>
+          <span class="voice-text">"Attack the enemy base!"</span>
+          <span class="voice-sub">Rallies allied squad on offense</span>
+        </button>
+        <button type="button" class="voice-callout-item" data-callout="defend_base">
+          <span class="voice-key">[3]</span>
+          <span class="voice-text">"Defend our base!"</span>
+          <span class="voice-sub">Recalls allies to defend Stronghold/Lair</span>
+        </button>
+        <button type="button" class="voice-callout-item" data-callout="need_gold">
+          <span class="voice-key">[4]</span>
+          <span class="voice-text">"I need gold / ammo!"</span>
+          <span class="voice-sub">Requests Commander stipend / ammo</span>
+        </button>
+        <button type="button" class="voice-callout-item" data-callout="enemy_spotted">
+          <span class="voice-key">[5]</span>
+          <span class="voice-text">"Enemy spotted!"</span>
+          <span class="voice-sub">Drops danger ping at aim location</span>
+        </button>
+        <button type="button" class="voice-callout-item" data-callout="incoming_siege">
+          <span class="voice-key">[6]</span>
+          <span class="voice-text">"Enemy siege weapon spotted!"</span>
+          <span class="voice-sub">Alerts team to focus enemy siege</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- AUTHENTIC ARMORY / UNIT & LOADOUT DIPTYCH MODAL (nfm_unit_select.s2g) -->
+  <section id="loadout-modal" class="modal-backdrop hidden">
+    <div class="modal-panel armory-diptych-panel">
+      <header class="modal-header armory-header">
+        <div>
+          <h2 id="loadout-title">ARMORY, WEAPONRY &amp; WARFORM LOADOUT</h2>
+          <p id="respawn-status" class="modal-sub">Spend Personal Gold (slay Monkits for +1000g!) on Armory guns, spells, tactical items &amp; warforms.</p>
+        </div>
+        <div class="modal-gold-badge">
+          <img src="/assets/gui/coins_icon.png" class="coins-ico" alt="">
+          <span>Personal Gold: <strong id="modal-personal-gold">5000</strong></span>
+        </div>
+      </header>
+
+      <div class="armory-pages">
+        <!-- Left Stone Page: Weapons, Utility & Tactical Inventory, & Deployment Spawns -->
+        <div class="armory-page armory-left-page">
+          <div class="spawn-section book-weapons-box">
+            <h3 class="carved-plaque-title">WEAPONS &amp; ARCANA — SLOT [2]</h3>
+            <div id="weapon-cards-list" class="gear-list"></div>
+          </div>
+
+          <div class="book-items-box">
+            <div class="spawn-section">
+              <h3 class="carved-plaque-title">FIELD SUPPLIES — UTILITY SLOT [3]</h3>
+              <div id="utility-cards-list" class="gear-list utility-gear-list"></div>
+            </div>
+
+            <div class="spawn-section">
+              <h3 class="carved-plaque-title">TACTICAL GEAR — SLOT [4]</h3>
+              <div id="item-cards-list" class="gear-list item-gear-list"></div>
+            </div>
+
+            <div class="spawn-section">
+              <h3 class="carved-plaque-title">PACK &amp; WARDS — SLOT [5]</h3>
+              <div id="pack-cards-list" class="gear-list pack-gear-list"></div>
+            </div>
+          </div>
+
+          <div id="loadout-presets-bar" class="loadout-presets-bar book-presets-bar">
+            <button type="button" id="preset-slot-1-btn" class="hud-btn stone-pill-btn" data-preset="1">1</button>
+            <button type="button" id="preset-slot-2-btn" class="hud-btn stone-pill-btn" data-preset="2">2</button>
+            <button type="button" id="preset-slot-3-btn" class="hud-btn stone-pill-btn" data-preset="3">3</button>
+            <button type="button" id="save-preset-btn" class="hud-btn stone-pill-btn highlight-btn">Save</button>
+          </div>
+
+          <div class="spawn-section book-bottom-left-box">
+            <h3 class="carved-plaque-title">STRONGHOLD / LAIR / GARRISON SPAWN</h3>
+            <div class="spawn-map-and-list">
+              <canvas id="respawn-map-canvas" class="respawn-map-canvas" width="180" height="180" title="Click a friendly spawn node on the radar to select deployment point"></canvas>
+              <div class="spawn-presets-col">
+                <div id="spawn-points-list" class="spawn-list"></div>
+              </div>
+            </div>
+            <div id="loadout-chat-log" class="loadout-chat-log hidden" aria-label="Match Chat"></div>
+            <div id="loadout-hover-tooltip" class="loadout-hover-tooltip hidden" aria-live="polite">
+              <img id="loadout-tooltip-icon" class="loadout-tooltip-icon" alt="" src="">
+              <div class="loadout-tooltip-body">
+                <div class="loadout-tooltip-head">
+                  <span id="loadout-tooltip-title" class="loadout-tooltip-title"></span>
+                  <span id="loadout-tooltip-cost" class="loadout-tooltip-cost"></span>
+                </div>
+                <div id="loadout-tooltip-stats" class="loadout-tooltip-stats"></div>
+                <div id="loadout-tooltip-desc" class="loadout-tooltip-desc"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Stone Page: Units Bar, Arched Showcase, 5-Slot Inventory & Spawn -->
+        <div class="armory-page armory-right-page">
+          <div class="spawn-section book-units-box">
+            <h3 class="carved-plaque-title">UNITS &amp; SIEGE WARFORMS</h3>
+            <div id="unit-cards-list" class="unit-cards-grid"></div>
+          </div>
+
+          <div id="loadout-unit-showcase" class="book-unit-arch" aria-label="Selected Unit Preview">
+            <img id="loadout-showcase-img" class="book-showcase-img" src="/assets/gui/portrait_scavenger.png" alt="">
+            <div id="loadout-showcase-name" class="book-showcase-name">Scavenger</div>
+          </div>
+          <div class="book-unit-hp-bar-wrap">
+            <progress id="loadout-showcase-hp" class="book-showcase-hp" value="250" max="250"></progress>
+          </div>
+
+          <div class="spawn-section loadout-inv-section book-inventory-box">
+            <h3 class="carved-plaque-title">INVENTORY — SLOTS [1–5] (CLICK TO UNEQUIP / SWAP)</h3>
+            <div id="loadout-inv-strip" class="loadout-inv-strip" role="group" aria-label="Equipped 5-Slot Inventory">
+              <button type="button" class="loadout-inv-slot" id="loadout-inv-slot-1" data-inv-slot="1" title="Slot 1: Class Melee Weapon">
+                <img id="loadout-inv-icon-1" class="loadout-inv-img hidden" alt="">
+                <span class="loadout-inv-count hidden" id="loadout-inv-count-1"></span>
+                <span class="loadout-inv-label" id="loadout-inv-lbl-1">Melee</span>
+              </button>
+              <button type="button" class="loadout-inv-slot" id="loadout-inv-slot-2" data-inv-slot="2" title="Slot 2: Ranged Weapon / Arcana (Click to reset to starter)">
+                <img id="loadout-inv-icon-2" class="loadout-inv-img hidden" alt="">
+                <span class="loadout-inv-count hidden" id="loadout-inv-count-2"></span>
+                <span class="loadout-inv-label" id="loadout-inv-lbl-2">Weapon</span>
+              </button>
+              <button type="button" class="loadout-inv-slot" id="loadout-inv-slot-3" data-inv-slot="3" title="Slot 3: Field Supply (Click to cycle / Right-click to reset)">
+                <img id="loadout-inv-icon-3" class="loadout-inv-img hidden" alt="">
+                <span class="loadout-inv-count hidden" id="loadout-inv-count-3"></span>
+                <span class="loadout-inv-label" id="loadout-inv-lbl-3">Item 3</span>
+              </button>
+              <button type="button" class="loadout-inv-slot" id="loadout-inv-slot-4" data-inv-slot="4" title="Slot 4: Tactical Gear (Click to cycle / Right-click to reset)">
+                <img id="loadout-inv-icon-4" class="loadout-inv-img hidden" alt="">
+                <span class="loadout-inv-count hidden" id="loadout-inv-count-4"></span>
+                <span class="loadout-inv-label" id="loadout-inv-lbl-4">Item 4</span>
+              </button>
+              <button type="button" class="loadout-inv-slot" id="loadout-inv-slot-5" data-inv-slot="5" title="Slot 5: Pack / Ward (Click to cycle / Right-click to reset)">
+                <img id="loadout-inv-icon-5" class="loadout-inv-img hidden" alt="">
+                <span class="loadout-inv-count hidden" id="loadout-inv-count-5"></span>
+                <span class="loadout-inv-label" id="loadout-inv-lbl-5">Item 5</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="modal-footer armory-footer">
+        <button type="button" id="spawn-commander-btn" class="hud-btn savage-small-btn" title="Enter Immortal Commander Seat [C]">SPAWN AS COMMANDER [C]</button>
+        <button type="button" id="primary-deploy-btn" class="savage-wood-btn primary-cta" title="Deploy Selected Warform &amp; Inventory [Enter]">DEPLOY WARRIOR [ENTER]</button>
+        <button type="button" id="close-loadout-btn" class="hud-btn savage-small-btn">Resume Current Unit [Esc]</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Authentic Silverback Spectator Banner (ui_spectator.cfg spectate_panel: z-index above HUD & Loadout Book) -->
+  <div id="hud-spectate-banner" class="hud-spectate-banner hidden" aria-live="off">
+    <div id="hud-spectate-title" class="hud-spectate-title"></div>
+    <div id="hud-spectate-sub" class="hud-spectate-sub">Press ATTACK (default Left Mouse) to respawn</div>
+  </div>
+
+  <!-- FIELD MANUAL & ARCHIVE CODEX MODAL (SavageXR_Guide.pdf / SavageXR_Modding.pdf / TS_SEP-3.objlist) -->
+  <section id="help-modal" class="modal-backdrop hidden">
+    <div class="modal-panel compact-modal parchment-modal">
+      <header class="modal-header">
+        <div>
+          <h2>SAVAGE DRX — FIELD MANUAL &amp; ARCHIVE CODEX</h2>
+          <p class="modal-sub">Tactical Controls, 64 Archive File Extensions, 34 .s2z Packages, .object Specs &amp; .state Modifiers</p>
+        </div>
+        <button type="button" id="close-help-btn" class="hud-btn savage-small-btn">Close [H]</button>
+      </header>
+
+      <div id="help-tabs" class="endgame-tabs help-tabs">
+        <button type="button" class="hud-btn stone-pill-btn help-tab-btn active" data-helptab="controls">
+          Tactical Controls &amp; Guide
+        </button>
+        <button type="button" class="hud-btn stone-pill-btn help-tab-btn" data-helptab="codex">
+          Archive &amp; .object/.state Codex (14,193 Files)
+        </button>
+        <button type="button" class="hud-btn stone-pill-btn help-tab-btn" data-helptab="credits">
+          Credits &amp; Legacy .s2z (ui_credits.cfg)
+        </button>
+      </div>
+
+      <div id="help-controls-panel" class="manual-columns">
+        <div>
+          <h3>Field Warrior (3P Melee &amp; 1P Ranged)</h3>
+          <ul>
+            <li><strong>WASD / ZQSD + Mouse:</strong> Move &amp; Aim (works with or without Pointer-Lock!)</li>
+            <li><strong>Arrow Keys:</strong> Move Forward/Back + Smooth Camera Turn Left/Right</li>
+            <li><strong>[Shift] + Move:</strong> Sprint at 1.4&times; speed (drains stamina)</li>
+            <li><strong>[1] Melee (3rd-Person):</strong> 3-Hit Combo Cleave (also mines 5G/5R &amp; builds/repairs!)</li>
+            <li><strong>[2] Ranged (1st-Person):</strong> Crossbow, Coilrifle, Fluxgun, Pulsegun, or Beast Arcana</li>
+            <li><strong>RMB in [1] Melee:</strong> Timed Legion Shield Guard (2.5s max hold + recast delay, stationary) <em>or</em> Beast Pounce Leap</li>
+            <li><strong>RMB in [2] Ranged:</strong> Optical Scope Zoom (32&deg; sniper zoom on Coilrifle!)</li>
+            <li><strong>[F] Interrupt Strike:</strong> Shatters Shield Block &amp; stuns blocker for 1.85s!</li>
+            <li><strong>[3] / [4] Keys:</strong> Faction Field Supplies &amp; Tactical Gear (Medkit/Ammo/Demo/Relocater or Crystals/Wards/Snares)</li>
+            <li><strong>[B] at HQ Edge:</strong> Walk to your Stronghold / Lair edge and press <strong>[B]</strong> to enter Inventory</li>
+            <li><strong>[=] Auto-Walk &amp; Downhill Bunny-Hop:</strong> Hands-free 1.0&times; walk; timed jumps down slopes build momentum!</li>
+            <li><strong>[V] Key:</strong> Toggle 1st-Person / 3rd-Person camera override</li>
+            <li><strong>[M] / [N] Keys:</strong> Toggle Official Music (Shift+M Mute All) &amp; Next Soundtrack Song</li>
+            <li><strong>Monkit Camps (Orange Dots):</strong> Slay Monkits for <strong>+1000 Personal Gold</strong>!</li>
+          </ul>
+        </div>
+        <div>
+          <h3>RTS Commander ([C] Key — Immortal Seat)</h3>
+          <ul>
+            <li><strong>[C] Key:</strong> Enter/Exit Immortal RTS Commander Seat (or spawn directly as Commander)</li>
+            <li><strong>WASD / ZQSD / Arrows + Scroll:</strong> Pan &amp; Zoom Tactical Camera</li>
+            <li><strong>Left-Click / Drag Box:</strong> Select Workers, Warriors, or Structures</li>
+            <li><strong>Right-Click Mine:</strong> Workers harvest <strong>30 Gold</strong> (cap 150) or <strong>5 Redstone</strong> (cap 40) per swing!</li>
+            <li><strong>Right-Click Foundation:</strong> Order Workers to build/repair structure</li>
+            <li><strong>Build Palette [1–6] + [R] Rotate:</strong> Place &amp; rotate non-overlapping Stronghold/Lair structures</li>
+            <li><strong>Commander Powers [Q / Alt+W / E / Z]:</strong> Mass Heal, Battle Fury, Swiftness, Officer Beacon</li>
+            <li><strong>[G] Key:</strong> Project 3D Rally Beacon Pillar for Allied AI Squads</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="help-codex-panel" class="help-codex-panel hidden">
+        <div class="codex-filter-bar">
+          <button type="button" id="codex-filter-archives" class="hud-btn stone-pill-btn active" data-codex="archives">
+            .s2z Archives &amp; 64 File Types
+          </button>
+          <button type="button" id="codex-filter-objects" class="hud-btn stone-pill-btn" data-codex="objects">
+            .object Units, Weapons &amp; Modes
+          </button>
+          <button type="button" id="codex-filter-states" class="hud-btn stone-pill-btn" data-codex="states">
+            .state Buffs &amp; Conditions
+          </button>
+        </div>
+        <div id="codex-entries-list" class="codex-entries-list"></div>
+      </div>
+
+      <div id="help-credits-panel" class="help-credits-panel hidden">
+        <div class="codex-entry-card">
+          <div class="codex-entry-head">
+            <span class="codex-entry-title">S2 Games &amp; Newerth Community Credits (gui/standard/ui_credits.cfg)</span>
+            <span class="codex-entry-badge">ui_credits.cfg</span>
+          </div>
+          <div class="codex-entry-desc">
+            Original Silverback Engine &amp; Savage: The Battle for Newerth (2.0e) by S2 Games • Savage XR &amp; DRX Community Edition (savage0.s2z, xr0.s2z, drx0.s2z, xmas0.s2z, newerth.s2z, graveyard.s2z) • 100% 10-Iteration Binary Parity Port (REQ-051 through REQ-060).
+          </div>
+        </div>
+        <div class="codex-entry-card">
+          <div class="codex-entry-head">
+            <span class="codex-entry-title">Legacy Archives: game/newerth.s2z &amp; graveyard/graveyard.s2z (157 Files)</span>
+            <span class="codex-entry-badge">newerth.s2z + graveyard.s2z</span>
+          </div>
+          <div class="codex-entry-desc">
+            Includes splash.jpg, standard.ttf, groups/NPCs/Monkits.objgroup, groups/Water/Waterfall.objgroup, python/rotate_map.py, and all 30 world/*.s2z map archives across game/world/ and graveyard/world/.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPREHENSIVE SETTINGS / OPTIONS MODAL (gui/standard/ui_options.cfg) -->
+  <section id="options-modal" class="modal-backdrop hidden">
+    <div class="modal-panel options-panel">
+      <header class="modal-header">
+        <div>
+          <h2>SILVERBACK ENGINE &amp; GAMEPLAY OPTIONS [O]</h2>
+          <p class="modal-sub">Configure WebGL2 renderer quality, FOV, audio channels, camera behavior &amp; reticle style.</p>
+        </div>
+        <div class="options-header-actions">
+          <button type="button" id="reset-options-btn" class="hud-btn savage-small-btn">Reset Defaults</button>
+          <button type="button" id="close-options-btn" class="hud-btn savage-small-btn">Close [O]</button>
+        </div>
+      </header>
+
+      <div class="options-columns">
+        <!-- 1. Video & Graphics -->
+        <div class="options-card">
+          <h3 class="carved-plaque-title">VIDEO &amp; GRAPHICS</h3>
+          <div class="opt-row">
+            <label for="opt-quality-select">Graphics Quality Preset</label>
+            <select id="opt-quality-select" class="drx-select">
+              <option value="ultra">Ultra (4K Shadows &amp; Full Detail)</option>
+              <option value="balanced">Balanced (High FPS &amp; Shadows)</option>
+              <option value="performance">Performance (Max Frame Rate)</option>
+            </select>
+          </div>
+          <div class="opt-row">
+            <label for="opt-tod-select">Time of Day Atmosphere (.tod)</label>
+            <select id="opt-tod-select" class="drx-select">
+              <option value="noon">740.tod — Standard Noon</option>
+              <option value="dawn">210.tod — Golden Dawn</option>
+              <option value="dusk">1045.tod — Crimson Dusk</option>
+              <option value="night">0.tod — Moonlit Night</option>
+              <option value="eclipse">1270.tod — Blood Eclipse</option>
+            </select>
+          </div>
+          <div class="opt-row">
+            <div class="opt-label-line">
+              <label for="opt-fov-slider">Field of View (FOV)</label>
+              <span id="opt-fov-val" class="mono-stat">74&deg;</span>
+            </div>
+            <input type="range" id="opt-fov-slider" class="opt-slider" min="65" max="105" step="1" value="74">
+          </div>
+          <label class="opt-check-row" for="opt-foliage-toggle">
+            <input type="checkbox" id="opt-foliage-toggle" checked>
+            <span>World Foliage &amp; Prop Detail</span>
+          </label>
+          <label class="opt-check-row" for="opt-weather-toggle">
+            <input type="checkbox" id="opt-weather-toggle" checked>
+            <span>Atmospheric Weather &amp; Particles</span>
+          </label>
+          <label class="opt-check-row" for="opt-fps-toggle">
+            <input type="checkbox" id="opt-fps-toggle" checked>
+            <span>Show FPS &amp; Frame Telemetry</span>
+          </label>
+          <label class="opt-check-row" for="opt-hd-nomad-toggle" title="Use high-poly 2K PBR remastered Nomad model (automatically disabled in Demo Replay and Training)">
+            <input type="checkbox" id="opt-hd-nomad-toggle">
+            <span>HD Remastered Nomad Model (Off in Replay / Training)</span>
+          </label>
+          <div class="opt-benchmark-box">
+            <div class="opt-label-line">
+              <span>Built-In Engine Benchmarks (.benchmark)</span>
+            </div>
+            <div class="opt-benchmark-btns">
+              <button type="button" id="run-fps-benchmark-btn" class="hud-btn stone-pill-btn" data-bench="fps">
+                Run fps.benchmark (1P/3P Combat)
+              </button>
+              <button type="button" id="run-rts-benchmark-btn" class="hud-btn stone-pill-btn" data-bench="rts">
+                Run rts.benchmark (Commander 16v16)
+              </button>
+            </div>
+            <div id="benchmark-result-text" class="mono-stat benchmark-result-text">
+              Benchmark Idle — Click Run fps.benchmark or rts.benchmark
+            </div>
+          </div>
+          <div id="demo-controls-bar" class="opt-benchmark-box demo-controls-bar">
+            <div class="opt-label-line">
+              <span>Match Replay Recorder (ui_demos.cfg / .s2demo)</span>
+            </div>
+            <div class="opt-benchmark-btns">
+              <button type="button" id="demo-record-btn" class="hud-btn stone-pill-btn">● Record s2demo</button>
+              <button type="button" id="demo-play-btn" class="hud-btn stone-pill-btn">▶ Play s2demo</button>
+              <button type="button" id="demo-stop-btn" class="hud-btn stone-pill-btn">■ Stop s2demo</button>
+            </div>
+            <div id="demo-status-text" class="mono-stat benchmark-result-text">
+              s2demo Ready (0 frames)
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Audio & Voice -->
+        <div class="options-card">
+          <h3 class="carved-plaque-title">AUDIO &amp; VOICE</h3>
+          <div class="opt-row">
+            <div class="opt-label-line">
+              <label for="opt-master-vol">Master Volume</label>
+              <span id="opt-master-vol-val" class="mono-stat">100%</span>
+            </div>
+            <input type="range" id="opt-master-vol" class="opt-slider" min="0" max="100" step="1" value="100">
+          </div>
+          <div class="opt-row">
+            <div class="opt-label-line">
+              <label for="opt-sfx-vol">Combat SFX Volume</label>
+              <span id="opt-sfx-vol-val" class="mono-stat">100%</span>
+            </div>
+            <input type="range" id="opt-sfx-vol" class="opt-slider" min="0" max="100" step="1" value="100">
+          </div>
+          <div class="opt-row">
+            <div class="opt-label-line">
+              <label for="opt-music-vol">Soundtrack Music Volume</label>
+              <span id="opt-music-vol-val" class="mono-stat">34%</span>
+            </div>
+            <input type="range" id="opt-music-vol" class="opt-slider" min="0" max="100" step="1" value="34">
+          </div>
+          <label class="opt-check-row" for="opt-announcer-toggle">
+            <input type="checkbox" id="opt-announcer-toggle" checked>
+            <span>Voice Callouts &amp; Announcer</span>
+          </label>
+        </div>
+
+        <!-- 3. Controls & Gameplay -->
+        <div class="options-card">
+          <h3 class="carved-plaque-title">CONTROLS &amp; GAMEPLAY</h3>
+          <div class="opt-row">
+            <div class="opt-label-line">
+              <label for="opt-sens-slider">Mouse Look Sensitivity</label>
+              <span id="opt-sens-val" class="mono-stat">1.00x</span>
+            </div>
+            <input type="range" id="opt-sens-slider" class="opt-slider" min="25" max="250" step="5" value="100">
+          </div>
+          <label class="opt-check-row" for="opt-invert-y-toggle">
+            <input type="checkbox" id="opt-invert-y-toggle">
+            <span>Invert Mouse Y-Axis</span>
+          </label>
+          <div class="opt-row">
+            <label for="opt-camera-mode-select">Warrior Camera Mode</label>
+            <select id="opt-camera-mode-select" class="drx-select">
+              <option value="auto">Auto (3P Melee / 1P Ranged)</option>
+              <option value="thirdperson">Always 3rd-Person (cl_alwaysThirdPerson)</option>
+            </select>
+          </div>
+          <div class="opt-row">
+            <label for="opt-crosshair-style">Crosshair Style</label>
+            <select id="opt-crosshair-style" class="drx-select">
+              <option value="savage">Savage Classic</option>
+              <option value="cross">Precision Cross</option>
+              <option value="dot">Minimal Dot</option>
+              <option value="circle">Circle Ring</option>
+            </select>
+          </div>
+          <div class="opt-row">
+            <label for="opt-crosshair-color">Crosshair Color</label>
+            <select id="opt-crosshair-color" class="drx-select">
+              <option value="gold">Gold</option>
+              <option value="cyan">Cyan</option>
+              <option value="green">Emerald</option>
+              <option value="crimson">Crimson</option>
+            </select>
+          </div>
+
+          <div class="opt-keybinds-section">
+            <div class="opt-label-line">
+              <span>Keybind Remapper (default_playerkeys.cfg)</span>
+            </div>
+            <div id="keybind-remap-grid" class="keybind-remap-grid">
+              <button type="button" id="keybind-btn-moveForward" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="moveForward">Move Forward: KeyW</button>
+              <button type="button" id="keybind-btn-moveBack" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="moveBack">Move Back: KeyS</button>
+              <button type="button" id="keybind-btn-moveLeft" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="moveLeft">Strafe Left: KeyA</button>
+              <button type="button" id="keybind-btn-moveRight" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="moveRight">Strafe Right: KeyD</button>
+              <button type="button" id="keybind-btn-jump" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="jump">Jump: Space</button>
+              <button type="button" id="keybind-btn-sprint" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="sprint">Sprint: ShiftLeft</button>
+              <button type="button" id="keybind-btn-interrupt" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="interrupt">Interrupt: KeyF</button>
+              <button type="button" id="keybind-btn-armory" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="armory">Armory: KeyB</button>
+              <button type="button" id="keybind-btn-commander" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="commander">Commander: KeyC</button>
+              <button type="button" id="keybind-btn-voice" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="voice">Voice Chat: KeyT</button>
+              <button type="button" id="keybind-btn-console" class="hud-btn stone-pill-btn keybind-remap-btn" data-action="console">Console: Backquote</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE MATCH SCOREBOARD MODAL (gui/standard/ui_scores.cfg) -->
+  <section id="scoreboard-modal" class="modal-backdrop hidden">
+    <div class="modal-panel scoreboard-panel">
+      <header class="modal-header">
+        <div>
+          <h2 id="sb-match-title">NEWERTH BATTLEFIELD SCOREBOARD [TAB]</h2>
+          <p id="sb-match-subtitle" class="modal-sub">Live Team Rosters, Officer Ranks, Siege Damage &amp; Economy Contributions</p>
+        </div>
+        <div class="sb-header-right">
+          <span id="sb-match-time" class="mono-stat sb-clock-pill">00:00</span>
+          <button type="button" id="close-scoreboard-btn" class="hud-btn savage-small-btn">Close [Tab]</button>
+        </div>
+      </header>
+
+      <div class="scoreboard-teams-grid">
+        <!-- Allied Team Panel -->
+        <div id="sb-team-ally" class="sb-team-box sb-ally-box">
+          <div class="sb-team-banner">
+            <div>
+              <h3 id="sb-ally-faction" class="sb-team-name">ALLIED LEGION OF MAN</h3>
+              <div id="sb-ally-meta" class="sb-team-meta">Cmdr: Allied AI • Tier I • HQ 100%</div>
+            </div>
+            <div id="sb-ally-totals" class="sb-team-totals">0 Kills • 1500 Gold</div>
+          </div>
+          <div class="sb-table-wrap">
+            <table class="sb-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>Lv</th>
+                  <th>Rank</th>
+                  <th>Kills</th>
+                  <th>Deaths</th>
+                  <th>Bldg Dmg</th>
+                  <th>Econ</th>
+                  <th>Ping</th>
+                </tr>
+              </thead>
+              <tbody id="sb-ally-rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Enemy Team Panel -->
+        <div id="sb-team-enemy" class="sb-team-box sb-enemy-box">
+          <div class="sb-team-banner">
+            <div>
+              <h3 id="sb-enemy-faction" class="sb-team-name">ENEMY BEAST HORDE</h3>
+              <div id="sb-enemy-meta" class="sb-team-meta">Cmdr: Enemy AI • Tier I • HQ 100%</div>
+            </div>
+            <div id="sb-enemy-totals" class="sb-team-totals">0 Kills • 1500 Gold</div>
+          </div>
+          <div class="sb-table-wrap">
+            <table class="sb-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>Lv</th>
+                  <th>Rank</th>
+                  <th>Kills</th>
+                  <th>Deaths</th>
+                  <th>Bldg Dmg</th>
+                  <th>Econ</th>
+                  <th>Ping</th>
+                </tr>
+              </thead>
+              <tbody id="sb-enemy-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spectators Panel (Team 0 / Unassigned & Observers) -->
+      <div id="sb-spectators-box" class="sb-team-box sb-spec-box">
+        <div class="sb-team-banner">
+          <div>
+            <h3 class="sb-team-name">SPECTATORS / OBSERVERS</h3>
+            <div id="sb-spec-meta" class="sb-team-meta">Team 0 • Unassigned &amp; Match Observers</div>
+          </div>
+          <div id="sb-spec-totals" class="sb-team-totals">0 Spectators</div>
+        </div>
+        <div id="sb-spectator-rows" class="sb-spec-list">
+          <span class="sb-spec-empty">No spectators</span>
+        </div>
+      </div>
+
+      <!-- Squad Assignment, Officer Orders & Team Vote Controls (ui_player_squad_block.cfg + ui_init_votes.cfg) -->
+      <div class="sb-squad-vote-bar">
+        <div class="sb-squad-group">
+          <span class="sb-bar-label">SQUAD ASSIGNMENT:</span>
+          <button type="button" id="sb-squad-alpha-btn" class="hud-btn stone-pill-btn active" data-squad="alpha">Alpha Squad</button>
+          <button type="button" id="sb-squad-bravo-btn" class="hud-btn stone-pill-btn" data-squad="bravo">Bravo Squad</button>
+          <button type="button" id="sb-squad-siege-btn" class="hud-btn stone-pill-btn" data-squad="siege">Siege Squad</button>
+        </div>
+
+        <div class="sb-order-group">
+          <span class="sb-bar-label">OFFICER ORDERS:</span>
+          <button type="button" id="sb-order-follow-btn" class="hud-btn stone-pill-btn" data-order="follow_me">Order: Follow</button>
+          <button type="button" id="sb-order-attack-btn" class="hud-btn stone-pill-btn" data-order="attack_hq">Order: Attack</button>
+          <button type="button" id="sb-order-defend-btn" class="hud-btn stone-pill-btn" data-order="defend_hq">Order: Defend</button>
+        </div>
+
+        <div class="sb-vote-group">
+          <label for="sb-vote-select" class="sb-bar-label">TEAM VOTE:</label>
+          <select id="sb-vote-select" class="drx-select sb-vote-select">
+            <option value="elect_commander">Elect Me Commander</option>
+            <option value="impeach_commander">Impeach / Mutiny Commander</option>
+            <option value="promote_officer">Promote Me to Officer ★</option>
+            <option value="cycle_tod">Next Time-of-Day (.tod)</option>
+            <option value="concede_draw">Sudden Death / Draw</option>
+          </select>
+          <button type="button" id="sb-call-vote-btn" class="hud-btn stone-pill-btn highlight-btn">Call Vote</button>
+        </div>
+      </div>
+
+      <footer class="modal-footer sb-footer">
+        <button type="button" id="sb-promote-officer-btn" class="hud-btn savage-small-btn highlight-btn">
+          ★ Assume Officer Command (+15% Aura)
+        </button>
+        <button type="button" id="sb-team-lobby-btn" class="hud-btn savage-small-btn" title="Open Savage Team Selection &amp; Commander Lobby (ui_lobby.cfg)">
+          Switch Team / Lobby
+        </button>
+        <button type="button" id="sb-toggle-commander-btn" class="hud-btn savage-small-btn">
+          👑 Enter / Leave Commander Seat [C]
+        </button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- SILVERBACK ENGINE DEVELOPER CONSOLE & .CFG INTERPRETER ([~] / [Backquote]) -->
+  <section id="console-modal" class="modal-backdrop hidden">
+    <div class="modal-panel console-panel">
+      <header class="modal-header">
+        <div>
+          <h2>SILVERBACK ENGINE CONSOLE &amp; .CFG INTERPRETER [~]</h2>
+          <p class="modal-sub">Execute live Silverback .cfg scripts, inspect/mutate physics CVars (cvarlist / set), or switch rulesets &amp; .tod presets.</p>
+        </div>
+        <button type="button" id="close-console-btn" class="hud-btn savage-small-btn">Close [~]</button>
+      </header>
+
+      <div class="console-presets-bar">
+        <button type="button" class="hud-btn stone-pill-btn console-preset-btn" data-cmd="cvarlist">cvarlist</button>
+        <button type="button" class="hud-btn stone-pill-btn console-preset-btn" data-cmd="exec instagib.cfg">exec instagib.cfg</button>
+        <button type="button" class="hud-btn stone-pill-btn console-preset-btn" data-cmd="exec samurai.cfg">exec samurai.cfg</button>
+        <button type="button" class="hud-btn stone-pill-btn console-preset-btn" data-cmd="exec dm.cfg">exec dm.cfg</button>
+        <button type="button" class="hud-btn stone-pill-btn console-preset-btn" data-cmd="give gold 5000">give gold 5000</button>
+        <button type="button" class="hud-btn stone-pill-btn console-preset-btn" data-cmd="tod dusk">tod dusk</button>
+        <button type="button" class="hud-btn stone-pill-btn console-preset-btn" data-cmd="benchmark fps">benchmark fps</button>
+        <button type="button" class="hud-btn stone-pill-btn console-preset-btn" data-cmd="codex">codex</button>
+        <button type="button" class="hud-btn stone-pill-btn console-preset-btn" data-cmd="status">status</button>
+      </div>
+
+      <div id="console-log" class="console-log" aria-live="polite">
+        <div class="console-line">[Silverback 83Hz RTSS Console] Type 'help', 'cvarlist', 'set p_speed 3.2', or 'exec instagib.cfg'.</div>
+      </div>
+
+      <div class="console-input-row">
+        <span class="console-prompt">&gt;</span>
+        <input type="text" id="console-input" class="drx-select console-input" placeholder="Enter Silverback command (e.g. set p_speed 3.0; give gold 2500)" autocomplete="off">
+        <button type="button" id="console-submit-btn" class="hud-btn savage-small-btn highlight-btn">Execute</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENDGAME VICTORY / DEFEAT MODAL (victory.s2g / defeat.s2g + ui_endgame_init.cfg Hall of Fame) -->
+  <section id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal-panel gameover-panel">
+      <img id="gameover-banner-img" src="/assets/gui/victory.png" class="gameover-banner-img" alt="">
+      <div class="drx-tag">BATTLE FOR NEWERTH CONCLUDED</div>
+      <h2 id="gameover-title">VICTORY</h2>
+      <p id="gameover-subtitle">The enemy headquarters has fallen!</p>
+
+      <div id="endgame-tabs" class="endgame-tabs">
+        <button type="button" class="hud-btn stone-pill-btn endgame-tab-btn active" data-tab="overview">
+          Overview &amp; Hall of Fame
+        </button>
+        <button type="button" class="hud-btn stone-pill-btn endgame-tab-btn" data-tab="scoreboard">
+          Full Match Scoreboard
+        </button>
+      </div>
+
+      <div id="gameover-overview-pane" class="gameover-overview-pane">
+        <div id="gameover-hof-awards" class="hof-awards-grid"></div>
+        <div id="gameover-stats" class="stats-grid"></div>
+      </div>
+
+      <div id="gameover-scoreboard-wrap" class="gameover-scoreboard-wrap hidden"></div>
+
+      <footer class="modal-footer center-footer">
+        <span id="endgame-timer-pill" class="mono-stat endgame-timer-pill">Next Match in 30s</span>
+        <button type="button" id="endgame-pause-timer-btn" class="hud-btn stone-pill-btn">Pause Timer</button>
+        <button type="button" id="resume-duel-btn" class="hud-btn savage-small-btn hidden">ENTER DUEL ARENA</button>
+        <button type="button" id="rematch-btn" class="savage-wood-btn primary-cta">PLAY REMATCH</button>
+        <button type="button" id="return-menu-btn" class="hud-btn savage-small-btn">MAIN MENU</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- SAVAGE DRX ACCOUNT LOGIN MODAL -->
+  <section id="drx-login-modal" class="modal-backdrop hidden" aria-label="Savage DRX Sign In">
+    <div class="modal-panel drx-login-panel">
+      <div class="drx-tag">SAVAGE DRX METASERVER AUTH</div>
+      <h2>SIGN IN TO SAVAGE DRX</h2>
+      <p class="drx-login-sub">Sign in once with your savagedrx.com account to join authenticated servers.</p>
+      <form id="drx-login-form" class="drx-login-form">
+        <label class="drx-login-field">
+          <span>Email / Username</span>
+          <input type="text" id="drx-login-user" class="drx-input" autocomplete="username" placeholder="you@example.com" required>
+        </label>
+        <label class="drx-login-field">
+          <span>Password</span>
+          <input type="password" id="drx-login-pass" class="drx-input" autocomplete="current-password" placeholder="Password" required>
+        </label>
+        <label class="drx-login-remember">
+          <input type="checkbox" id="drx-login-remember" checked>
+          <span>Remember me (auto-refresh via macOS Keychain)</span>
+        </label>
+        <div id="drx-login-error" class="drx-login-error hidden"></div>
+        <div class="drx-login-actions">
+          <button type="submit" id="drx-login-submit" class="savage-wood-btn primary-cta">SIGN IN</button>
+          <button type="button" id="drx-login-cancel" class="hud-btn savage-small-btn">CANCEL</button>
+        </div>
+      </form>
+      <div class="drx-login-register-row">
+        <span>Need an account?</span>
+        <a href="https://savagedrx.com" target="_blank" rel="noopener noreferrer" class="drx-register-link">Create one on savagedrx.com</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- NATIVE SAVAGE XR/DRX .DEMO REPLAY BROWSER MODAL -->
+  <section id="demo-browser-modal" class="modal-backdrop hidden" aria-label="Native Demo Replays">
+    <div class="modal-panel demo-browser-panel">
+      <div class="drx-tag">NATIVE SILVERBACK s2demo REPLAY PLAYER</div>
+      <h2>WATCH NATIVE .DEMO REPLAYS</h2>
+      <p class="drx-login-sub">Replay authentic Savage XR / Savage DRX <code>.demo</code> match captures directly in 3D spectator view.</p>
+      <div class="demo-browser-toolbar">
+        <button type="button" id="demo-refresh-btn" class="hud-btn savage-small-btn">Refresh List</button>
+        <button type="button" id="demo-upload-btn" class="savage-wood-btn">Load Local .demo File...</button>
+        <input type="file" id="demo-upload-input" class="hidden" accept=".demo,.s2demo">
+        <span id="demo-browser-status" class="demo-browser-status"></span>
+      </div>
+      <div id="demo-browser-list" class="demo-browser-list"></div>
+      <div class="drx-login-actions">
+        <button type="button" id="demo-browser-close" class="hud-btn savage-small-btn">CLOSE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVE NATIVE DEMO PLAYBACK CONTROLS BAR -->
+  <div id="native-demo-bar" class="native-demo-bar hidden" aria-label="Demo Replay Controls">
+    <div class="native-demo-meta">
+      <span id="native-demo-title" class="native-demo-title">REPLAY</span>
+      <span id="native-demo-time" class="native-demo-time">00:00 / 00:00</span>
+    </div>
+    <div class="native-demo-controls">
+      <button type="button" id="native-demo-playpause" class="hud-btn savage-small-btn">Pause</button>
+      <input type="range" id="native-demo-scrubber" class="native-demo-scrubber" min="0" max="100" step="0.1" value="0">
+      <select id="native-demo-speed" class="native-demo-speed" aria-label="Playback Speed">
+        <option value="0.25">0.25x</option>
+        <option value="0.5">0.5x</option>
+        <option value="1" selected>1x</option>
+        <option value="2">2x</option>
+        <option value="4">4x</option>
+      </select>
+      <button type="button" id="native-demo-next-death" class="hud-btn savage-small-btn" title="Jump 3s before next player death">Next Death</button>
+      <button type="button" id="native-demo-shadow-btn" class="hud-btn savage-small-btn" title="Toggle Local Shadow Simulation Ghost Twin">Shadow: OFF</button>
+      <span id="native-demo-shadow-delta" class="native-demo-time hidden" aria-live="off">ΔXZ 0.00m · ΔY 0.00m · ΔHP 0 · ΔStam 0</span>
+      <button type="button" id="native-demo-stop" class="hud-btn savage-small-btn">Exit Replay</button>
+    </div>
+  </div>
+
+  <!-- AUTHENTIC SAVAGE TEAM SELECTION & COMMANDER LOBBY (ui_status_lobby.cfg / ui_lobby.cfg) -->
+  <section id="team-lobby-modal" class="modal-backdrop hidden" aria-label="Savage Team Selection Lobby">
+    <div class="modal-panel team-lobby-panel">
+      <header class="modal-header lobby-header">
+        <div>
+          <h2 id="lobby-map-label">EDEN2 — BATTLE FOR NEWERTH LOBBY</h2>
+          <p id="lobby-mode-label" class="modal-sub">Select Team 1 (Legion), Team 2 (Beast Horde), Commander Seat, or Spectator</p>
+        </div>
+        <div class="lobby-header-right">
+          <span id="lobby-ready-status" class="mono-stat drx-connection-pill">MATCH ACTIVE</span>
+          <button type="button" id="lobby-menu-btn" class="hud-btn savage-small-btn">IN-GAME MENU [ESC]</button>
+        </div>
+      </header>
+
+      <div class="lobby-columns">
+        <!-- Team 1: Legion of Man -->
+        <div id="lobby-team1-panel" class="lobby-team-col lobby-human-col">
+          <button type="button" id="lobby-join-team1-btn" class="savage-wood-btn lobby-join-btn">
+            JOIN LEGION OF MAN
+          </button>
+          <div class="lobby-col-meta">
+            <span>LEGION ROSTER</span>
+            <span id="lobby-team1-count" class="mono-stat">0 Players</span>
+          </div>
+          <ul id="lobby-team1-list" class="lobby-member-list"></ul>
+        </div>
+
+        <!-- Center Control & Radar Stage -->
+        <div class="lobby-center-col">
+          <div class="lobby-cmdr-bar">
+            <button type="button" id="lobby-req-cmdr-btn" class="hud-btn savage-small-btn highlight-btn">Request Commander</button>
+            <button type="button" id="lobby-resign-cmdr-btn" class="hud-btn savage-small-btn hidden">Resign Commander</button>
+            <button type="button" id="lobby-promote-btn" class="hud-btn stone-pill-btn">Assume Officer</button>
+          </div>
+
+          <div class="lobby-radar-and-specs">
+            <div class="lobby-map-frame">
+              <img id="lobby-map-img" src="/assets/maps/eden2_overhead.jpg" class="lobby-map-img" alt="Lobby Map Radar">
+            </div>
+            <div class="lobby-specs-box">
+              <div class="lobby-col-meta">
+                <span>SPECTATORS</span>
+                <button type="button" id="lobby-spec-btn" class="mini-stone-btn">Spectate [0]</button>
+              </div>
+              <ul id="lobby-team0-list" class="lobby-spec-list"></ul>
+            </div>
+          </div>
+
+          <div class="lobby-squad-bar">
+            <span class="sb-bar-label">SQUAD:</span>
+            <button type="button" class="hud-btn stone-pill-btn lobby-sq-btn active" data-squad="alpha">1: Alpha</button>
+            <button type="button" class="hud-btn stone-pill-btn lobby-sq-btn" data-squad="bravo">2: Bravo</button>
+            <button type="button" class="hud-btn stone-pill-btn lobby-sq-btn" data-squad="siege">3: Siege</button>
+          </div>
+
+          <div class="lobby-chat-box">
+            <div id="lobby-chat-log" class="lobby-chat-log"></div>
+            <form id="lobby-chat-form" class="lobby-chat-form">
+              <input id="lobby-chat-input" type="text" class="drx-select" maxlength="140" placeholder="Team / Lobby Chat [Enter]..." autocomplete="off">
+              <button type="submit" class="hud-btn stone-pill-btn">Say</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Team 2: Beast Horde -->
+        <div id="lobby-team2-panel" class="lobby-team-col lobby-beast-col">
+          <button type="button" id="lobby-join-team2-btn" class="savage-wood-btn lobby-join-btn lobby-beast-btn">
+            JOIN BEAST HORDE
+          </button>
+          <div class="lobby-col-meta">
+            <span>HORDE ROSTER</span>
+            <span id="lobby-team2-count" class="mono-stat">0 Players</span>
+          </div>
+          <ul id="lobby-team2-list" class="lobby-member-list"></ul>
+        </div>
+      </div>
+
+      <footer class="modal-footer lobby-footer">
+        <button type="button" id="lobby-vote-btn" class="hud-btn savage-small-btn">Votes &amp; Scoreboard [Tab]</button>
+        <button type="button" id="lobby-loadout-btn" class="hud-btn savage-small-btn">ARMORY / LOADOUT [L]</button>
+        <button type="button" id="lobby-play-btn" class="savage-wood-btn primary-cta">PLAY [ENTER]</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- AUTHENTIC SILVERBACK IN-GAME MENU (gui/standard/menu/ui_ingamemenu.cfg [ESC]) -->
+  <section id="ingamemenu-modal" class="modal-backdrop ingamemenu-backdrop hidden" aria-label="Savage In-Game Menu">
+    <aside id="ingamemenu-panel" class="menu-pillar ingamemenu-pillar">
+      <div class="pillar-brand">
+        <img src="/assets/gui/logo_savage.png" class="savage-logo-img" alt="SAVAGE">
+        <div class="newerth-badge-row">
+          <img src="/assets/gui/logo_newerth.png" class="newerth-logo-img" alt="The Battle for Newerth">
+          <span class="drx-edition-pill">MENU</span>
+        </div>
+      </div>
+      <div class="pillar-buttons ingamemenu-buttons">
+        <button type="button" id="igm-resume-btn" class="savage-wood-btn primary-cta">RESUME BATTLE [ESC]</button>
+        <button type="button" id="igm-lobby-btn" class="hud-btn savage-slot-btn">TEAM LOBBY / COMMANDER</button>
+        <button type="button" id="igm-loadout-btn" class="hud-btn savage-slot-btn">ARMORY &amp; LOADOUT [B / L]</button>
+        <button type="button" id="igm-scoreboard-btn" class="hud-btn savage-slot-btn">SCOREBOARD &amp; VOTES [TAB]</button>
+        <button type="button" id="igm-options-btn" class="hud-btn savage-slot-btn">OPTIONS &amp; KEYBINDS [O]</button>
+        <button type="button" id="igm-console-btn" class="hud-btn savage-slot-btn">ENGINE CONSOLE [~]</button>
+        <button type="button" id="igm-help-btn" class="hud-btn savage-slot-btn">FIELD MANUAL &amp; CODEX [H]</button>
+        <button type="button" id="igm-disconnect-btn" class="hud-btn savage-slot-btn igm-danger-btn">DISCONNECT TO MENU</button>
+      </div>
+      <div class="pillar-footer">
+        <div id="igm-match-summary" class="track-pill">Eden2 &bull; Active Match</div>
+      </div>
+    </aside>
+
+    <div id="igm-disconnect-confirm" class="modal-panel compact-modal igm-confirm-card hidden">
+      <h2>DISCONNECT? ARE YOU SURE?</h2>
+      <p class="modal-sub">Leave the active match and return to the Savage Main Menu?</p>
+      <div class="modal-footer center-footer">
+        <button type="button" id="igm-confirm-yes-btn" class="savage-wood-btn">YES, DISCONNECT</button>
+        <button type="button" id="igm-confirm-no-btn" class="hud-btn savage-small-btn">NO, STAY</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTHENTIC SAVAGE DRX MAP & SERVER LOADING SCREEN (ui_loading.cfg) -->
+  <section id="loading-screen" class="loading-screen hidden" aria-label="Savage DRX Map and Server Loading" aria-live="polite" data-mode="map">
+    <div class="loading-backdrop-art" aria-hidden="true"></div>
+    <div class="loading-card">
+      <header class="loading-header">
+        <div class="loading-brand">
+          <img src="/assets/gui/logo_savage.png" class="loading-logo-img" alt="SAVAGE">
+          <span id="loading-mode-badge" class="drx-edition-pill">LOADING MAP</span>
+        </div>
+        <div class="loading-titles">
+          <h2 id="loading-title" class="loading-title">LOADING BATTLEFIELD</h2>
+          <p id="loading-subtitle" class="loading-subtitle">Preparing Newerth terrain &amp; Silverback world state...</p>
+        </div>
+      </header>
+
+      <div class="loading-body">
+        <div class="loading-map-col">
+          <div class="loading-map-frame">
+            <img id="loading-map-img" src="/assets/maps/eden2_overhead.jpg" class="loading-map-img" alt="Map Tactical Overview">
+            <div class="loading-radar-sweep" aria-hidden="true"></div>
+            <div id="loading-map-badge" class="loading-map-badge">EDEN2</div>
+          </div>
+          <div id="loading-map-meta" class="loading-map-meta">Official Newerth Map &bull; 83 Hz RTSS</div>
+        </div>
+
+        <div class="loading-stages-col">
+          <div class="loading-section-label">LOAD PIPELINE</div>
+          <ol id="loading-steps-list" class="loading-steps-list"></ol>
+          <div id="loading-server-telemetry" class="loading-server-telemetry hidden">
+            <span id="loading-server-addr" class="mono-stat">—</span>
+            <span id="loading-server-rtt" class="mono-stat">—</span>
+            <span id="loading-server-players" class="mono-stat">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading-progress-block">
+        <div class="loading-progress-head">
+          <span id="loading-stage-label" class="loading-stage-label">Initializing...</span>
+          <span id="loading-progress-pct" class="mono-stat loading-progress-pct">0%</span>
+        </div>
+        <progress id="loading-progress-bar" class="loading-progress-bar" value="0" max="100"></progress>
+        <div id="loading-detail-line" class="loading-detail-line">Verifying Savage DRX assets &amp; shaders...</div>
+      </div>
+
+      <div id="loading-error-box" class="loading-error-box hidden" role="alert">
+        <div class="loading-error-title">CONNECTION / LOAD INTERRUPTED</div>
+        <p id="loading-error-text" class="loading-error-text"></p>
+      </div>
+
+      <footer class="loading-footer">
+        <div class="loading-tip-wrap">
+          <span class="loading-tip-tag">TACTICAL TIP</span>
+          <span id="loading-tip-text" class="loading-tip-text">Hold [RMB] in Melee [1] to block incoming attacks as Legion or pounce as Beast; press [F] to break enemy blocks.</span>
+        </div>
+        <div class="loading-actions">
+          <button type="button" id="loading-retry-btn" class="savage-wood-btn loading-action-btn hidden">RETRY</button>
+          <button type="button" id="loading-cancel-btn" class="hud-btn savage-small-btn loading-action-btn">CANCEL [ESC]</button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

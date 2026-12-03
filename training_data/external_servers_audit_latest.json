@@ -1,0 +1,505 @@
+{
+  "timestamp": "2026-12-02T16:02:33Z",
+  "servers": [
+    {
+      "label": "RTS_Main_eden2_Human",
+      "addr": "144.76.201.216:11236",
+      "hint_map": "eden2",
+      "team": 1,
+      "unit_key": "human_nomad",
+      "handshake_ok": true,
+      "map_ok": true,
+      "spawned_ok": true,
+      "statuses_seen": [
+        1,
+        4,
+        5
+      ],
+      "snapshots_captured": 282,
+      "inputs_sent": 90,
+      "error": null,
+      "handshake_world": "eden2",
+      "rtt_ms": 30,
+      "client_id": 11523,
+      "map_name": "eden2",
+      "map_buildings": 0,
+      "map_mines": 7,
+      "map_props": 285,
+      "map_npcs": 31,
+      "map_worldHalf": 160.0,
+      "deploy_result": {
+        "ok": true,
+        "cmds": [
+          "unit human_nomad",
+          "purchase 45 1",
+          "spawnfrom 166"
+        ],
+        "spawnId": 166
+      },
+      "bridge_messages": 16,
+      "status4_snapshots": 266,
+      "live_pov_summary": {
+        "typeName": "human_nomad",
+        "weaponName": "human_nomad_melee",
+        "hp0": 250,
+        "maxHp0": 250,
+        "stamina0": 5000,
+        "maxStamina0": 5000,
+        "stamina_min": 2272,
+        "mana0": null,
+        "gold0": 5000,
+        "inventory": [
+          {
+            "slot": 0,
+            "id": 60,
+            "name": "human_nomad_melee",
+            "ammo": -1
+          }
+        ],
+        "xz_disp_m": 4.426,
+        "y_span_m": 1.024,
+        "acked_seqs_seen": 90,
+        "physics_cvars": {
+          "worldScale": 0.05,
+          "p_speed": 2.8,
+          "p_sprintSpeed": 1.4,
+          "p_autoRunSpeed": 1.8,
+          "p_autoRunTime": 4000.0,
+          "p_backwardsSpeed": 0.5,
+          "p_strafeSpeed": 1.0,
+          "p_attackingSpeed": 0.8,
+          "p_blockSpeed": 0.0,
+          "p_waterspeed": 0.95,
+          "p_groundfriction": 10.0,
+          "p_aircontrol": 1.5,
+          "p_gravity": 1.0,
+          "p_jumpheight": 1.0,
+          "p_staminaDepleteSpeed": 1.2,
+          "p_sprintDeadZone": 1000.0,
+          "svr_realfps": 125.0
+        },
+        "team_econ": null,
+        "live_buildings": 2,
+        "live_building_types": [
+          "beast_lair",
+          "human_stronghold"
+        ],
+        "live_npcs": 0,
+        "live_players": 1
+      },
+      "jsc_audit": {
+        "driftSummary": {
+          "count": 179,
+          "meanXzErr": 0.1233,
+          "maxXzErr": 0.2436,
+          "meanYErr": 0.1349,
+          "maxYErr": 0.4411,
+          "meanReconcileXzErr": 0.0983,
+          "maxReconcileXzErr": 0.2229,
+          "meanReconcileYErr": 0.1603,
+          "maxReconcileYErr": 0.5072,
+          "meanStamErr": 0.4352,
+          "maxStamErr": 10.96,
+          "stateMismatches": 0
+        },
+        "exceptions": [],
+        "exceptionCount": 0,
+        "unmappedTypes": [],
+        "unmappedWeapons": [],
+        "finalPlayer": {
+          "x": 80.22,
+          "y": 0,
+          "z": 98.58,
+          "hp": 250,
+          "maxHp": 250,
+          "stamina": 55,
+          "status": 4,
+          "onGround": true
+        },
+        "worldCounts": {
+          "buildings": 2,
+          "mines": 7,
+          "npcs": 31,
+          "props": 285
+        },
+        "jsc_stderr": 0
+      },
+      "wall_sec": 5.78
+    },
+    {
+      "label": "RTS_Main_eden2_Beast",
+      "addr": "144.76.201.216:11236",
+      "hint_map": "eden2",
+      "team": 2,
+      "unit_key": "beast_scavenger",
+      "handshake_ok": true,
+      "map_ok": true,
+      "spawned_ok": true,
+      "statuses_seen": [
+        1,
+        4,
+        5
+      ],
+      "snapshots_captured": 271,
+      "inputs_sent": 91,
+      "error": null,
+      "handshake_world": "eden2",
+      "rtt_ms": 30,
+      "client_id": 5147,
+      "map_name": "eden2",
+      "map_buildings": 0,
+      "map_mines": 7,
+      "map_props": 285,
+      "map_npcs": 31,
+      "map_worldHalf": 160.0,
+      "deploy_result": {
+        "ok": true,
+        "cmds": [
+          "unit beast_scavenger",
+          "spawnfrom 170"
+        ],
+        "spawnId": 170
+      },
+      "bridge_messages": 15,
+      "status4_snapshots": 262,
+      "live_pov_summary": {
+        "typeName": "beast_scavenger",
+        "weaponName": "beast_scavenger_melee",
+        "hp0": 250,
+        "maxHp0": 250,
+        "stamina0": 5000,
+        "maxStamina0": 5000,
+        "stamina_min": 2224,
+        "mana0": null,
+        "gold0": 5000,
+        "inventory": [
+          {
+            "slot": 0,
+            "id": 120,
+            "name": "beast_scavenger_melee",
+            "ammo": -1
+          }
+        ],
+        "xz_disp_m": 14.325,
+        "y_span_m": 1.024,
+        "acked_seqs_seen": 90,
+        "physics_cvars": {
+          "worldScale": 0.05,
+          "p_speed": 2.8,
+          "p_sprintSpeed": 1.4,
+          "p_autoRunSpeed": 1.8,
+          "p_autoRunTime": 4000.0,
+          "p_backwardsSpeed": 0.5,
+          "p_strafeSpeed": 1.0,
+          "p_attackingSpeed": 0.8,
+          "p_blockSpeed": 0.0,
+          "p_waterspeed": 0.95,
+          "p_groundfriction": 10.0,
+          "p_aircontrol": 1.5,
+          "p_gravity": 1.0,
+          "p_jumpheight": 1.0,
+          "p_staminaDepleteSpeed": 1.2,
+          "p_sprintDeadZone": 1000.0,
+          "svr_realfps": 125.0
+        },
+        "team_econ": null,
+        "live_buildings": 2,
+        "live_building_types": [
+          "beast_lair",
+          "human_stronghold"
+        ],
+        "live_npcs": 0,
+        "live_players": 2
+      },
+      "jsc_audit": {
+        "driftSummary": {
+          "count": 179,
+          "meanXzErr": 0.1833,
+          "maxXzErr": 0.5042,
+          "meanYErr": 0.2435,
+          "maxYErr": 0.4118,
+          "meanReconcileXzErr": 0.2006,
+          "maxReconcileXzErr": 0.5042,
+          "meanReconcileYErr": 0.1516,
+          "maxReconcileYErr": 0.5066,
+          "meanStamErr": 0.5766,
+          "maxStamErr": 10.96,
+          "stateMismatches": 0
+        },
+        "exceptions": [],
+        "exceptionCount": 0,
+        "unmappedTypes": [],
+        "unmappedWeapons": [],
+        "finalPlayer": {
+          "x": -112.35,
+          "y": -1.42,
+          "z": -48.28,
+          "hp": 250,
+          "maxHp": 250,
+          "stamina": 54.6,
+          "status": 4,
+          "onGround": true
+        },
+        "worldCounts": {
+          "buildings": 2,
+          "mines": 7,
+          "npcs": 31,
+          "props": 285
+        },
+        "jsc_stderr": 0
+      },
+      "wall_sec": 5.57
+    },
+    {
+      "label": "Duel_Garden_Human",
+      "addr": "144.76.201.216:11238",
+      "hint_map": "duel_garden_beta11",
+      "team": 1,
+      "unit_key": "human_nomad",
+      "handshake_ok": true,
+      "map_ok": true,
+      "spawned_ok": true,
+      "statuses_seen": [
+        1,
+        4,
+        5
+      ],
+      "snapshots_captured": 277,
+      "inputs_sent": 90,
+      "error": null,
+      "handshake_world": "duel_garden_beta11",
+      "rtt_ms": 33,
+      "client_id": 22569,
+      "map_name": "duel_garden_beta11",
+      "map_buildings": 0,
+      "map_mines": 0,
+      "map_props": 111,
+      "map_npcs": 0,
+      "map_worldHalf": 160.0,
+      "deploy_result": {
+        "ok": true,
+        "cmds": [
+          "unit human_nomad",
+          "purchase 40 1",
+          "spawnfrom 157"
+        ],
+        "spawnId": 157
+      },
+      "bridge_messages": 17,
+      "status4_snapshots": 268,
+      "live_pov_summary": {
+        "typeName": "human_nomad",
+        "weaponName": "human_nomad_melee",
+        "hp0": 320,
+        "maxHp0": 320,
+        "stamina0": 6500,
+        "maxStamina0": 6500,
+        "stamina_min": 3340,
+        "mana0": null,
+        "gold0": 5000,
+        "inventory": [
+          {
+            "slot": 0,
+            "id": 55,
+            "name": "human_nomad_melee",
+            "ammo": -1
+          }
+        ],
+        "xz_disp_m": 15.743,
+        "y_span_m": 1.024,
+        "acked_seqs_seen": 88,
+        "physics_cvars": {
+          "worldScale": 0.05,
+          "p_speed": 2.8,
+          "p_sprintSpeed": 1.4,
+          "p_autoRunSpeed": 1.8,
+          "p_autoRunTime": 4000.0,
+          "p_backwardsSpeed": 0.5,
+          "p_strafeSpeed": 1.0,
+          "p_attackingSpeed": 0.8,
+          "p_blockSpeed": 0.0,
+          "p_waterspeed": 0.95,
+          "p_groundfriction": 10.0,
+          "p_aircontrol": 1.5,
+          "p_gravity": 1.0,
+          "p_jumpheight": 1.0,
+          "p_staminaDepleteSpeed": 1.5,
+          "p_sprintDeadZone": 1000.0,
+          "svr_realfps": 125.0
+        },
+        "team_econ": null,
+        "live_buildings": 8,
+        "live_building_types": [
+          "beast_lair",
+          "human_stronghold",
+          "spawnflag"
+        ],
+        "live_npcs": 0,
+        "live_players": 1
+      },
+      "jsc_audit": {
+        "driftSummary": {
+          "count": 179,
+          "meanXzErr": 0.1841,
+          "maxXzErr": 0.75,
+          "meanYErr": 0.1175,
+          "maxYErr": 0.4343,
+          "meanReconcileXzErr": 0.2057,
+          "maxReconcileXzErr": 0.757,
+          "meanReconcileYErr": 0.1526,
+          "maxReconcileYErr": 0.5722,
+          "meanStamErr": 0.4689,
+          "maxStamErr": 13.57,
+          "stateMismatches": 0
+        },
+        "exceptions": [],
+        "exceptionCount": 0,
+        "unmappedTypes": [],
+        "unmappedWeapons": [],
+        "finalPlayer": {
+          "x": -7.31,
+          "y": 9.8,
+          "z": -18.76,
+          "hp": 320,
+          "maxHp": 320,
+          "stamina": 76.4,
+          "status": 4,
+          "onGround": true
+        },
+        "worldCounts": {
+          "buildings": 2,
+          "mines": 0,
+          "npcs": 0,
+          "props": 117
+        },
+        "jsc_stderr": 0
+      },
+      "wall_sec": 5.96
+    },
+    {
+      "label": "Duel_Garden_Beast",
+      "addr": "144.76.201.216:11238",
+      "hint_map": "duel_garden_beta11",
+      "team": 2,
+      "unit_key": "beast_scavenger",
+      "handshake_ok": true,
+      "map_ok": true,
+      "spawned_ok": true,
+      "statuses_seen": [
+        1,
+        4,
+        5
+      ],
+      "snapshots_captured": 263,
+      "inputs_sent": 90,
+      "error": null,
+      "handshake_world": "duel_garden_beta11",
+      "rtt_ms": 32,
+      "client_id": 9688,
+      "map_name": "duel_garden_beta11",
+      "map_buildings": 0,
+      "map_mines": 0,
+      "map_props": 111,
+      "map_npcs": 0,
+      "map_worldHalf": 160.0,
+      "deploy_result": {
+        "ok": true,
+        "cmds": [
+          "unit beast_scavenger",
+          "spawnfrom 158"
+        ],
+        "spawnId": 158
+      },
+      "bridge_messages": 15,
+      "status4_snapshots": 254,
+      "live_pov_summary": {
+        "typeName": "beast_scavenger",
+        "weaponName": "beast_scavenger_melee",
+        "hp0": 320,
+        "maxHp0": 320,
+        "stamina0": 8000,
+        "maxStamina0": 8000,
+        "stamina_min": 4840,
+        "mana0": null,
+        "gold0": 5000,
+        "inventory": [
+          {
+            "slot": 0,
+            "id": 111,
+            "name": "beast_scavenger_melee",
+            "ammo": -1
+          }
+        ],
+        "xz_disp_m": 14.819,
+        "y_span_m": 1.04,
+        "acked_seqs_seen": 89,
+        "physics_cvars": {
+          "worldScale": 0.05,
+          "p_speed": 2.8,
+          "p_sprintSpeed": 1.4,
+          "p_autoRunSpeed": 1.8,
+          "p_autoRunTime": 4000.0,
+          "p_backwardsSpeed": 0.5,
+          "p_strafeSpeed": 1.0,
+          "p_attackingSpeed": 0.8,
+          "p_blockSpeed": 0.0,
+          "p_waterspeed": 0.95,
+          "p_groundfriction": 10.0,
+          "p_aircontrol": 1.5,
+          "p_gravity": 1.0,
+          "p_jumpheight": 1.0,
+          "p_staminaDepleteSpeed": 1.5,
+          "p_sprintDeadZone": 1000.0,
+          "svr_realfps": 125.0
+        },
+        "team_econ": null,
+        "live_buildings": 8,
+        "live_building_types": [
+          "beast_lair",
+          "human_stronghold",
+          "spawnflag"
+        ],
+        "live_npcs": 0,
+        "live_players": 2
+      },
+      "jsc_audit": {
+        "driftSummary": {
+          "count": 179,
+          "meanXzErr": 0.1889,
+          "maxXzErr": 0.4619,
+          "meanYErr": 0.1342,
+          "maxYErr": 0.4119,
+          "meanReconcileXzErr": 0.2103,
+          "maxReconcileXzErr": 0.4979,
+          "meanReconcileYErr": 0.1574,
+          "maxReconcileYErr": 0.5238,
+          "meanStamErr": 0.5424,
+          "maxStamErr": 11.2,
+          "stateMismatches": 0
+        },
+        "exceptions": [],
+        "exceptionCount": 0,
+        "unmappedTypes": [],
+        "unmappedWeapons": [],
+        "finalPlayer": {
+          "x": 9.97,
+          "y": 9.88,
+          "z": 13.63,
+          "hp": 320,
+          "maxHp": 320,
+          "stamina": 106.4,
+          "status": 4,
+          "onGround": true
+        },
+        "worldCounts": {
+          "buildings": 2,
+          "mines": 0,
+          "npcs": 0,
+          "props": 117
+        },
+        "jsc_stderr": 0
+      },
+      "wall_sec": 5.59
+    }
+  ]
+}

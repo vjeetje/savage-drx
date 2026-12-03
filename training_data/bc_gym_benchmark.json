@@ -1,0 +1,86 @@
+{
+  "selfPlayHeuristic": {
+    "episodes": 4,
+    "totalEnvSteps": 800,
+    "totalSimTicks": 3200,
+    "elapsedSec": 0.065,
+    "envStepsPerSec": 12308,
+    "simTicksPerSec": 49231,
+    "usedPolicyWeights": false,
+    "epSummaries": [
+      {
+        "episode": 0,
+        "steps": 200,
+        "return": -0.12,
+        "hp": 220,
+        "kills": 0
+      },
+      {
+        "episode": 1,
+        "steps": 200,
+        "return": 0,
+        "hp": 250,
+        "kills": 0
+      },
+      {
+        "episode": 2,
+        "steps": 200,
+        "return": -0.12,
+        "hp": 220,
+        "kills": 0
+      },
+      {
+        "episode": 3,
+        "steps": 200,
+        "return": 0,
+        "hp": 250,
+        "kills": 0
+      }
+    ]
+  },
+  "bcTraining": {
+    "samplesUsed": 3568,
+    "obsDim": 24,
+    "actionDim": 14,
+    "trainMse": 0.06519
+  },
+  "bcPolicyEval": {
+    "episodes": 4,
+    "totalEnvSteps": 800,
+    "totalSimTicks": 3200,
+    "elapsedSec": 0.115,
+    "envStepsPerSec": 6957,
+    "simTicksPerSec": 27826,
+    "usedPolicyWeights": true,
+    "epSummaries": [
+      {
+        "episode": 0,
+        "steps": 200,
+        "return": 0,
+        "hp": 250,
+        "kills": 0
+      },
+      {
+        "episode": 1,
+        "steps": 200,
+        "return": -0.104,
+        "hp": 224,
+        "kills": 0
+      },
+      {
+        "episode": 2,
+        "steps": 200,
+        "return": 0,
+        "hp": 250,
+        "kills": 0
+      },
+      {
+        "episode": 3,
+        "steps": 200,
+        "return": -0.104,
+        "hp": 224,
+        "kills": 0
+      }
+    ]
+  }
+}

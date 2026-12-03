@@ -1,0 +1,10 @@
+{
+  "experiments_discovered": 36,
+  "experiments_spawn_verified": 35,
+  "unique_states_verified": 19,
+  "checks_passed": 29,
+  "checks_total": 29,
+  "mechanics_parity_score": 1.0,
+  "jsc_stderr": 0,
+  "failed_checks": []
+}

@@ -1,0 +1,372 @@
+{
+  "video_spec": {
+    "width": 960,
+    "height": 540,
+    "fps": 30,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "audio_bitrate": "192k",
+    "audio_sample_rate": 48000,
+    "fmod_channels": 128,
+    "renderer": "savage-drx-client_2025.01.28-2 (silverback.bin + Mesa llvmpipe + PipeWire)"
+  },
+  "samples": [
+    {
+      "id": "How_to_PowerMine",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/How_to_PowerMine.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/How_to_PowerMine.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/How_to_PowerMine.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/How_to_PowerMine.telemetry.json",
+      "engine": "Savage 2.00e",
+      "map": "eden",
+      "duration_sec": 92.42,
+      "total_frames_20hz": 1083,
+      "deaths": 0,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "Foxey",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/Foxey.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/Foxey.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/Foxey.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/Foxey.telemetry.json",
+      "engine": "Silverback XR",
+      "map": "eden2",
+      "duration_sec": 103.05,
+      "total_frames_20hz": 1744,
+      "deaths": 46,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": true,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "BrashCandiBoot-izi-05.29.2020-1",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/BrashCandiBoot-izi-05.29.2020-1.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/BrashCandiBoot-izi-05.29.2020-1.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/BrashCandiBoot-izi-05.29.2020-1.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/BrashCandiBoot-izi-05.29.2020-1.telemetry.json",
+      "engine": "Silverback XR",
+      "map": "izi",
+      "duration_sec": 121.08,
+      "total_frames_20hz": 1978,
+      "deaths": 31,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": true,
+        "hasObj2": true
+      }
+    },
+    {
+      "id": "Mr_Fatt(shag)",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/Mr_Fatt(shag).demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/Mr_Fatt(shag).mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/Mr_Fatt(shag).mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/Mr_Fatt(shag).telemetry.json",
+      "engine": "Silverback 2e",
+      "map": "dryhills",
+      "duration_sec": 148.32,
+      "total_frames_20hz": 1964,
+      "deaths": 107,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "3ViL-watershipdown2-04.02.2013-1",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/3ViL-watershipdown2-04.02.2013-1.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/3ViL-watershipdown2-04.02.2013-1.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/3ViL-watershipdown2-04.02.2013-1.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/3ViL-watershipdown2-04.02.2013-1.telemetry.json",
+      "engine": "Silverback XR",
+      "map": "watershipdown2",
+      "duration_sec": 156.88,
+      "total_frames_20hz": 2156,
+      "deaths": 0,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": true,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "EvO-vs-Rage",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/EvO-vs-Rage.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/EvO-vs-Rage.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/EvO-vs-Rage.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/EvO-vs-Rage.telemetry.json",
+      "engine": "Savage 2.00e",
+      "map": "crossroads",
+      "duration_sec": 245.97,
+      "total_frames_20hz": 3025,
+      "deaths": 21,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "the_plan",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/the_plan.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/the_plan.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/the_plan.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/the_plan.telemetry.json",
+      "engine": "Silverback 2e",
+      "map": "losthills",
+      "duration_sec": 312.54,
+      "total_frames_20hz": 3964,
+      "deaths": 215,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "vinthfunny1",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/vinthfunny1.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/vinthfunny1.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/vinthfunny1.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/vinthfunny1.telemetry.json",
+      "engine": "Silverback 2e",
+      "map": "duel_unknown_2",
+      "duration_sec": 645.4,
+      "total_frames_20hz": 9005,
+      "deaths": 5,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "11Butterfly-moss-03.24.2012-6",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/11Butterfly-moss-03.24.2012-6.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/11Butterfly-moss-03.24.2012-6.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/11Butterfly-moss-03.24.2012-6.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/11Butterfly-moss-03.24.2012-6.telemetry.json",
+      "engine": "Silverback XR",
+      "map": "moss",
+      "duration_sec": 963.07,
+      "total_frames_20hz": 14335,
+      "deaths": 336,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "HeliosNoLeapDuel",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/HeliosNoLeapDuel.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/HeliosNoLeapDuel.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/HeliosNoLeapDuel.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/HeliosNoLeapDuel.telemetry.json",
+      "engine": "Silverback 2e",
+      "map": "duel_unknown_2",
+      "duration_sec": 1048.87,
+      "total_frames_20hz": 14683,
+      "deaths": 6,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "ARO-eden2-12.02.2007-12",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/ARO-eden2-12.02.2007-12.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/ARO-eden2-12.02.2007-12.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/ARO-eden2-12.02.2007-12.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/ARO-eden2-12.02.2007-12.telemetry.json",
+      "engine": "Silverback 2e",
+      "map": "eden2",
+      "duration_sec": 1068.14,
+      "total_frames_20hz": 15417,
+      "deaths": 360,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "vandalismVinvictus",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/vandalismVinvictus.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/vandalismVinvictus.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/vandalismVinvictus.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/vandalismVinvictus.telemetry.json",
+      "engine": "Silverback 2e",
+      "map": "watershipdown2",
+      "duration_sec": 1181.92,
+      "total_frames_20hz": 17013,
+      "deaths": 286,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "cutter_s_shammy_rush",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/cutter_s_shammy_rush.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/cutter_s_shammy_rush.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/cutter_s_shammy_rush.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/cutter_s_shammy_rush.telemetry.json",
+      "engine": "Savage 2.00e",
+      "map": "watershipdownb",
+      "duration_sec": 1268.31,
+      "total_frames_20hz": 13241,
+      "deaths": 475,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "RaptoR(HH)-eden2-12.02.2007-1",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/RaptoR(HH)-eden2-12.02.2007-1.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/RaptoR(HH)-eden2-12.02.2007-1.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/RaptoR(HH)-eden2-12.02.2007-1.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/RaptoR(HH)-eden2-12.02.2007-1.telemetry.json",
+      "engine": "Silverback 2e",
+      "map": "eden2",
+      "duration_sec": 1685.17,
+      "total_frames_20hz": 23141,
+      "deaths": 463,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "RaptoR(HH)-nohope-12.02.2007-1",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/RaptoR(HH)-nohope-12.02.2007-1.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/RaptoR(HH)-nohope-12.02.2007-1.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/RaptoR(HH)-nohope-12.02.2007-1.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/RaptoR(HH)-nohope-12.02.2007-1.telemetry.json",
+      "engine": "Silverback 2e",
+      "map": "nohope",
+      "duration_sec": 1855.56,
+      "total_frames_20hz": 23864,
+      "deaths": 534,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "Round_2",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/Round_2.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/Round_2.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/Round_2.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/Round_2.telemetry.json",
+      "engine": "Silverback XR",
+      "map": "haven",
+      "duration_sec": 2258.29,
+      "total_frames_20hz": 36904,
+      "deaths": 643,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "Anti-helm-04.28.2012-3",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/Anti-helm-04.28.2012-3.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/Anti-helm-04.28.2012-3.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/Anti-helm-04.28.2012-3.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/Anti-helm-04.28.2012-3.telemetry.json",
+      "engine": "Silverback XR",
+      "map": "helm",
+      "duration_sec": 2291.11,
+      "total_frames_20hz": 33970,
+      "deaths": 981,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": true,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "shagfunny1",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/shagfunny1.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/shagfunny1.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/shagfunny1.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/shagfunny1.telemetry.json",
+      "engine": "Savage 2.00e",
+      "map": "sacrificeledge",
+      "duration_sec": 2320.96,
+      "total_frames_20hz": 30730,
+      "deaths": 542,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "Round_1",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/Round_1.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/Round_1.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/Round_1.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/Round_1.telemetry.json",
+      "engine": "Silverback XR",
+      "map": "haven",
+      "duration_sec": 2778.17,
+      "total_frames_20hz": 45563,
+      "deaths": 560,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "invictusVvandalism",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/invictusVvandalism.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/invictusVvandalism.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/invictusVvandalism.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/invictusVvandalism.telemetry.json",
+      "engine": "Silverback 2e",
+      "map": "watershipdown2",
+      "duration_sec": 2779.11,
+      "total_frames_20hz": 40001,
+      "deaths": 480,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    },
+    {
+      "id": "104-0-as-beast",
+      "demo_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/demos/104-0-as-beast.demo",
+      "video_file_glinux": "~/savage-drx-render/dataset/videos_audio/104-0-as-beast.mp4",
+      "video_file_local": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/videos/104-0-as-beast.mp4",
+      "telemetry_file": "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/telemetry/104-0-as-beast.telemetry.json",
+      "engine": "Silverback 2e",
+      "map": "energy2",
+      "duration_sec": 4275.3,
+      "total_frames_20hz": 54280,
+      "deaths": 1866,
+      "schema": {
+        "xrMode": true,
+        "hasPs2": false,
+        "hasObj2": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "campaign": "dual_loop_a_plus_b_boost_2026_11_27",
+  "baseline_iter": "iter_120",
+  "loop_a_baseline": {
+    "core": {"composite": 0.8065, "visual_ssim": 0.6244, "viewport_3d": 0.6102, "mae_rgb": 19.11, "psnr": 17.72, "state_parity": 0.9887},
+    "expanded": {"composite": 0.7223, "visual_ssim": 0.4498, "viewport_3d": 0.4599, "mae_rgb": 32.59, "psnr": 14.36, "state_parity": 0.9947},
+    "burst": {"composite": 0.8272, "visual_ssim": 0.6603, "viewport_3d": 0.6985, "mae_rgb": 17.50, "state_parity": 0.9940},
+    "ood": {"state_parity": 0.9827}
+  },
+  "loop_b_baseline": {
+    "core": {
+      "count": 4,
+      "mean_composite_loopb": 0.3674,
+      "mean_xz_rmse_m": 10.431,
+      "mean_y_rmse_m": 2.077,
+      "mean_vel_rmse_mps": 4.726,
+      "mean_stamina_mae_pct": 24.95,
+      "mean_anim_match": 0.7485,
+      "mean_block_match": 0.9795,
+      "prohibited_matrix_pct": 75.0
+    },
+    "heldout": {
+      "count": 2,
+      "mean_composite_loopb": 0.4010,
+      "mean_xz_rmse_m": 3.822,
+      "mean_y_rmse_m": 5.038,
+      "mean_vel_rmse_mps": 9.157,
+      "mean_stamina_mae_pct": 9.45
+    }
+  },
+  "iterations": [
+    {
+      "iter": "iter_121",
+      "loop_origin": "loop_b",
+      "causal_layer": "L2_combat_block_expiry_and_lockouts",
+      "description": "Human RMB 600ms auto-expiry (Phys_DoCombat 0x17bf20), instant 0ms post-block movement resumption, jump-while-blocking permitted (Phys_Walk 0x176550), and full stamina regen while blocking",
+      "eval_wall_clock_sec": 0.38,
+      "record_amortized_sec": 35.7,
+      "kept": true,
+      "primary_delta": {
+        "loop_b_core_composite": 0.0509,
+        "human_block_score": 0.2034,
+        "human_block_xz_rmse_m": -4.19,
+        "prohibited_matrix_pct": 25.0,
+        "heldout_block_expiry_err_ms": -742.0
+      },
+      "cross_loop_delta": {
+        "loop_a_core_composite": 0.0,
+        "loop_a_core_state": 0.0
+      },
+      "blind_spot_tag": "invisible_to_loop_a",
+      "defect_severity": "critical_gameplay"
+    },
+    {
+      "iter": "iter_122",
+      "loop_origin": "loop_b",
+      "causal_layer": "L2_physics_beast_leap_chaining",
+      "description": "Beast RMB leap exact 3.0x walkSpeed (294 SB/s), +50 SB/s (+2.50 m/s) vertical impulse, zero fake 0.95s/0.45s leap cooldown, landing friction coast, and removal of idle 9.5 m/s standing slope slide",
+      "eval_wall_clock_sec": 0.54,
+      "record_amortized_sec": 37.3,
+      "kept": true,
+      "primary_delta": {
+        "loop_b_core_composite": 0.0466,
+        "beast_leap_score": 0.1617,
+        "beast_leap_stamina_mae_pct": -25.6,
+        "heldout_predator_leap_count_err": -1
+      },
+      "cross_loop_delta": {
+        "loop_a_core_composite": 0.0,
+        "loop_a_core_state": 0.0
+      },
+      "blind_spot_tag": "invisible_to_loop_a",
+      "defect_severity": "critical_gameplay"
+    },
+    {
+      "iter": "iter_123",
+      "loop_origin": "loop_b",
+      "causal_layer": "L2_physics_locomotion_jump_stamina",
+      "description": "Unified Silverback walk speed (sbSpeed*p_speed*20*0.05 = 5.25 m/s Nomad / 4.90 m/s Scavenger), exact 6.0 m/s jump impulse, mid-air sprint stamina drain during bunny-hops, and server cvar sync",
+      "eval_wall_clock_sec": 0.40,
+      "record_amortized_sec": 38.5,
+      "kept": true,
+      "primary_delta": {
+        "loop_b_core_composite": 0.2006,
+        "human_bhop_score": 0.5420,
+        "human_bhop_xz_rmse_m": -10.86,
+        "human_bhop_stamina_mae_pct": -52.3,
+        "human_bhop_t_div_s": 4.494,
+        "human_locomotion_score": 0.3187,
+        "human_locomotion_xz_rmse_m": -11.01
+      },
+      "cross_loop_delta": {
+        "loop_a_core_composite": 0.0,
+        "loop_a_core_state": 0.0
+      },
+      "blind_spot_tag": "invisible_to_loop_a",
+      "defect_severity": "critical_gameplay"
+    },
+    {
+      "iter": "iter_124",
+      "loop_origin": "loop_a",
+      "causal_layer": "L1_renderer_1p_viewmodel_fov",
+      "description": "Replace hardcoded 68-deg vertical 1P viewmodel FOV with official game64.so Rend_RenderFPSWeapon 90-deg horizontal FOV (58.72 deg vertical at 16:9)",
+      "eval_wall_clock_sec": 215.0,
+      "kept": true,
+      "primary_delta": {
+        "loop_a_expanded_composite": 0.0005,
+        "loop_a_expanded_ssim": 0.0011,
+        "loop_a_expanded_vp3d": 0.0036,
+        "loop_a_expanded_mae_rgb": -0.21,
+        "loop_a_core_composite": 0.0,
+        "loop_a_core_vp3d": 0.0001
+      },
+      "cross_loop_delta": {
+        "loop_b_core_composite": 0.0
+      },
+      "blind_spot_tag": "invisible_to_loop_b",
+      "defect_severity": "high_visual"
+    },
+    {
+      "iter": "iter_125",
+      "loop_origin": "loop_a",
+      "causal_layer": "L1_renderer_construction_hologram",
+      "description": "Remove non-existent sky-high beaconPillar on unbuilt structures and soften additive translucent cyan construction ghost glow",
+      "eval_wall_clock_sec": 195.0,
+      "kept": true,
+      "primary_delta": {
+        "loop_a_expanded_composite": 0.0,
+        "loop_a_expanded_mae_rgb": -0.44,
+        "loop_a_expanded_psnr": 0.15,
+        "dryhills_1p_bow_vp3d_ssim": 0.0061,
+        "dryhills_1p_bow_vp3d_mae_rgb": -3.43
+      },
+      "cross_loop_delta": {
+        "loop_b_core_composite": 0.0
+      },
+      "blind_spot_tag": "invisible_to_loop_b",
+      "defect_severity": "high_visual"
+    }
+  ],
+  "head_to_head_summary": {
+    "loop_a": {
+      "iterations_run": 2,
+      "kept_rate": 1.0,
+      "unique_defects_caught": 2,
+      "mean_eval_wall_sec": 205.0,
+      "cross_loop_transfer_to_b": 0.0,
+      "domains_covered": "Shaders, 1P viewmodel FOV/pose, lighting/TOD/fog, unbuilt holograms, HUD layout, wire-protocol entity/inventory/economy state across 28 maps",
+      "blind_spots": "100% blind to live closed-loop physics, input lockouts, block expiry, prohibited-action matrix, beast leap chaining, bunny-hop stamina drain, and live client prediction"
+    },
+    "loop_b": {
+      "iterations_run": 3,
+      "kept_rate": 1.0,
+      "unique_defects_caught": 7,
+      "one_time_cloudtop_record_sec": 212.0,
+      "mean_eval_wall_sec": 0.44,
+      "eval_speedup_vs_loop_a": "466x faster per iteration after one-time recording",
+      "cross_loop_transfer_to_a": 0.0,
+      "domains_covered": "Live closed-loop locomotion, ground friction, jump impulse/gravity, bunny-hop air sprint stamina, human 600ms block expiry, prohibited-action matrix, beast 3.0x leap chaining & landing coast, server cvar sync",
+      "blind_spots": "100% blind to WebGL2 rendering, viewmodel FOV, sky/fog/TOD lighting, HUD pixel fidelity, and multi-map visual asset parity"
+    },
+    "strategic_recommendation": "KEEP BOTH LOOPS IN AN ASYMMETRIC DUAL CADENCE: Loop B is overwhelmingly more effective per minute (466x faster inner loop at 0.44s vs ~205s, 7 critical live-gameplay defects caught in 3 iterations, +81% trajectory parity) for physics, combat, lockouts, and feel; Loop A is irreplaceable for visual rendering, shaders, HUD, and 28-map wire-state parity. Because cross-loop transfer is empirically 0.0000 (orthogonal causal layers), neither loop can replace the other. Optimal cadence: run Loop B on EVERY gameplay/physics/input commit (<1s local gate, re-recording Cloudtop maneuvers only when adding new classes/mechanics/NPC fights), and run Loop A on every renderer/shader/HUD/protocol commit (~3 min) plus full cross-loop regression gate at every milestone."
+  }
+}

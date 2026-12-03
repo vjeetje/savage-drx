@@ -1,0 +1,22 @@
+# Large media, recordings, binary assets & generated caches (keep git repo < 5 MB for instant worktrees)
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+tmp*.mjs
+
+# Large training & demo media (91 GB+ total)
+demos/
+training_data/telemetry/
+training_data/videos/
+training_data/videos_audio/
+training_data/visual_parity_diffs/
+training_data/visual_parity_refs/
+training_data/experiments/
+training_data/loopb_scenarios/
+training_data/live_loadout_gt/
+training_data/official_scripts/
+training_data/rl_trajectories/
+
+# Large game asset binaries (source code in public/src, index.html, styles.css IS tracked)
+public/assets/

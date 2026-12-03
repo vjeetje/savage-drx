@@ -1,0 +1,1241 @@
+{
+  "schema_version": 1,
+  "units": {
+    "human_worker": {
+      "fullHealth": 325,
+      "speed": 4.0,
+      "maxStamina": 5000,
+      "staminaRegenRate": 1.0,
+      "maxMana": 0,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 25.0,
+      "scale": 1.0,
+      "playerCost": -1,
+      "model": "/models/human/units/worker/character.model",
+      "rightMeleeModel": null
+    },
+    "human_medic": {
+      "fullHealth": 300,
+      "speed": 1.75,
+      "maxStamina": 5000,
+      "staminaRegenRate": 1.0,
+      "maxMana": 100,
+      "manaRegenRate": 84,
+      "manaRegenAmount": 1,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 25.0,
+      "scale": 1.1,
+      "playerCost": 1500,
+      "model": "/models/human/units/medic/character.model",
+      "rightMeleeModel": "/models/human/weapons/melee/staff/staff.model"
+    },
+    "human_nomad": {
+      "fullHealth": 250,
+      "speed": 1.875,
+      "maxStamina": 7500,
+      "staminaRegenRate": 2.0,
+      "maxMana": 0,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 25.0,
+      "scale": 1.0,
+      "playerCost": 0,
+      "model": "/models/human/units/nomad/character.model",
+      "rightMeleeModel": "/models/human/weapons/melee/tomahawk/tomahawk.model"
+    },
+    "human_savage": {
+      "fullHealth": 400,
+      "speed": 1.75,
+      "maxStamina": 5000,
+      "staminaRegenRate": 1.0,
+      "maxMana": 0,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 15.0,
+      "bobSpeedSprint": 18.0,
+      "viewHeight": 25.0,
+      "scale": 1.0,
+      "playerCost": 2500,
+      "model": "/models/human/units/savage/character.model",
+      "rightMeleeModel": "/models/human/weapons/melee/sword/sword.model"
+    },
+    "human_legionnaire": {
+      "fullHealth": 550,
+      "speed": 1.75,
+      "maxStamina": 5000,
+      "staminaRegenRate": 1.0,
+      "maxMana": 0,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 12.0,
+      "bobSpeedSprint": 18.0,
+      "viewHeight": 30.0,
+      "scale": 1.0,
+      "playerCost": 4000,
+      "model": "/models/human/units/legionnaire/character.model",
+      "rightMeleeModel": "/models/human/weapons/melee/great_axe/great_axe.model"
+    },
+    "human_ballista": {
+      "fullHealth": 1000,
+      "speed": 1.2,
+      "maxStamina": 2500,
+      "staminaRegenRate": 1.0,
+      "maxMana": 0,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 39,
+      "scale": 1.0,
+      "playerCost": 4000,
+      "model": "/models/human/units/ballista/ballista.model",
+      "rightMeleeModel": null
+    },
+    "human_catapult": {
+      "fullHealth": 3000,
+      "speed": 1.1,
+      "maxStamina": 0,
+      "staminaRegenRate": 1.0,
+      "maxMana": 0,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 40.0,
+      "scale": 1.5,
+      "playerCost": 7500,
+      "model": "/models/human/units/catapult/catapult.model",
+      "rightMeleeModel": null
+    },
+    "beast_worker": {
+      "fullHealth": 325,
+      "speed": 4.0,
+      "maxStamina": 5000,
+      "staminaRegenRate": 1.0,
+      "maxMana": 0,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 25.0,
+      "scale": 1.0,
+      "playerCost": -1,
+      "model": "/models/beast/units/worker/worker.model",
+      "rightMeleeModel": null
+    },
+    "beast_medic": {
+      "fullHealth": 250,
+      "speed": 1.75,
+      "maxStamina": 5000,
+      "staminaRegenRate": 1.0,
+      "maxMana": 100,
+      "manaRegenRate": 85,
+      "manaRegenAmount": 1,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 21.0,
+      "scale": 0.9,
+      "playerCost": 1500,
+      "model": "/models/beast/units/medic/character.model",
+      "rightMeleeModel": "/models/beast/weapons/melee/hammer/hammer.model"
+    },
+    "beast_scavenger": {
+      "fullHealth": 250,
+      "speed": 1.75,
+      "maxStamina": 5000,
+      "staminaRegenRate": 1.0,
+      "maxMana": 100,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 25.0,
+      "scale": 0.9,
+      "playerCost": 0,
+      "model": "/models/beast/units/scavenger/character.model",
+      "rightMeleeModel": "/models/beast/weapons/melee/boneaxe/boneaxe.model"
+    },
+    "beast_stalker": {
+      "fullHealth": 400,
+      "speed": 1.75,
+      "maxStamina": 5000,
+      "staminaRegenRate": 1.0,
+      "maxMana": 100,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 25.0,
+      "scale": 1.2,
+      "playerCost": 2500,
+      "model": "/models/beast/units/stalker/character.model",
+      "rightMeleeModel": null
+    },
+    "beast_predator": {
+      "fullHealth": 550,
+      "speed": 1.75,
+      "maxStamina": 5000,
+      "staminaRegenRate": 1.0,
+      "maxMana": 100,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 25.0,
+      "scale": 1.0,
+      "playerCost": 4500,
+      "model": "/models/beast/units/predator/character.model",
+      "rightMeleeModel": null
+    },
+    "beast_summoner": {
+      "fullHealth": 330,
+      "speed": 1.28,
+      "maxStamina": 2500,
+      "staminaRegenRate": 1.0,
+      "maxMana": 120,
+      "manaRegenRate": 400,
+      "manaRegenAmount": 10,
+      "bobSpeedRun": 12.0,
+      "bobSpeedSprint": 16.0,
+      "viewHeight": 25.0,
+      "scale": 1.5,
+      "playerCost": 5500,
+      "model": "/models/beast/units/shaman/shaman.model",
+      "rightMeleeModel": null
+    },
+    "beast_behemoth": {
+      "fullHealth": 4250,
+      "speed": 1.6,
+      "maxStamina": 0,
+      "staminaRegenRate": 1.0,
+      "maxMana": 0,
+      "manaRegenRate": 1000,
+      "manaRegenAmount": 0,
+      "bobSpeedRun": 16.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 120.0,
+      "scale": 2.0,
+      "playerCost": 7500,
+      "model": "/models/beast/units/behemoth/behemoth.model",
+      "rightMeleeModel": null
+    },
+    "beast_glider": {
+      "fullHealth": 720,
+      "speed": 1.6,
+      "maxStamina": 8000,
+      "staminaRegenRate": 1.2,
+      "maxMana": 120,
+      "manaRegenRate": 80,
+      "manaRegenAmount": 1,
+      "bobSpeedRun": 18.0,
+      "bobSpeedSprint": 20.0,
+      "viewHeight": 35.0,
+      "scale": 2.0,
+      "playerCost": 8000,
+      "model": "/models/beast/units/glider/glider.model",
+      "rightMeleeModel": null
+    }
+  },
+  "melee_timings": {
+    "human_medic_melee": {
+      "damage": 100,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "human_nomad_melee": {
+      "damage": 80,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "human_savage_melee": {
+      "damage": 80,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "human_legionnaire_melee": {
+      "damage": 80,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "beast_medic_melee": {
+      "damage": 100,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "beast_scavenger_melee": {
+      "damage": 80,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "beast_stalker_melee": {
+      "damage": 80,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "beast_predator_melee": {
+      "damage": 80,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "beast_summoner_melee": {
+      "damage": 190,
+      "manaCost": 60,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "+no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "beast_behemoth_melee": {
+      "damage": 3500,
+      "manaCost": 0,
+      "damageFlags": [
+        "+siege",
+        "-energy",
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "beast_glider_melee": {
+      "damage": 80,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "beast_rabid": {
+      "damage": 80,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    },
+    "beast_poison": {
+      "damage": 80,
+      "manaCost": 0,
+      "damageFlags": [
+        "-no_knockback",
+        "-no_air",
+        "-no_ground",
+        "-no_block",
+        "-self_none",
+        "-self_half",
+        "-no_falloff",
+        "-no_structures",
+        "-quake_event",
+        "-no_reaction",
+        "-strip_states",
+        "-explosive",
+        "-burning",
+        "-electrical"
+      ]
+    }
+  },
+  "cloudtop_verified_timings": {
+    "unit_anim_human_savage": {
+      "unit": "human_savage",
+      "max_hp": 470,
+      "frames": 154,
+      "mp4_mb": 4.11,
+      "max_speed_mps": 6.86,
+      "mana_range": [
+        0,
+        0
+      ],
+      "stamina_range": [
+        5174,
+        6500
+      ],
+      "unique_anims": [
+        [
+          0,
+          0,
+          "idle"
+        ],
+        [
+          0,
+          0,
+          "run"
+        ],
+        [
+          0,
+          1,
+          "melee"
+        ],
+        [
+          0,
+          2,
+          "melee"
+        ],
+        [
+          0,
+          17,
+          "block"
+        ],
+        [
+          0,
+          89,
+          "ranged"
+        ],
+        [
+          20,
+          0,
+          "walk"
+        ],
+        [
+          24,
+          0,
+          "run"
+        ],
+        [
+          28,
+          0,
+          "sprint"
+        ],
+        [
+          36,
+          0,
+          "jump"
+        ],
+        [
+          38,
+          0,
+          "jump"
+        ],
+        [
+          40,
+          0,
+          "jump"
+        ],
+        [
+          44,
+          0,
+          "jump"
+        ],
+        [
+          45,
+          0,
+          "run"
+        ]
+      ],
+      "segments": [
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 0.0,
+          "dur_ms": 1109
+        },
+        {
+          "anim": 20,
+          "anim2": 0,
+          "family": "walk",
+          "t_start": 1.109,
+          "dur_ms": 86
+        },
+        {
+          "anim": 24,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 1.195,
+          "dur_ms": 212
+        },
+        {
+          "anim": 28,
+          "anim2": 0,
+          "family": "sprint",
+          "t_start": 1.407,
+          "dur_ms": 752
+        },
+        {
+          "anim": 36,
+          "anim2": 0,
+          "family": "jump",
+          "t_start": 2.159,
+          "dur_ms": 149
+        },
+        {
+          "anim": 40,
+          "anim2": 0,
+          "family": "jump",
+          "t_start": 2.308,
+          "dur_ms": 84
+        },
+        {
+          "anim": 44,
+          "anim2": 0,
+          "family": "jump",
+          "t_start": 2.392,
+          "dur_ms": 232
+        },
+        {
+          "anim": 38,
+          "anim2": 0,
+          "family": "jump",
+          "t_start": 2.624,
+          "dur_ms": 418
+        },
+        {
+          "anim": 45,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 3.042,
+          "dur_ms": 154
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 3.196,
+          "dur_ms": 144
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 3.34,
+          "dur_ms": 140
+        },
+        {
+          "anim": 0,
+          "anim2": 1,
+          "family": "melee",
+          "t_start": 3.48,
+          "dur_ms": 859
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 4.339,
+          "dur_ms": 343
+        },
+        {
+          "anim": 0,
+          "anim2": 1,
+          "family": "melee",
+          "t_start": 4.682,
+          "dur_ms": 590
+        },
+        {
+          "anim": 0,
+          "anim2": 2,
+          "family": "melee",
+          "t_start": 5.272,
+          "dur_ms": 1047
+        },
+        {
+          "anim": 0,
+          "anim2": 17,
+          "family": "block",
+          "t_start": 6.319,
+          "dur_ms": 634
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 6.953,
+          "dur_ms": 1337
+        },
+        {
+          "anim": 0,
+          "anim2": 89,
+          "family": "ranged",
+          "t_start": 8.29,
+          "dur_ms": 934
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 9.224,
+          "dur_ms": 1468
+        }
+      ]
+    },
+    "unit_anim_human_medic": {
+      "unit": "human_medic",
+      "max_hp": 370,
+      "frames": 149,
+      "mp4_mb": 4.22,
+      "max_speed_mps": 6.86,
+      "mana_range": [
+        74,
+        100
+      ],
+      "stamina_range": [
+        5143,
+        6500
+      ],
+      "unique_anims": [
+        [
+          0,
+          0,
+          "idle"
+        ],
+        [
+          0,
+          0,
+          "run"
+        ],
+        [
+          0,
+          1,
+          "melee"
+        ],
+        [
+          0,
+          17,
+          "block"
+        ],
+        [
+          20,
+          0,
+          "walk"
+        ],
+        [
+          24,
+          0,
+          "run"
+        ],
+        [
+          28,
+          0,
+          "sprint"
+        ],
+        [
+          36,
+          0,
+          "jump"
+        ],
+        [
+          40,
+          0,
+          "jump"
+        ],
+        [
+          43,
+          0,
+          "jump"
+        ],
+        [
+          44,
+          0,
+          "jump"
+        ],
+        [
+          45,
+          0,
+          "run"
+        ]
+      ],
+      "segments": [
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 0.0,
+          "dur_ms": 1154
+        },
+        {
+          "anim": 20,
+          "anim2": 0,
+          "family": "walk",
+          "t_start": 1.154,
+          "dur_ms": 68
+        },
+        {
+          "anim": 24,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 1.222,
+          "dur_ms": 188
+        },
+        {
+          "anim": 28,
+          "anim2": 0,
+          "family": "sprint",
+          "t_start": 1.41,
+          "dur_ms": 721
+        },
+        {
+          "anim": 36,
+          "anim2": 0,
+          "family": "jump",
+          "t_start": 2.131,
+          "dur_ms": 119
+        },
+        {
+          "anim": 40,
+          "anim2": 0,
+          "family": "jump",
+          "t_start": 2.25,
+          "dur_ms": 167
+        },
+        {
+          "anim": 44,
+          "anim2": 0,
+          "family": "jump",
+          "t_start": 2.417,
+          "dur_ms": 628
+        },
+        {
+          "anim": 43,
+          "anim2": 0,
+          "family": "jump",
+          "t_start": 3.045,
+          "dur_ms": 59
+        },
+        {
+          "anim": 45,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 3.104,
+          "dur_ms": 114
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 3.218,
+          "dur_ms": 129
+        },
+        {
+          "anim": 0,
+          "anim2": 1,
+          "family": "melee",
+          "t_start": 3.347,
+          "dur_ms": 819
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 4.166,
+          "dur_ms": 633
+        },
+        {
+          "anim": 0,
+          "anim2": 17,
+          "family": "block",
+          "t_start": 4.799,
+          "dur_ms": 646
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 5.445,
+          "dur_ms": 1534
+        },
+        {
+          "anim": 0,
+          "anim2": 1,
+          "family": "melee",
+          "t_start": 6.979,
+          "dur_ms": 702
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 7.681,
+          "dur_ms": 2958
+        }
+      ]
+    },
+    "unit_anim_human_catapult": {
+      "unit": "human_catapult",
+      "max_hp": 3070,
+      "frames": 173,
+      "mp4_mb": 3.25,
+      "max_speed_mps": 2.916,
+      "mana_range": [
+        0,
+        0
+      ],
+      "stamina_range": [
+        0,
+        0
+      ],
+      "unique_anims": [
+        [
+          0,
+          0,
+          "idle"
+        ],
+        [
+          0,
+          0,
+          "run"
+        ],
+        [
+          20,
+          0,
+          "walk"
+        ],
+        [
+          21,
+          0,
+          "run"
+        ]
+      ],
+      "segments": [
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 0.0,
+          "dur_ms": 1103
+        },
+        {
+          "anim": 20,
+          "anim2": 0,
+          "family": "walk",
+          "t_start": 1.103,
+          "dur_ms": 1285
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 2.388,
+          "dur_ms": 101
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 2.489,
+          "dur_ms": 99
+        },
+        {
+          "anim": 21,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 2.588,
+          "dur_ms": 950
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 3.538,
+          "dur_ms": 129
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 3.667,
+          "dur_ms": 6969
+        }
+      ]
+    },
+    "unit_anim_human_ballista": {
+      "unit": "human_ballista",
+      "max_hp": 1070,
+      "frames": 178,
+      "mp4_mb": 2.04,
+      "max_speed_mps": 2.982,
+      "mana_range": [
+        0,
+        0
+      ],
+      "stamina_range": [
+        0,
+        0
+      ],
+      "unique_anims": [
+        [
+          0,
+          0,
+          "idle"
+        ],
+        [
+          0,
+          0,
+          "run"
+        ],
+        [
+          20,
+          0,
+          "walk"
+        ]
+      ],
+      "segments": [
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 0.0,
+          "dur_ms": 1130
+        },
+        {
+          "anim": 20,
+          "anim2": 0,
+          "family": "walk",
+          "t_start": 1.13,
+          "dur_ms": 1236
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 2.366,
+          "dur_ms": 128
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 2.494,
+          "dur_ms": 8131
+        }
+      ]
+    },
+    "unit_anim_beast_summoner": {
+      "unit": "beast_summoner",
+      "max_hp": 400,
+      "frames": 143,
+      "mp4_mb": 2.04,
+      "max_speed_mps": 3.584,
+      "mana_range": [
+        120,
+        120
+      ],
+      "stamina_range": [
+        0,
+        0
+      ],
+      "unique_anims": [
+        [
+          0,
+          0,
+          "idle"
+        ],
+        [
+          0,
+          0,
+          "run"
+        ],
+        [
+          20,
+          0,
+          "walk"
+        ],
+        [
+          24,
+          0,
+          "run"
+        ]
+      ],
+      "segments": [
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 0.0,
+          "dur_ms": 1010
+        },
+        {
+          "anim": 20,
+          "anim2": 0,
+          "family": "walk",
+          "t_start": 1.01,
+          "dur_ms": 65
+        },
+        {
+          "anim": 24,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 1.075,
+          "dur_ms": 1247
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 2.322,
+          "dur_ms": 225
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 2.547,
+          "dur_ms": 8085
+        }
+      ]
+    },
+    "unit_anim_beast_behemoth": {
+      "unit": "beast_behemoth",
+      "max_hp": 4320,
+      "frames": 164,
+      "mp4_mb": 3.13,
+      "max_speed_mps": 4.48,
+      "mana_range": [
+        0,
+        0
+      ],
+      "stamina_range": [
+        0,
+        0
+      ],
+      "unique_anims": [
+        [
+          0,
+          0,
+          "idle"
+        ],
+        [
+          0,
+          0,
+          "run"
+        ],
+        [
+          0,
+          1,
+          "melee"
+        ],
+        [
+          20,
+          0,
+          "walk"
+        ],
+        [
+          24,
+          0,
+          "run"
+        ]
+      ],
+      "segments": [
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 0.0,
+          "dur_ms": 1102
+        },
+        {
+          "anim": 20,
+          "anim2": 0,
+          "family": "walk",
+          "t_start": 1.102,
+          "dur_ms": 114
+        },
+        {
+          "anim": 24,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 1.216,
+          "dur_ms": 1630
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "run",
+          "t_start": 2.846,
+          "dur_ms": 251
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 3.097,
+          "dur_ms": 451
+        },
+        {
+          "anim": 0,
+          "anim2": 1,
+          "family": "melee",
+          "t_start": 3.548,
+          "dur_ms": 3357
+        },
+        {
+          "anim": 0,
+          "anim2": 0,
+          "family": "idle",
+          "t_start": 6.905,
+          "dur_ms": 3733
+        }
+      ]
+    }
+  }
+}
