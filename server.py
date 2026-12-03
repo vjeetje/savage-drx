@@ -2384,8 +2384,6 @@ class SilverbackSession:
                                     self.object_types.get(ps_type_id)
                                     or self.state_strings.get(str(ps_type_id), "")
                                 ) if ps_type_id else ""
-                                ps_wep_id = int(cur_ps.get("ps1_74") or cur_ps.get("ps1_73") or 0)
-                                ps_wep_name = self.object_types.get(ps_wep_id, "") if ps_wep_id else ""
                                 ps_status = int(cur_ps.get("ps1_96") or 0)
                                 ps_respawn_time_ms = int(cur_ps.get("ps1_30") or 0)
                                 ps_respawn_flag = int(cur_ps.get("ps1_97") or 0)
@@ -2398,30 +2396,57 @@ class SilverbackSession:
                                 ps_wpn_state = int(cur_ps.get("ps1_28") or 0)
                                 ps_slot_34 = int(cur_ps.get("ps1_34") or 0)
                                 ps_slot_38 = int(cur_ps.get("ps1_38") or 0)
-                                ps_slot = ps_slot_34 if "ps1_34" in cur_ps else ps_slot_38
-                                ps_ammo = int(cur_ps["ps1_58"]) if "ps1_58" in cur_ps and cur_ps["ps1_58"] is not None else -1
+                                # Official Silverback ps1_28 holds the active inventory slot index (0..15)
+                                if "ps1_28" in cur_ps and 0 <= ps_wpn_state < 16:
+                                    ps_slot = ps_wpn_state
+                                else:
+                                    ps_slot = ps_slot_34 if "ps1_34" in cur_ps else ps_slot_38
                                 ps_states = [
                                     int(cur_ps.get(f"ps1_{si}") or 0)
                                     for si in range(98, 106)
                                     if int(cur_ps.get(f"ps1_{si}") or 0) > 0
                                 ]
                                 ps_inventory: list[dict[str, object]] = []
+                                ps_inv_by_slot: dict[int, dict[str, object]] = {}
                                 for inv_idx in range(16):
                                     inv_tid = int(cur_ps.get(f"ps1_{73 + inv_idx}") or 0)
                                     if inv_tid > 0:
                                         inv_ammo_raw = cur_ps.get(f"ps1_{57 + inv_idx}")
-                                        ps_inventory.append({
+                                        inv_entry = {
                                             "slot": inv_idx,
                                             "id": inv_tid,
                                             "name": self.object_types.get(inv_tid, ""),
                                             "ammo": int(inv_ammo_raw) if inv_ammo_raw is not None else -1,
-                                        })
+                                        }
+                                        ps_inventory.append(inv_entry)
+                                        ps_inv_by_slot[inv_idx] = inv_entry
+                                active_inv = ps_inv_by_slot.get(ps_slot)
+                                if active_inv is not None:
+                                    ps_wep_id = int(active_inv["id"])
+                                    ps_wep_name = str(active_inv["name"])
+                                    ps_ammo = int(active_inv["ammo"])
+                                else:
+                                    ps_wep_id = int(cur_ps.get("ps1_74") or cur_ps.get("ps1_73") or 0)
+                                    ps_wep_name = self.object_types.get(ps_wep_id, "") if ps_wep_id else ""
+                                    ps_ammo = int(cur_ps["ps1_58"]) if "ps1_58" in cur_ps and cur_ps["ps1_58"] is not None else -1
+                                ps_mana = int(cur_ps.get("ps1_40") or 0)
+                                ps_xp = int(cur_ps.get("ps1_35") or 0)
                                 self._last_pov_status = ps_status
                                 self._last_pov_hp = ps_hp
                                 self._last_pov_respawn_flag = ps_respawn_flag
                                 self._last_pov_respawn_time_ms = ps_respawn_time_ms
                                 if ps_status == 4 and ps_hp > 0:
                                     self._last_deploy_cmd = None
+                                    pending_buys = getattr(self, "_pending_loadout_purchases", None)
+                                    if pending_buys:
+                                        missing_buys = [
+                                            (tid, sl)
+                                            for (tid, sl) in pending_buys
+                                            if ps_inv_by_slot.get(sl, {}).get("id") != tid
+                                        ]
+                                        self._pending_loadout_purchases = []
+                                        for tid, sl in missing_buys:
+                                            self.send_reliable_cmd(f"purchase {tid} {sl}")
                                 ps_input_seq = int(cur_ps.get("ps1_0") or 0)
                                 if ps_input_seq == 0:
                                     self._last_acked_client_seq = 0
@@ -2478,6 +2503,8 @@ class SilverbackSession:
                                     "respawnFlag": ps_respawn_flag,
                                     "respawnRemainingSec": ps_respawn_rem_sec,
                                     "level": int(cur_ps.get("ps1_36") or 1),
+                                    "xp": ps_xp,
+                                    "mana": ps_mana,
                                     "gold": int(cur_ps.get("ps1_37") or 0),
                                     "weapon": ps_wep_id,
                                     "weaponName": ps_wep_name,
@@ -2822,6 +2849,15 @@ class SilverbackSession:
                 movement,
                 buttons_u8,
             )
+            raw_slot = inp.get("slot")
+            if raw_slot is not None:
+                try:
+                    slot_0 = max(0, min(15, int(raw_slot) - 1)) if int(raw_slot) >= 1 else max(0, min(15, int(raw_slot)))
+                    if getattr(self, "_last_sent_inv_slot", None) != slot_0:
+                        self._last_sent_inv_slot = slot_0
+                        self.send_reliable_cmd(f"inv_select {slot_0}")
+                except (TypeError, ValueError):
+                    pass
             self.sock.sendto(pkt, (self.host, self.port))
             return True
         except Exception:
@@ -3111,18 +3147,23 @@ class SilverbackSession:
         ok_u = self.send_reliable_cmd(f"unit {clean_unit}")
         cmds.append(f"unit {clean_unit}")
         clean_wep = str(weapon_key or "").strip()
+        pending_buys: list[tuple[int, int]] = []
         if clean_wep:
             wep_tid = self._resolve_object_type_id(clean_wep)
             if wep_tid is not None:
                 p_cmd = f"purchase {wep_tid} 1"
                 self.send_reliable_cmd(p_cmd)
                 cmds.append(p_cmd)
+                pending_buys.append((wep_tid, 1))
         for it in clean_items:
             it_tid = self._resolve_object_type_id(str(it["objectKey"]))
             if it_tid is not None:
-                it_cmd = f"purchase {it_tid} {int(it['slot'])}"
+                sl_idx = int(it["slot"])
+                it_cmd = f"purchase {it_tid} {sl_idx}"
                 self.send_reliable_cmd(it_cmd)
                 cmds.append(it_cmd)
+                pending_buys.append((it_tid, sl_idx))
+        self._pending_loadout_purchases = pending_buys
         sp_id = int(spawn_id if spawn_id is not None else -1)
         if sp_id < 0:
             t_idx = int(self.team or 1)
@@ -5547,6 +5588,13 @@ class SavageDRXRequestHandler(http.server.BaseHTTPRequestHandler):
                         ),
                         "action": action,
                     }
+                elif action == "inv_select":
+                    slot_idx = max(0, min(15, int(msg.get("slot") or 0)))
+                    session._last_sent_inv_slot = slot_idx
+                    res = {"ok": session.send_reliable_cmd(f"inv_select {slot_idx}"), "action": action, "slot": slot_idx}
+                elif action == "giveback":
+                    slot_idx = max(0, min(15, int(msg.get("slot") or 0)))
+                    res = {"ok": session.send_reliable_cmd(f"giveback {slot_idx}"), "action": action, "slot": slot_idx}
                 elif action == "purchase_item":
                     raw_slot = int(msg.get("slot") if msg.get("slot") is not None else 2)
                     if 1 <= raw_slot <= 4:

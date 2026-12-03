@@ -703,6 +703,16 @@ export class SavageDRXClient {
     this.hud = new HUDController({
       onSelectSlot: (slot) => this._selectWeaponSlot(slot),
       onDropSlot: (slot) => this._dropInventorySlot(slot),
+      onGivebackSlot: (slotNum) => {
+        if (
+          this.world?.drxRemoteActive &&
+          !this.world.isNativeDemo &&
+          this.mpClient &&
+          typeof this.mpClient.sendDrxCommand === 'function'
+        ) {
+          this.mpClient.sendDrxCommand({ action: 'giveback', slot: Math.max(0, Number(slotNum || 1) - 1) });
+        }
+      },
       onSwapSlots: (slotA, slotB) => this._swapInventorySlots(slotA, slotB),
       onOpenLoadout: () => this._toggleLoadoutModal(),
       onDeployUnit: (classId, spawnId, weaponId, itemId, utilityId) =>
@@ -4375,10 +4385,28 @@ export class SavageDRXClient {
       }
       this.lastCombatSlot = slot;
       p.activeSlot = slot;
+      p._localSlotSelectUntil = (this.world.time || 0) + 0.25;
+      if (
+        this.world.drxRemoteActive &&
+        !this.world.isNativeDemo &&
+        this.mpClient &&
+        typeof this.mpClient.sendDrxCommand === 'function'
+      ) {
+        this.mpClient.sendDrxCommand({ action: 'inv_select', slot: slot - 1 });
+      }
       return;
     }
     if (slot === 5 || slot === 4 || slot === 3) {
       p.activeSlot = slot;
+      p._localSlotSelectUntil = (this.world.time || 0) + 0.25;
+      if (
+        this.world.drxRemoteActive &&
+        !this.world.isNativeDemo &&
+        this.mpClient &&
+        typeof this.mpClient.sendDrxCommand === 'function'
+      ) {
+        this.mpClient.sendDrxCommand({ action: 'inv_select', slot: slot - 1 });
+      }
       if (typeof this.world.activateInventorySlot === 'function') {
         this.world.activateInventorySlot(p, slot);
       } else if (slot === 5) {
@@ -6848,6 +6876,7 @@ export class SavageDRXClient {
               fwd: axes.fwd,
               strafe: axes.strafe,
               buttons,
+              slot: p.activeSlot || 1,
             });
           }
         }

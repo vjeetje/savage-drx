@@ -8038,6 +8038,68 @@ export class GameWorld {
     if (pov && typeof pov.gold === 'number' && Number.isFinite(pov.gold)) {
       p.personalGold = Math.max(0, Math.floor(pov.gold));
     }
+    if (pov && typeof pov.mana === 'number' && Number.isFinite(pov.mana) && (p.maxMana || 0) > 0) {
+      p.mana = clamp(pov.mana, 0, p.maxMana);
+    }
+    if (pov && typeof pov.xp === 'number' && Number.isFinite(pov.xp)) {
+      p.xp = Math.max(0, Math.floor(pov.xp));
+    }
+    if (pov && Array.isArray(pov.inventory) && pov.inventory.length > 0) {
+      // Reconcile active inventory slot (0-based ps1_28 -> 1-based p.activeSlot 1..5)
+      if (typeof pov.slot === 'number' && pov.slot >= 0 && pov.slot < 5) {
+        const srvActiveSlot = pov.slot + 1;
+        if (!(p._localSlotSelectUntil > this.time)) {
+          p.activeSlot = srvActiveSlot;
+        }
+      }
+      // Slot 1 (0-based) = Ranged weapon + ammo
+      const wepEntry = pov.inventory.find((x) => Number(x.slot) === 1);
+      if (wepEntry && wepEntry.name) {
+        const lowName = String(wepEntry.name).toLowerCase();
+        const matchWep = Object.values(WEAPON_DEFS).find(
+          (w) => w && w.objectKey && String(w.objectKey).toLowerCase() === lowName
+        );
+        if (matchWep) {
+          p.equippedWeapon = matchWep;
+          p.weaponId = matchWep.id;
+        }
+        if (typeof wepEntry.ammo === 'number' && wepEntry.ammo >= 0) {
+          p.ammo = wepEntry.ammo;
+        }
+      } else if (typeof pov.ammo === 'number' && pov.ammo >= 0 && p.activeSlot === 2) {
+        p.ammo = pov.ammo;
+      }
+      // Slots 2..4 (0-based) = Inventory items in slots 3..5
+      const nextSlots = [null, null, null];
+      const slotProps = [
+        ['utilityItemId', 'utilityItem', 'utilityCharges'],
+        ['tacticalItemId', 'tacticalItem', 'tacticalCharges'],
+        ['packItemId', 'packItem', 'packCharges'],
+      ];
+      for (let si = 0; si < 3; si++) {
+        const invE = pov.inventory.find((x) => Number(x.slot) === si + 2);
+        const [idKey, objKey, chgKey] = slotProps[si];
+        if (invE && invE.name) {
+          const lowIt = String(invE.name).toLowerCase();
+          const matchIt = Object.values(TACTICAL_ITEMS).find(
+            (it) => it && it.objectKey && String(it.objectKey).toLowerCase() === lowIt
+          );
+          if (matchIt) {
+            nextSlots[si] = matchIt.id;
+            p[idKey] = matchIt.id;
+            p[objKey] = matchIt;
+          }
+          if (typeof invE.ammo === 'number' && invE.ammo >= 0) {
+            p[chgKey] = invE.ammo;
+          }
+        } else {
+          p[idKey] = null;
+          p[objKey] = null;
+          p[chgKey] = 0;
+        }
+      }
+      p.itemSlots = nextSlots;
+    }
     const msPerPt = PHYSICS_PARAMS.staminaMsPerPoint || 50;
     if (pov && Number(pov.maxStamina) > 0) {
       const srvMaxStamPts = Math.round(Number(pov.maxStamina) / msPerPt);

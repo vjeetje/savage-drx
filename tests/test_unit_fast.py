@@ -4501,6 +4501,72 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertTrue(r["snareJumpBlocked"], "beast_snare must block jumping (jumpMult=0.0)")
         self.assertGreater(r["shamanManaWithStone"], r["shamanManaWithoutStone"] + 10, "Healer mana_stone must boost regen at 2.5x rate even with 0 charges")
 
+    def test_unit_101_gap1_live_inventory_slot_sync(self):
+        """GAP-1-INVENTORY-SLOT-SYNC:
+        (1) world._reconcileLocalDrxPlayer reconciles activeSlot, equippedWeapon, ammo, mana, xp, and slots 3-5 from pov.inventory.
+        (2) server.py resolves ps_slot from ps1_28, exports mana/xp, forwards inv_select/giveback, and retries pending purchases at STATUS_PLAYER=4.
+        (3) main.js forwards inv_select + giveback; hud.js enables pov.inventory when drxRemoteActive."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.drxRemoteActive = true;
+            w.isNativeDemo = false;
+            const p = w.player;
+            p.maxMana = 100;
+            w._reconcileLocalDrxPlayer({
+              pov: {
+                x: p.x, y: p.y, z: p.z, hp: 250, maxHp: 250, status: 4,
+                slot: 1, ammo: 20, mana: 77, xp: 345, gold: 1200,
+                inventory: [
+                  { slot: 0, id: 60, name: 'human_nomad_melee', ammo: -1 },
+                  { slot: 1, id: 45, name: 'human_crossbow', ammo: 20 },
+                  { slot: 2, id: 70, name: 'human_medkit', ammo: 2 },
+                  { slot: 3, id: 71, name: 'human_landmine', ammo: 3 },
+                  { slot: 4, id: 72, name: 'human_disruptor', ammo: 2 },
+                ],
+              },
+            });
+            print(JSON.stringify({
+              activeSlot: p.activeSlot,
+              wepId: p.equippedWeapon?.id || null,
+              ammo: p.ammo,
+              mana: p.mana,
+              xp: p.xp,
+              gold: p.personalGold,
+              slots: p.itemSlots,
+              uChg: p.utilityCharges,
+              tChg: p.tacticalCharges,
+              pChg: p.packCharges,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(r["activeSlot"], 2)
+        self.assertEqual(r["wepId"], "crossbow")
+        self.assertEqual(r["ammo"], 20)
+        self.assertEqual(r["mana"], 77)
+        self.assertEqual(r["xp"], 345)
+        self.assertEqual(r["gold"], 1200)
+        self.assertEqual(r["slots"], ["medkit", "landmine", "disruptor"])
+        self.assertEqual(r["uChg"], 2)
+        self.assertEqual(r["tChg"], 3)
+        self.assertEqual(r["pChg"], 2)
+
+        root = Path(__file__).resolve().parents[1]
+        srv_py = (root / "server.py").read_text()
+        self.assertIn('if "ps1_28" in cur_ps and 0 <= ps_wpn_state < 16:', srv_py)
+        self.assertIn('"mana": ps_mana', srv_py)
+        self.assertIn('"xp": ps_xp', srv_py)
+        self.assertIn('elif action == "inv_select":', srv_py)
+        self.assertIn('elif action == "giveback":', srv_py)
+        self.assertIn('_pending_loadout_purchases', srv_py)
+        main_js = (root / "public" / "src" / "main.js").read_text()
+        self.assertIn("action: 'inv_select'", main_js)
+        self.assertIn("action: 'giveback'", main_js)
+        hud_js = (root / "public" / "src" / "ui" / "hud.js").read_text()
+        self.assertIn("(isDemoSpec || (world.drxRemoteActive && !world.isNativeDemo))", hud_js)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

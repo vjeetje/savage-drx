@@ -1151,6 +1151,9 @@ export class HUDController {
           this.selectedItemSlots[2] = null;
           this.selectedPackId = null;
         }
+        if (w.drxRemoteActive && !w.isNativeDemo && typeof this.callbacks.onGivebackSlot === 'function') {
+          this.callbacks.onGivebackSlot(slotNum);
+        }
         this._syncLoadoutState(w);
       };
       for (const entry of this.els.loadoutInvSlots) {
@@ -4200,7 +4203,7 @@ export class HUDController {
     );
     const su = isDemoSpec ? uiState.specTargetUnit : world.player;
     if (!su) return;
-    const pov = isDemoSpec ? world.drxPov : null;
+    const pov = (isDemoSpec || (world.drxRemoteActive && !world.isNativeDemo)) ? world.drxPov : null;
     const isPovMatch = Boolean(
       pov && (
         (typeof pov.followClientNum === 'number' && pov.followClientNum === su.drxEntId) ||
