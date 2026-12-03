@@ -12,6 +12,7 @@ import {
   MAPS,
   TECH_UPGRADES,
   COMMANDER_POWERS,
+  OFFICIAL_UPGRADES,
   WORLD_HALF,
   CVARS,
   PHYSICS_PARAMS,
@@ -1530,6 +1531,42 @@ export class GameWorld {
     return u;
   }
 
+  _hasOfficialPrereqBuilding(teamKey, objKey) {
+    if (!objKey) return true;
+    const low = String(objKey).toLowerCase();
+    // Stronghold / Lair tier builders
+    if (low === 'human_stronghold' || low === 'beast_lair') return true;
+    if (low === 'human_stronghold2' || low === 'beast_lair2') return (this.teams[teamKey]?.tier || 1) >= 2;
+    if (low === 'human_stronghold3' || low === 'beast_lair3') return (this.teams[teamKey]?.tier || 1) >= 3;
+    const OBJ_TO_DEF = {
+      human_armory: 'armory',
+      human_garrison: 'garrison',
+      human_research_center: 'lab',
+      human_siege: 'siege',
+      human_monastery: 'monastery',
+      human_chemical_factory: 'chemical_factory',
+      human_electric_factory: 'electric_factory',
+      human_magnetic_factory: 'magnetic_factory',
+      beast_nexus: 'nexus',
+      beast_sublair: 'sublair',
+      beast_sanctuary: 'sanctuary',
+      beast_arcana: 'arcana',
+      beast_charmshrine: 'arcana',
+      beast_den: 'den',
+      beast_fire_shrine: 'fire_shrine',
+      beast_strata_shrine: 'strata_shrine',
+      beast_entropy_shrine: 'entropy_shrine',
+    };
+    const defId = OBJ_TO_DEF[low];
+    if (defId) return this.hasCompletedBuilding(teamKey, defId);
+    // If prerequisite is another weapon/item (e.g. beast_fire1 or beast_tracking_sense), check its unlock recursively
+    const reqWep = Object.values(WEAPON_DEFS).find((w) => w?.objectKey?.toLowerCase() === low);
+    if (reqWep) return this.isWeaponUnlocked(teamKey, reqWep.id);
+    const reqItem = Object.values(TACTICAL_ITEMS).find((it) => it?.objectKey?.toLowerCase() === low);
+    if (reqItem) return this.isItemUnlocked(teamKey, reqItem.id);
+    return true;
+  }
+
   isWeaponUnlocked(teamKey, weaponId) {
     const t = this.teams[teamKey];
     const wDef = WEAPON_DEFS[weaponId];
@@ -1543,8 +1580,12 @@ export class GameWorld {
     ) {
       return true;
     }
-    if (t.tier < (wDef.minTier || 1)) return false;
+    const reqTier = Math.max(wDef.minTier || 1, wDef.needBasePoints || 1);
+    if (t.tier < reqTier) return false;
     if (wDef.reqBuilding && !this.hasCompletedBuilding(teamKey, wDef.reqBuilding)) return false;
+    if (wDef.builder1 && !this._hasOfficialPrereqBuilding(teamKey, wDef.builder1)) return false;
+    if (wDef.requirement1 && !this._hasOfficialPrereqBuilding(teamKey, wDef.requirement1)) return false;
+    if (wDef.requirement2 && !this._hasOfficialPrereqBuilding(teamKey, wDef.requirement2)) return false;
     return true;
   }
 
@@ -1591,9 +1632,18 @@ export class GameWorld {
       beast_camo: { bldg: 'strata_shrine', tier: 2 },
     };
     const req = ITEM_REQ_MAP[itemDef.id];
-    if (!req) return true;
-    if (t.tier < (req.tier || 1)) return false;
-    if (req.bldg && !this.hasCompletedBuilding(teamKey, req.bldg)) return false;
+    const reqTier = Math.max(req?.tier || 1, itemDef.needBasePoints || 1);
+    if (t.tier < reqTier) return false;
+    if (itemDef.builder1) {
+      const okBuilder =
+        this._hasOfficialPrereqBuilding(teamKey, itemDef.builder1) ||
+        (req?.bldg && this.hasCompletedBuilding(teamKey, req.bldg));
+      if (!okBuilder) return false;
+    } else if (req?.bldg && !this.hasCompletedBuilding(teamKey, req.bldg)) {
+      return false;
+    }
+    if (itemDef.requirement1 && !this._hasOfficialPrereqBuilding(teamKey, itemDef.requirement1)) return false;
+    if (itemDef.requirement2 && !this._hasOfficialPrereqBuilding(teamKey, itemDef.requirement2)) return false;
     return true;
   }
 
@@ -3411,9 +3461,10 @@ export class GameWorld {
         if (!this.hasCompletedBuilding(teamKey, reqB)) return false;
       } else if (nextTier === 3) {
         if (t.tier < 2) return false;
+        // Official human_stronghold3 & beast_lair3 require BOTH requirement1 AND requirement2
         const hasTechB = isHuman
-          ? this.hasCompletedBuilding(teamKey, 'lab') || this.hasCompletedBuilding(teamKey, 'siege')
-          : this.hasCompletedBuilding(teamKey, 'arcana') || this.hasCompletedBuilding(teamKey, 'den');
+          ? this.hasCompletedBuilding(teamKey, 'lab') && this.hasCompletedBuilding(teamKey, 'siege')
+          : this.hasCompletedBuilding(teamKey, 'arcana') && this.hasCompletedBuilding(teamKey, 'den');
         if (!hasTechB) return false;
       }
       // Tier 1->2 = 750 Redstone (human_stronghold2/beast_lair2), Tier 2->3 = 1500 Redstone
@@ -3499,6 +3550,73 @@ export class GameWorld {
 
   castCommanderPower(teamKey, powerId, x, z) {
     const t = this.teams[teamKey];
+    if (!t) return false;
+    // 1. Official faction-specific commander upgrades from OFFICIAL_UPGRADES (params.json objclass='upgrade')
+    const offUp = OFFICIAL_UPGRADES[powerId];
+    if (offUp) {
+      if (offUp.faction && offUp.faction !== t.faction) return false;
+      const actCost = offUp.activateCost || {};
+      const goldCost = Number(actCost.gold || 0);
+      const stoneCost = Number(actCost.stone || 0);
+      if (goldCost > 0 && (t.gold || 0) < goldCost) return false;
+      if (stoneCost > 0 && (t.redstone || 0) < stoneCost) return false;
+      if (goldCost > 0) t.gold -= goldCost;
+      if (stoneCost > 0) t.redstone -= stoneCost;
+      const durSec = Math.max(1, (offUp.durationMs || 10000) / 1000);
+      const rad = offUp.radius || 14;
+      const gy = this.heightAt(x, z);
+      const col =
+        offUp.faction === 'beast'
+          ? [0.96, 0.48, 0.16]
+          : [0.35, 0.78, 1.0];
+      this.aoeZones.push({ x, y: gy, z, radius: rad, color: col, life: 1.8, maxLife: 1.8 });
+      if (powerId === 'human_drop_ammo' || powerId === 'human_drop_health') {
+        if (!Array.isArray(this.goodieBags)) this.goodieBags = [];
+        this.goodieBags.push({
+          id: `cmd_drop_${Date.now()}_${Math.floor(Math.random() * 1e6)}`,
+          x,
+          y: gy,
+          z,
+          team: teamKey,
+          dropperId: null,
+          gold: 0,
+          ammo: powerId === 'human_drop_ammo' ? 20 : 0,
+          healAmt: powerId === 'human_drop_health' ? (offUp.heal || 150) : 0,
+          ttl: 45.0,
+        });
+      }
+      for (const u of this.units) {
+        if (u.team !== teamKey || u.dead) continue;
+        if (dist2D(u.x, u.z, x, z) <= rad) {
+          if (powerId === 'human_magnetic_shield' || powerId === 'beast_fire_shield') {
+            u.buffShield = Math.max(u.buffShield || 0, durSec);
+            u.shieldType = powerId;
+          } else if (powerId === 'beast_recharge') {
+            if ((u.maxMana || 0) > 0) u.mana = Math.min(u.maxMana, (u.mana || 0) + (offUp.manaRestore || 60));
+          } else if (powerId === 'beast_guardian_health') {
+            u.hp = Math.min(u.maxHp, u.hp + (offUp.healPerSec || 8) * durSec);
+          } else if (powerId === 'beast_guardian_mana') {
+            if ((u.maxMana || 0) > 0) u.mana = Math.min(u.maxMana, (u.mana || 0) + (offUp.manaPerSec || 4) * durSec);
+          } else if (powerId === 'beast_guardian_stamina') {
+            u.stamina = Math.min(u.maxStamina || 100, (u.stamina || 0) + (offUp.staminaPerSec || 12) * durSec);
+          } else if (powerId === 'human_drop_health') {
+            u.hp = Math.min(u.maxHp, u.hp + (offUp.heal || 150));
+          } else if (powerId === 'human_drop_ammo') {
+            if (u.equippedWeapon?.maxAmmo > 0) u.ammo = u.equippedWeapon.maxAmmo;
+          }
+        }
+      }
+      if (offUp.pool && offUp.amount) {
+        if (!t.resourcePools) t.resourcePools = {};
+        t.resourcePools[offUp.pool] = (t.resourcePools[offUp.pool] || 0) + offUp.amount;
+      }
+      if (teamKey === 'ally') {
+        this.pushEvent(`Commander activated ${offUp.name} (${durSec}s)!`, 'ally');
+        this.sfx?.play?.(t.faction === 'beast' ? 'cmd_defend_beast' : 'cmd_defend_human', 0.24);
+      }
+      return true;
+    }
+
     const pow = COMMANDER_POWERS.find((p) => p.id === powerId);
     if (!pow || t.mana < pow.mana) return false;
     t.mana -= pow.mana;
@@ -10565,6 +10683,7 @@ export class GameWorld {
       }
       if (u.buffFury > 0) u.buffFury -= dt;
       if (u.buffSwift > 0) u.buffSwift -= dt;
+      if ((u.buffShield || 0) > 0) u.buffShield = Math.max(0, u.buffShield - dt);
       if ((u.multiKillTimer || 0) > 0) {
         u.multiKillTimer = Math.max(0, u.multiKillTimer - dt);
         if (u.multiKillTimer <= 0) u.multiKillCount = 0;

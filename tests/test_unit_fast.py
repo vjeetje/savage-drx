@@ -4583,6 +4583,63 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertIn("dataset.unaffordable", hud_js)
         self.assertIn("playerrequest object", main_js)
 
+    def test_unit_103_tech_prereqs_and_commander_powers(self):
+        """GAP-TECH-PREREQS & GAP-COMMANDER-POWERS:
+        (1) applyOfficialParamsJson hydrates builder1/requirement1/requirement2/needBasePoints on units, weapons, and items.
+        (2) HQ Tier 3 requires BOTH lab && siege (Human) / arcana && den (Beast).
+        (3) castCommanderPower wires OFFICIAL_UPGRADES (faction-gated, 10s duration, Magnetic/Flame Shield, Replenish, Drops) and 10s fury/swift."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { COMMANDER_POWERS, WEAPON_DEFS, TACTICAL_ITEMS, FACTIONS, applyOfficialParamsJson } from './src/config.js';
+
+            const params = JSON.parse(readFile('public/assets/params.json'));
+            applyOfficialParamsJson(params);
+
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            const t = w.teams.ally;
+            t.tier = 2; t.tech.hq_tier = 2; t.gold = 50000; t.redstone = 50000;
+            // Only lab built -> Tier 3 MUST fail (requires lab && siege)
+            w.buildings.push({ id: 9001, defId: 'lab', team: 'ally', faction: 'human', built: true, hp: 1000, maxHp: 1000, x: 0, z: 0, radius: 4 });
+            const t3OnlyLab = w.purchaseTech('ally', 'hq_tier', { instant: true });
+            // Add siege -> Tier 3 MUST succeed
+            w.buildings.push({ id: 9002, defId: 'siege', team: 'ally', faction: 'human', built: true, hp: 1000, maxHp: 1000, x: 10, z: 0, radius: 4 });
+            const t3Both = w.purchaseTech('ally', 'hq_tier', { instant: true });
+
+            // Commander powers: faction gating + 10s durations + Magnetic Shield & Health Drop
+            const p = w.player;
+            p.hp = 50; p.maxHp = 250;
+            const wrongFac = w.castCommanderPower('ally', 'beast_fire_shield', p.x, p.z);
+            const shieldOk = w.castCommanderPower('ally', 'human_magnetic_shield', p.x, p.z);
+            const shieldDur = p.buffShield || 0;
+            const dropOk = w.castCommanderPower('ally', 'human_drop_health', p.x, p.z);
+            const hpAfterDrop = p.hp;
+
+            const furyDur = COMMANDER_POWERS.find((x) => x.id === 'fury')?.duration;
+            const swiftDur = COMMANDER_POWERS.find((x) => x.id === 'swift')?.duration;
+            const savageTier = FACTIONS.human.units.find((u) => u.id === 'savage')?.minTier;
+            const blazeReq2 = WEAPON_DEFS.beast_blaze?.requirement2;
+
+            print(JSON.stringify({
+              t3OnlyLab, t3Both, wrongFac, shieldOk, shieldDur, dropOk, hpAfterDrop,
+              furyDur, swiftDur, savageTier, blazeReq2,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertFalse(r["t3OnlyLab"], "Human Tier 3 HQ must require BOTH lab && siege")
+        self.assertTrue(r["t3Both"])
+        self.assertFalse(r["wrongFac"], "Human commander must not cast Beast Flame Shield")
+        self.assertTrue(r["shieldOk"])
+        self.assertAlmostEqual(r["shieldDur"], 10.0, delta=0.1)
+        self.assertTrue(r["dropOk"])
+        self.assertGreaterEqual(r["hpAfterDrop"], 200)
+        self.assertEqual(r["furyDur"], 10)
+        self.assertEqual(r["swiftDur"], 10)
+        self.assertEqual(r["savageTier"], 2)
+        self.assertEqual(r["blazeReq2"], "beast_fire1")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

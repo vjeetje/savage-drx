@@ -3855,10 +3855,10 @@ export const COMMANDER_POWERS = [
     name: 'Electrify / Bloodlust',
     mana: 38,
     radius: 17,
-    duration: 15,
-    damageMult: 3.0, // Official electrify.state damageMult = 3.0
+    duration: 10,
+    damageMult: 3.0, // Official electrify.state damageMult = 3.0 (duration 10000ms)
     color: [1.0, 0.32, 0.18],
-    desc: '3.0x Melee & Ranged damage amplification for 15s (electrify.state).',
+    desc: '3.0x Melee & Ranged damage amplification for 10s (electrify.state).',
   },
   {
     id: 'swift',
@@ -3866,10 +3866,10 @@ export const COMMANDER_POWERS = [
     name: 'Adrenaline Rush',
     mana: 26,
     radius: 18,
-    duration: 15,
-    speedMult: 2.0, // Official adrenaline.state speedMult = 2.0
+    duration: 10,
+    speedMult: 2.0, // Official adrenaline.state speedMult = 2.0 (duration 10000ms)
     color: [0.35, 0.88, 1.0],
-    desc: '2.0x movement speed & instant Stamina restoration (adrenaline.state).',
+    desc: '2.0x movement speed & instant Stamina restoration for 10s (adrenaline.state).',
   },
   {
     id: 'rally',
@@ -4465,6 +4465,15 @@ export function applyOfficialParamsJson(data) {
       if (o.wpFiringSound) wDef.wpFiringSound = o.wpFiringSound;
       if (o.wpChargeSound) wDef.wpChargeSound = o.wpChargeSound;
       if (o.projectileSound) wDef.projectileSound = o.projectileSound;
+      if (o.builder1) wDef.builder1 = o.builder1;
+      if (o.builder2) wDef.builder2 = o.builder2;
+      if (o.requirement1) wDef.requirement1 = o.requirement1;
+      if (o.requirement2) wDef.requirement2 = o.requirement2;
+      if (typeof o.needBasePoints === 'number' && o.needBasePoints > 0) {
+        wDef.needBasePoints = o.needBasePoints;
+        wDef.minTier = o.needBasePoints;
+      }
+      if (typeof o.alwaysAvailable === 'number') wDef.alwaysAvailable = o.alwaysAvailable === 1;
     }
 
     // Hydrate all TACTICAL_ITEMS from params.json["objects"]
@@ -4528,6 +4537,15 @@ export function applyOfficialParamsJson(data) {
         }
       }
       if (o.useImpactSound) itemDef.useImpactSound = o.useImpactSound;
+      if (o.builder1) itemDef.builder1 = o.builder1;
+      if (o.builder2) itemDef.builder2 = o.builder2;
+      if (o.requirement1) itemDef.requirement1 = o.requirement1;
+      if (o.requirement2) itemDef.requirement2 = o.requirement2;
+      if (typeof o.needBasePoints === 'number' && o.needBasePoints > 0) {
+        itemDef.needBasePoints = o.needBasePoints;
+        itemDef.minTier = o.needBasePoints;
+      }
+      if (typeof o.alwaysAvailable === 'number') itemDef.alwaysAvailable = o.alwaysAvailable === 1;
     }
 
     // Hydrate all FACTIONS.*.units (jumpHeight, turnRate, moves, bmin/bmax, footstepType, voiceMenu, mana)
@@ -4563,6 +4581,15 @@ export function applyOfficialParamsJson(data) {
         if (o.maxCarry && typeof o.maxCarry.stone === 'number') u.maxCarry = o.maxCarry.stone;
         if (typeof o.buildRate === 'number' && !u.isSiege) u.buildRateMs = o.buildRate;
         if (typeof o.repairRate === 'number' && !u.isSiege) u.repairRate = o.repairRate;
+        if (o.builder1) u.builder1 = o.builder1;
+        if (o.builder2) u.builder2 = o.builder2;
+        if (o.requirement1) u.requirement1 = o.requirement1;
+        if (o.requirement2) u.requirement2 = o.requirement2;
+        if (typeof o.needBasePoints === 'number' && o.needBasePoints > 0) {
+          u.needBasePoints = o.needBasePoints;
+          u.minTier = o.needBasePoints;
+        }
+        if (typeof o.alwaysAvailable === 'number') u.alwaysAvailable = o.alwaysAvailable === 1;
         if (o.moves && u.melee) {
           const pickMove = (mv) => (mv && Number(mv.time) > 0 ? mv : null);
           const m1 = pickMove(o.moves.melee_1) || pickMove(o.moves.alt_melee_1);

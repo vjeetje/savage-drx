@@ -973,10 +973,11 @@ class SavageDRXQASuite(unittest.TestCase):
               throw new Error('Garrison construction did not complete');
             }
 
-            // 3. Research HQ Tier II (requires Armory, 750R -> 38,000 HP) & Tier III (requires Lab, 1500R -> 50,000 HP)!
+            // 3. Research HQ Tier II (requires Armory, 750R -> 38,000 HP) & Tier III (requires Lab + Siege Workshop, 1500R -> 50,000 HP)!
             w.buildings.push(
               { id: 99101, team: 'ally', defId: 'armory', built: true, hp: 15000, maxHp: 15000, x: hq.x + 25, z: hq.z, y: 0, radius: 5 },
-              { id: 99102, team: 'ally', defId: 'lab', built: true, hp: 15000, maxHp: 15000, x: hq.x - 25, z: hq.z, y: 0, radius: 5 }
+              { id: 99102, team: 'ally', defId: 'lab', built: true, hp: 15000, maxHp: 15000, x: hq.x - 25, z: hq.z, y: 0, radius: 5 },
+              { id: 99103, team: 'ally', defId: 'siege', built: true, hp: 15000, maxHp: 15000, x: hq.x, z: hq.z + 25, y: 0, radius: 5 }
             );
             if (!w.purchaseTech('ally', 'hq_tier', { instant: true })) throw new Error('Failed Tier II upgrade');
             if (w.teams.ally.tier !== 2 || hq.maxHp !== 38000) throw new Error('Expected Tier 2 & 38000 HQ HP');
