@@ -74,3 +74,14 @@ export function bridgeApiUrl(path) {
   const origin = resolveBridgeHttpOrigin();
   return origin ? `${origin}${cleanPath}` : cleanPath;
 }
+
+export function resolveBridgeAssetUrl(url) {
+  const str = String(url || '').trim();
+  if (!str) return null;
+  if (/^(?:https?:|data:|blob:)/i.test(str)) return str;
+  if (str.startsWith('/')) {
+    const origin = resolveBridgeHttpOrigin();
+    return origin ? `${origin}${str}` : str;
+  }
+  return str;
+}

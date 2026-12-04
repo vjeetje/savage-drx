@@ -27,6 +27,7 @@ import { GameWorld } from './game/world.js';
 import { getBuildingOBBs, pointToOBBSignedDist2D } from './game/nav.js';
 import { AIController } from './game/ai.js';
 import { MultiplayerClient } from './net/multiplayer.js';
+import { resolveBridgeAssetUrl } from './net/bridgeConfig.js';
 import { HUDController } from './ui/hud.js';
 
 export const SIM_STEP = 1 / 83; // Authentic 83 Hz Savage DRX simulation tick
@@ -1328,7 +1329,7 @@ export class SavageDRXClient {
       }
     }
     if (ev.overheadUrl || ev.terrainTex) {
-      patch.mapImg = ev.overheadUrl || ev.terrainTex;
+      patch.mapImg = resolveBridgeAssetUrl(ev.overheadUrl || ev.terrainTex) || undefined;
     }
     if (ev.serverName) {
       patch.subtitle = `${ev.serverName} (${ev.addr || this._drxConnectingAddr || 'DRX'})`;
@@ -1383,14 +1384,19 @@ export class SavageDRXClient {
     const mId = String(mapData.map || this.world.mapId || '');
     this._lastAppliedDrxMap = mId;
 
-    if ((mapData.overheadUrl || mapData.terrainTex) && typeof Image === 'function') {
+    const resolvedOverheadUrl = resolveBridgeAssetUrl(mapData.overheadUrl);
+    const resolvedTerrainTex = resolveBridgeAssetUrl(mapData.terrainTex);
+    if ((resolvedOverheadUrl || resolvedTerrainTex) && typeof Image === 'function') {
       const existingOv = mId ? this.overheadImages[mId] : null;
       const hasBundledOverhead = Boolean(
         existingOv && existingOv.src && String(existingOv.src).includes('_overhead.')
       );
-      const chosenSrc = mapData.overheadUrl || (hasBundledOverhead ? '' : mapData.terrainTex);
+      const chosenSrc = resolvedOverheadUrl || (hasBundledOverhead ? '' : resolvedTerrainTex);
       if (mId && chosenSrc) {
         const ovImg = new Image();
+        if (/^https?:/i.test(chosenSrc)) {
+          ovImg.crossOrigin = 'anonymous';
+        }
         ovImg.onload = () => {
           if (this.hud) this.hud._lastMiniSig = '';
         };
@@ -1427,9 +1433,10 @@ export class SavageDRXClient {
       }
     }
 
-    // Re-ground any already-spawned buildings & units onto the newly loaded .s2z terrain
+    // Re-ground any already-spawned buildings without authoritative server/objpos Y onto the newly loaded .s2z terrain
     if (this.world) {
       for (const b of this.world.buildings || []) {
+        if (b.hasServerY) continue;
         const r = (b.radius || 3.4) * 0.6;
         const hMin = Math.min(
           this.world.heightAt(b.x, b.z),
@@ -1656,7 +1663,7 @@ export class SavageDRXClient {
             detail: mapData?.ok
               ? `Loaded ${actualMapId}.s2z (${mapData.origGw || mapData.gw}x${mapData.origGh || mapData.gh} heightmap)`
               : `Using built-in Newerth terrain for ${actualMapId}`,
-            mapImg: mapData?.overheadUrl || mapData?.terrainTex || undefined,
+            mapImg: resolveBridgeAssetUrl(mapData?.overheadUrl || mapData?.terrainTex) || undefined,
           });
           await this._yieldUiFrame();
           if (this._loadingToken !== myToken) return;

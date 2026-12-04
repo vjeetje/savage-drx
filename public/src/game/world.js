@@ -25,6 +25,7 @@ import {
   OFFICIAL_ALWAYS_AVAILABLE,
 } from '../config.js';
 import { clamp, dist2D, wrapAngle } from '../math.js';
+import { resolveBridgeAssetUrl } from '../net/bridgeConfig.js';
 import {
   NavSystem,
   getSolidPropRadius,
@@ -7376,9 +7377,9 @@ export class GameWorld {
       physicsWaterFloorY: physWaterFloorY,
       bridges: [],
       river: null,
-      terrainTex: mapPayload.terrainTex || null,
-      splatTex: mapPayload.splatTex || null,
-      cmTex: mapPayload.cmTex || null,
+      terrainTex: resolveBridgeAssetUrl(mapPayload.terrainTex) || null,
+      splatTex: resolveBridgeAssetUrl(mapPayload.splatTex) || null,
+      cmTex: resolveBridgeAssetUrl(mapPayload.cmTex) || null,
       hasOfficialTerrain: Boolean(mapPayload.terrainTex),
       fogColor: Array.isArray(mapPayload.fogColor) ? mapPayload.fogColor : this.mapDef.fogColor,
       skyHorizon: Array.isArray(mapPayload.skyHorizon) ? mapPayload.skyHorizon : this.mapDef.skyHorizon,
@@ -7405,17 +7406,26 @@ export class GameWorld {
       this.nav.worldHalf = worldHalf;
     }
 
+    const resolveObjY = (rawY, groundY) => {
+      const yNum = rawY != null && Number.isFinite(Number(rawY)) ? Number(rawY) : NaN;
+      const isUnsnappedZero = Number.isFinite(yNum) && Math.abs(yNum) < 0.02 && Math.abs(groundY) > 1.5;
+      return Number.isFinite(yNum) && !isUnsnappedZero ? { y: yNum, explicit: true } : { y: groundY, explicit: false };
+    };
+
     // Replace Stronghold / Lair HQ coordinates from downloaded .objpos commandCenters
     if (Array.isArray(mapPayload.commandCenters) && mapPayload.commandCenters.length >= 2) {
       const c0 = mapPayload.commandCenters[0];
       const c1 = mapPayload.commandCenters[1];
-      this.mapDef.allyBase = { x: c0.x, y: sampleHm(c0.x, c0.z), z: c0.z, yaw: c0.yaw || 0 };
-      this.mapDef.enemyBase = { x: c1.x, y: sampleHm(c1.x, c1.z), z: c1.z, yaw: c1.yaw || 0 };
+      const c0Y = resolveObjY(c0.y, sampleHm(c0.x, c0.z));
+      const c1Y = resolveObjY(c1.y, sampleHm(c1.x, c1.z));
+      this.mapDef.allyBase = { x: c0.x, y: c0Y.y, z: c0.z, yaw: c0.yaw || 0 };
+      this.mapDef.enemyBase = { x: c1.x, y: c1Y.y, z: c1.z, yaw: c1.yaw || 0 };
       if (this.teams?.ally?.hq) {
         this.teams.ally.hq.x = c0.x;
         this.teams.ally.hq.z = c0.z;
         this.teams.ally.hq.yaw = c0.yaw || 0;
-        this.teams.ally.hq.y = sampleHm(c0.x, c0.z);
+        this.teams.ally.hq.y = c0Y.y;
+        this.teams.ally.hq.hasServerY = c0Y.explicit;
         this.teams.ally.baseX = c0.x;
         this.teams.ally.baseZ = c0.z;
       }
@@ -7423,7 +7433,8 @@ export class GameWorld {
         this.teams.enemy.hq.x = c1.x;
         this.teams.enemy.hq.z = c1.z;
         this.teams.enemy.hq.yaw = c1.yaw || 0;
-        this.teams.enemy.hq.y = sampleHm(c1.x, c1.z);
+        this.teams.enemy.hq.y = c1Y.y;
+        this.teams.enemy.hq.hasServerY = c1Y.explicit;
         this.teams.enemy.baseX = c1.x;
         this.teams.enemy.baseZ = c1.z;
       }
@@ -7435,15 +7446,17 @@ export class GameWorld {
     this.goodieBags = [];
     this.projectiles = [];
 
-    // Replace mines from downloaded .objpos (always clear stale placeholder mines & preserve exact .s2z scale!)
+    // Replace mines from downloaded .objpos (always clear stale placeholder mines & preserve exact .s2z scale & elevation!)
     this.mines = Array.isArray(mapPayload.mines)
       ? mapPayload.mines.map((m, idx) => {
           const mScale = Number.isFinite(Number(m.scale)) && Number(m.scale) > 0 ? Number(m.scale) : 1.0;
+          const mY = resolveObjY(m.y, sampleHm(m.x, m.z));
           return {
             id: 8000 + idx,
             type: m.type === 'redstone' ? 'redstone' : 'gold',
             x: m.x,
-            y: sampleHm(m.x, m.z),
+            y: mY.y,
+            hasObjY: mY.explicit,
             z: m.z,
             yaw: m.yaw || 0,
             scale: mScale,
@@ -7460,8 +7473,7 @@ export class GameWorld {
           const groundY = sampleHm(pr.x, pr.z);
           // Use Silverback .objpos world Y (sz * 0.05) across structural, sunken, and bridge props;
           // fall back to terrain groundY only for unsnapped zero placeholders (wy == 0 on steep hills).
-          const isUnsnappedZero = Number.isFinite(pr.y) && Math.abs(pr.y) < 0.02 && Math.abs(groundY) > 1.5;
-          const propY = Number.isFinite(pr.y) && !isUnsnappedZero ? pr.y : groundY;
+          const propY = resolveObjY(pr.y, groundY).y;
           return {
             kind: pr.kind,
             x: pr.x,
@@ -7510,10 +7522,14 @@ export class GameWorld {
       u.y = this.heightAt(u.x, u.z);
     }
     for (const b of this.buildings) {
-      b.y = this.heightAt(b.x, b.z);
+      if (!b.hasServerY) {
+        b.y = this.heightAt(b.x, b.z);
+      }
     }
     for (const m of this.mines) {
-      m.y = this.heightAt(m.x, m.z);
+      if (!m.hasObjY) {
+        m.y = this.heightAt(m.x, m.z);
+      }
     }
     if (this.player && this.teams?.ally?.hq) {
       const hq = this.teams.ally.hq;
@@ -9000,9 +9016,20 @@ export class GameWorld {
           best = m;
         }
       }
-      if (best && sm.hp !== undefined) {
-        best.amount = Math.max(0, Number(sm.hp));
-        updated++;
+      if (best) {
+        if (sm.hp !== undefined) {
+          best.amount = Math.max(0, Number(sm.hp));
+          updated++;
+        }
+        const srvMineY = sm.y != null && Number.isFinite(Number(sm.y)) ? Number(sm.y) : NaN;
+        if (Number.isFinite(srvMineY)) {
+          const groundY = this.heightAt(best.x, best.z);
+          const isZeroPh = Math.abs(srvMineY) < 0.02 && Math.abs(groundY) > 1.5;
+          if (!isZeroPh && Math.abs(srvMineY - groundY) <= 12.0) {
+            best.y = srvMineY;
+            best.hasObjY = true;
+          }
+        }
       }
     }
     return updated;
@@ -9574,6 +9601,10 @@ export class GameWorld {
 
       if (typeStr.includes('spawnflag')) {
         seenFlagIds.add(sb.id);
+        const flagGroundY = this.heightAt(sb.x, sb.z);
+        const sbFlagY = sb.y != null && Number.isFinite(Number(sb.y)) ? Number(sb.y) : NaN;
+        const flagZeroPh = Number.isFinite(sbFlagY) && Math.abs(sbFlagY) < 0.02 && Math.abs(flagGroundY) > 1.2;
+        const resolvedFlagY = Number.isFinite(sbFlagY) && !flagZeroPh ? sbFlagY : flagGroundY;
         let flagProp = (this.props || []).find((pr) => pr.kind === 'spawnflag' && pr.drxEntId === sb.id);
         if (!flagProp) {
           flagProp = (this.props || []).find(
@@ -9585,7 +9616,7 @@ export class GameWorld {
             kind: 'spawnflag',
             drxEntId: sb.id,
             x: sb.x,
-            y: this.heightAt(sb.x, sb.z),
+            y: resolvedFlagY,
             z: sb.z,
             yaw: Number.isFinite(Number(sb.yaw)) ? Number(sb.yaw) : 0,
             scale: 1.0,
@@ -9597,7 +9628,7 @@ export class GameWorld {
           flagProp.drxEntId = sb.id;
           flagProp.x = sb.x;
           flagProp.z = sb.z;
-          flagProp.y = this.heightAt(sb.x, sb.z);
+          flagProp.y = resolvedFlagY;
           flagProp.team = sb.team === 0 ? 'neutral' : teamKey;
         }
         continue;
@@ -9623,8 +9654,9 @@ export class GameWorld {
           const hqGroundY = this.heightAt(sb.x, sb.z);
           const sbHqY = sb.y != null && Number.isFinite(Number(sb.y)) ? Number(sb.y) : NaN;
           const hqZeroPh = Number.isFinite(sbHqY) && Math.abs(sbHqY) < 0.02 && Math.abs(hqGroundY) > 1.2;
+          const hasAuthHqY = Number.isFinite(sbHqY) && !hqZeroPh;
           hq.y =
-            Number.isFinite(sbHqY) && !hqZeroPh
+            hasAuthHqY
               ? sbHqY
               : Math.min(
                   hqGroundY,
@@ -9633,6 +9665,7 @@ export class GameWorld {
                   this.heightAt(sb.x, sb.z + hr),
                   this.heightAt(sb.x, sb.z - hr)
                 ) - 0.25;
+          hq.hasServerY = hasAuthHqY;
           if (Number.isFinite(Number(sb.yaw))) hq.yaw = Number(sb.yaw);
         }
         continue;
@@ -9687,8 +9720,9 @@ export class GameWorld {
       const bGroundY = this.heightAt(sb.x, sb.z);
       const sbBldgY = sb.y != null && Number.isFinite(Number(sb.y)) ? Number(sb.y) : NaN;
       const bZeroPh = Number.isFinite(sbBldgY) && Math.abs(sbBldgY) < 0.02 && Math.abs(bGroundY) > 1.2;
+      const hasAuthBldgY = Number.isFinite(sbBldgY) && !bZeroPh;
       const resolvedBldgY = (rad) =>
-        Number.isFinite(sbBldgY) && !bZeroPh
+        hasAuthBldgY
           ? sbBldgY
           : Math.min(
               bGroundY,
@@ -9710,6 +9744,7 @@ export class GameWorld {
           meshKey,
           x: sb.x,
           y: resolvedBldgY(radius),
+          hasServerY: hasAuthBldgY,
           z: sb.z,
           yaw: Number.isFinite(Number(sb.yaw)) ? Number(sb.yaw) : 0,
           scale: 1.0,
@@ -9738,6 +9773,7 @@ export class GameWorld {
         existing.x = sb.x;
         existing.z = sb.z;
         existing.y = resolvedBldgY(existing.radius || 3.4);
+        existing.hasServerY = hasAuthBldgY;
         if (clampedHp < existing.hp) existing.hitFlash = 0.2;
         else if (clampedHp > existing.hp && !existing.built && typeof this.spawnParticles === 'function') {
           this.spawnParticles(sb.x, existing.y + 1.6, sb.z, [0.95, 0.85, 0.4], 3, 2.5, 0.22);

@@ -1785,7 +1785,10 @@ class SilverbackSession:
                     if m_info.get("worldHalf"):
                         world_half[0] = float(m_info["worldHalf"])
                         self.world_half = world_half[0]
-                    if m_info.get("origGw"):
+                    if m_info.get("mapSpanSb"):
+                        map_span[0] = max(100.0, float(m_info["mapSpanSb"]))
+                        self.map_span = map_span[0]
+                    elif m_info.get("origGw"):
                         map_span[0] = max(100.0, float(m_info["origGw"]) * 100.0)
                         self.map_span = map_span[0]
                     self.world_scale = (2.0 * self.world_half) / self.map_span
@@ -3382,8 +3385,69 @@ class SilverbackSession:
             self.sock = None
 
 
+def _pick_s2z_member(
+    zf: zipfile.ZipFile,
+    clean_map: str,
+    ext: str,
+    *,
+    prefer_dir: str | None = None,
+    exclude_basenames: tuple[str, ...] = (),
+) -> str | None:
+    """Pick the canonical .s2z member for <clean_map>, strongly preferring standard world/<map>/ over -hd/."""
+    ml = clean_map.lower()
+    el = ext.lower()
+    excl = {b.lower() for b in exclude_basenames}
+    entries: list[tuple[str, str, str, str]] = []
+    for raw in zf.namelist():
+        norm = raw.replace("\\", "/")
+        low = norm.lower()
+        if not low.endswith(el):
+            continue
+        base = low.rsplit("/", 1)[-1]
+        if base in excl:
+            continue
+        dir_part = low.rsplit("/", 1)[0] + "/" if "/" in low else ""
+        entries.append((raw, low, dir_part, base))
+    if not entries:
+        return None
+
+    def _is_hd(dir_part: str) -> bool:
+        segs = [s for s in dir_part.split("/") if s]
+        return any(s.endswith("-hd") or s.endswith("_hd") for s in segs)
+
+    pref = prefer_dir.replace("\\", "/").lower() if prefer_dir else ""
+    if pref and not pref.endswith("/"):
+        pref += "/"
+    target_base = f"{ml}{el}"
+    std_dir = f"world/{ml}/"
+
+    def _rank(item: tuple[str, str, str, str]) -> tuple[int, int, str]:
+        _, low, dir_part, base = item
+        hd = _is_hd(dir_part)
+        if pref and dir_part == pref and base == target_base:
+            tier = 0
+        elif pref and dir_part == pref:
+            tier = 1
+        elif dir_part == std_dir and base == target_base:
+            tier = 2
+        elif dir_part == std_dir:
+            tier = 3
+        elif not hd and base == target_base:
+            tier = 4
+        elif not hd:
+            tier = 5
+        elif base == target_base:
+            tier = 6
+        else:
+            tier = 7
+        return (tier, len(low), low)
+
+    entries.sort(key=_rank)
+    return entries[0][0]
+
+
 def _bake_drx_map_splat_pngs(
-    zf: zipfile.ZipFile, clean_map: str, gw: int, gh: int
+    zf: zipfile.ZipFile, clean_map: str, gw: int, gh: int, prefer_dir: str | None = None
 ) -> tuple[str | None, str | None]:
     """Generate/reuse gw*gh RGBA8 GPU splat control (R=sm1,G=sm2) and colormap+alpha (RGB=cm,A=am) PNGs."""
     base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -3393,15 +3457,15 @@ def _bake_drx_map_splat_pngs(
     if os.path.isfile(bundled_sp) and os.path.isfile(bundled_cm):
         return f"/assets/maps/{clean_map}_splat.png", f"/assets/maps/{clean_map}_cm.png"
 
-    cache_sp = os.path.join(maps_dir, f"_cache_{clean_map}_splat_v1.png")
-    cache_cm = os.path.join(maps_dir, f"_cache_{clean_map}_cm_v1.png")
+    cache_sp = os.path.join(maps_dir, f"_cache_{clean_map}_splat_v2.png")
+    cache_cm = os.path.join(maps_dir, f"_cache_{clean_map}_cm_v2.png")
     if (
         os.path.isfile(cache_sp)
         and os.path.getsize(cache_sp) > 64
         and os.path.isfile(cache_cm)
         and os.path.getsize(cache_cm) > 64
     ):
-        return f"/assets/maps/_cache_{clean_map}_splat_v1.png", f"/assets/maps/_cache_{clean_map}_cm_v1.png"
+        return f"/assets/maps/_cache_{clean_map}_splat_v2.png", f"/assets/maps/_cache_{clean_map}_cm_v2.png"
 
     manifest_path = os.path.join(base_dir, "public", "assets", "terrain_tiles", "splat_manifest.json")
     if not os.path.isfile(manifest_path):
@@ -3411,12 +3475,11 @@ def _bake_drx_map_splat_pngs(
     except Exception:
         return None, None
 
-    names_low = {n.lower(): n for n in zf.namelist()}
-    cm_name = next((v for k, v in names_low.items() if k.endswith(".cm")), None)
-    sm_name = next((v for k, v in names_low.items() if k.endswith(".sm")), None)
-    sm2_name = next((v for k, v in names_low.items() if k.endswith(".sm2")), None)
-    am_name = next((v for k, v in names_low.items() if k.endswith(".am")), None)
-    shd_name = next((v for k, v in names_low.items() if k.endswith(".shdref")), None)
+    cm_name = _pick_s2z_member(zf, clean_map, ".cm", prefer_dir=prefer_dir)
+    sm_name = _pick_s2z_member(zf, clean_map, ".sm", prefer_dir=prefer_dir)
+    sm2_name = _pick_s2z_member(zf, clean_map, ".sm2", prefer_dir=prefer_dir)
+    am_name = _pick_s2z_member(zf, clean_map, ".am", prefer_dir=prefer_dir)
+    shd_name = _pick_s2z_member(zf, clean_map, ".shdref", prefer_dir=prefer_dir)
     if not (cm_name and sm_name and shd_name):
         return None, None
     cm_raw = zf.read(cm_name)[8:]
@@ -3493,34 +3556,35 @@ def _bake_drx_map_splat_pngs(
             fh.write(_enc_rgba_png(gw, gh, sp_rgba))
         with open(cache_cm, "wb") as fh:
             fh.write(_enc_rgba_png(gw, gh, cm_rgba))
-        return f"/assets/maps/_cache_{clean_map}_splat_v1.png", f"/assets/maps/_cache_{clean_map}_cm_v1.png"
+        return f"/assets/maps/_cache_{clean_map}_splat_v2.png", f"/assets/maps/_cache_{clean_map}_cm_v2.png"
     except OSError:
         return None, None
 
 
-def _bake_drx_map_terrain_png(zf: zipfile.ZipFile, clean_map: str, gw: int, gh: int) -> str | None:
+def _bake_drx_map_terrain_png(
+    zf: zipfile.ZipFile, clean_map: str, gw: int, gh: int, prefer_dir: str | None = None
+) -> str | None:
     """Bake .s2z colormap (.cm) + shadermaps (.sm/.sm2/.am/.shdref) to a cached terrain PNG (or reuse extracted <map>_terrain.png)."""
     out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public", "assets", "maps")
     extracted_path = os.path.join(out_dir, f"{clean_map}_terrain.png")
     if os.path.isfile(extracted_path) and os.path.getsize(extracted_path) > 4096:
         return f"/assets/maps/{clean_map}_terrain.png"
-    out_path = os.path.join(out_dir, f"_cache_{clean_map}_terrain_v7.png")
-    out_url = f"/assets/maps/_cache_{clean_map}_terrain_v7.png"
+    out_path = os.path.join(out_dir, f"_cache_{clean_map}_terrain_v8.png")
+    out_url = f"/assets/maps/_cache_{clean_map}_terrain_v8.png"
     if os.path.isfile(out_path) and os.path.getsize(out_path) > 256:
         return out_url
 
-    names_low = {n.lower(): n for n in zf.namelist()}
-    cm_name = next((v for k, v in names_low.items() if k.endswith(".cm")), None)
+    cm_name = _pick_s2z_member(zf, clean_map, ".cm", prefer_dir=prefer_dir)
     if not cm_name:
         return None
     cm_raw = zf.read(cm_name)[8:]
     if len(cm_raw) < gw * gh * 3:
         return None
 
-    sm_name = next((v for k, v in names_low.items() if k.endswith(".sm")), None)
-    sm2_name = next((v for k, v in names_low.items() if k.endswith(".sm2")), None)
-    am_name = next((v for k, v in names_low.items() if k.endswith(".am")), None)
-    shd_name = next((v for k, v in names_low.items() if k.endswith(".shdref")), None)
+    sm_name = _pick_s2z_member(zf, clean_map, ".sm", prefer_dir=prefer_dir)
+    sm2_name = _pick_s2z_member(zf, clean_map, ".sm2", prefer_dir=prefer_dir)
+    am_name = _pick_s2z_member(zf, clean_map, ".am", prefer_dir=prefer_dir)
+    shd_name = _pick_s2z_member(zf, clean_map, ".shdref", prefer_dir=prefer_dir)
     sm_raw = zf.read(sm_name)[8:] if sm_name else b""
     sm2_raw = zf.read(sm2_name)[8:] if sm2_name else b""
     am_raw = zf.read(am_name)[8:] if am_name else b""
@@ -3659,24 +3723,30 @@ def _bake_drx_map_terrain_png(zf: zipfile.ZipFile, clean_map: str, gw: int, gh: 
     return out_url
 
 
-def _bake_drx_map_overhead_png(zf: zipfile.ZipFile, clean_map: str, gw: int, gh: int) -> str | None:
+def _bake_drx_map_overhead_png(
+    zf: zipfile.ZipFile,
+    clean_map: str,
+    gw: int,
+    gh: int,
+    prefer_dir: str | None = None,
+    world_scale: float = 1.0,
+) -> str | None:
     """Bake a crisp Silverback-style orthographic top-down minimap (.cm + .sm + .objpos canopy/rocks) when .s2z lacks overhead.tga/jpg."""
     out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public", "assets", "maps")
-    out_path = os.path.join(out_dir, f"_cache_{clean_map}_auto_overhead_v4.png")
-    out_url = f"/assets/maps/_cache_{clean_map}_auto_overhead_v4.png"
+    out_path = os.path.join(out_dir, f"_cache_{clean_map}_auto_overhead_v5.png")
+    out_url = f"/assets/maps/_cache_{clean_map}_auto_overhead_v5.png"
     if os.path.isfile(out_path) and os.path.getsize(out_path) > 512:
         return out_url
 
-    names_low = {n.lower(): n for n in zf.namelist()}
-    cm_name = next((v for k, v in names_low.items() if k.endswith(".cm")), None)
+    cm_name = _pick_s2z_member(zf, clean_map, ".cm", prefer_dir=prefer_dir)
     if not cm_name:
         return None
     cm_raw = zf.read(cm_name)[8:]
     if len(cm_raw) < gw * gh * 3:
         return None
 
-    sm_name = next((v for k, v in names_low.items() if k.endswith(".sm")), None)
-    shd_name = next((v for k, v in names_low.items() if k.endswith(".shdref")), None)
+    sm_name = _pick_s2z_member(zf, clean_map, ".sm", prefer_dir=prefer_dir)
+    shd_name = _pick_s2z_member(zf, clean_map, ".shdref", prefer_dir=prefer_dir)
     sm_raw = zf.read(sm_name)[8:] if sm_name else b""
     shd_txt = zf.read(shd_name).decode("latin1", errors="replace") if shd_name else ""
 
@@ -3750,11 +3820,11 @@ def _bake_drx_map_overhead_png(zf: zipfile.ZipFile, clean_map: str, gw: int, gh:
             ]
 
     # Stamp soft radial tree canopies and rock formations from .objpos onto the overhead map
-    obj_name = next((v for k, v in names_low.items() if k.endswith(".objpos")), None)
+    obj_name = _pick_s2z_member(zf, clean_map, ".objpos", prefer_dir=prefer_dir)
     if obj_name:
         obj_txt = zf.read(obj_name).decode("latin1", errors="replace")
-        span_x = max(100.0, (gw - 1) * 100.0)
-        span_y = max(100.0, (gh - 1) * 100.0)
+        span_x = max(100.0, (gw - 1) * 100.0 * world_scale)
+        span_y = max(100.0, (gh - 1) * 100.0 * world_scale)
         for ln in obj_txt.splitlines():
             toks = ln.split()
             if len(toks) < 7 or toks[0].lower() != "createobject":
@@ -4024,13 +4094,12 @@ def _fetch_and_parse_drx_map_uncached(
 
     try:
         with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
-            hm_candidates = [
-                n for n in zf.namelist()
-                if n.lower().endswith(f"/{clean_map.lower()}.hm") or n.lower().endswith(".hm")
-            ]
-            if not hm_candidates:
+            hm_member = _pick_s2z_member(zf, clean_map, ".hm")
+            if not hm_member:
                 return {"ok": False, "map": clean_map, "error": "No .hm heightmap found inside .s2z"}
-            hm_bytes = zf.read(hm_candidates[0])
+            hm_norm = hm_member.replace("\\", "/")
+            hm_dir = hm_norm.rsplit("/", 1)[0] + "/" if "/" in hm_norm else None
+            hm_bytes = zf.read(hm_member)
             if len(hm_bytes) < 8:
                 return {"ok": False, "map": clean_map, "error": "Truncated .hm header"}
             gw, gh = struct.unpack_from("<II", hm_bytes, 0)
@@ -4038,17 +4107,44 @@ def _fetch_and_parse_drx_map_uncached(
             if gw < 2 or gh < 2 or len(hm_bytes) < 8 + count * 4:
                 return {"ok": False, "map": clean_map, "error": "Invalid .hm dimensions"}
             floats = struct.unpack_from(f"<{count}f", hm_bytes, 8)
+            cfg_member = _pick_s2z_member(
+                zf,
+                clean_map,
+                ".cfg",
+                prefer_dir=hm_dir,
+                exclude_basenames=("config_server.cfg", "config_client.cfg", "tod.cfg"),
+            )
+            cfg_txt = zf.read(cfg_member).decode("latin1", errors="replace") if cfg_member else ""
+            world_scale = 1.0
+            world_heightscale = 1.0
+            if cfg_txt:
+                m_ws = re.search(r'\bset\s+world_scale\s+"?([-+]?\d*\.?\d+)"?', cfg_txt)
+                if m_ws:
+                    try:
+                        ws_val = float(m_ws.group(1))
+                        if 0.01 <= ws_val <= 16.0:
+                            world_scale = ws_val
+                    except ValueError:
+                        pass
+                m_whs = re.search(r'\bset\s+world_heightscale\s+"?([-+]?\d*\.?\d+)"?', cfg_txt)
+                if m_whs:
+                    try:
+                        whs_val = float(m_whs.group(1))
+                        if 0.01 <= whs_val <= 16.0:
+                            world_heightscale = whs_val
+                    except ValueError:
+                        pass
             # Downsample grids > 128 so JSON payload stays compact & fast for WebGL2
             step = max(1, (max(gw, gh) + 127) // 128)
             out_w = (gw + step - 1) // step
             out_h = (gh + step - 1) // step
             grid = [
-                round(floats[r * gw + c] * 50.0, 2)
+                round(floats[r * gw + c] * 50.0 * world_heightscale, 2)
                 for r in range(0, gh, step)
                 for c in range(0, gw, step)
             ]
-            world_w_sb = gw * 100.0
-            world_h_sb = gh * 100.0
+            world_w_sb = gw * 100.0 * world_scale
+            world_h_sb = gh * 100.0 * world_scale
             world_half = round(world_w_sb * 0.5 * 0.05, 2)
             # Parse .objpos (createReference / createObject) with exact Silverback sb_to_world transform
             command_centers: list[dict[str, object]] = []
@@ -4152,12 +4248,9 @@ def _fetch_and_parse_drx_map_uncached(
                 "blocker_square": "blocker_square",
                 "blocker_long": "blocker_long",
             }
-            objpos_candidates = [
-                n for n in zf.namelist()
-                if n.lower().endswith(f"/{clean_map.lower()}.objpos") or n.lower().endswith(".objpos")
-            ]
-            if objpos_candidates:
-                objpos_txt = zf.read(objpos_candidates[0]).decode("latin-1", errors="ignore")
+            objpos_member = _pick_s2z_member(zf, clean_map, ".objpos", prefer_dir=hm_dir)
+            if objpos_member:
+                objpos_txt = zf.read(objpos_member).decode("latin-1", errors="ignore")
                 for line in objpos_txt.splitlines():
                     parts = line.strip().split()
                     if len(parts) < 7:
@@ -4190,8 +4283,8 @@ def _fetch_and_parse_drx_map_uncached(
                         props.append({"kind": prop_alias[olow], "x": wx, "y": wy, "z": wz, "yaw": wyaw, "scale": round(oscale, 3)})
 
             _notify("baking", len(raw_bytes), len(raw_bytes))
-            terrain_tex_url = _bake_drx_map_terrain_png(zf, clean_map, gw, gh)
-            splat_tex_url, cm_tex_url = _bake_drx_map_splat_pngs(zf, clean_map, gw, gh)
+            terrain_tex_url = _bake_drx_map_terrain_png(zf, clean_map, gw, gh, prefer_dir=hm_dir)
+            splat_tex_url, cm_tex_url = _bake_drx_map_splat_pngs(zf, clean_map, gw, gh, prefer_dir=hm_dir)
             # Extract official overhead/radar minimap image if bundled in public/assets/maps or inside the .s2z
             overhead_url: str | None = None
             maps_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public", "assets", "maps")
@@ -4227,19 +4320,16 @@ def _fetch_and_parse_drx_map_uncached(
                     except OSError:
                         overhead_url = None
                 if not overhead_url:
-                    overhead_url = _bake_drx_map_overhead_png(zf, clean_map, gw, gh)
+                    overhead_url = _bake_drx_map_overhead_png(
+                        zf, clean_map, gw, gh, prefer_dir=hm_dir, world_scale=world_scale
+                    )
             cfg_env: dict[str, object] = {}
-            cfg_candidates = [
-                n for n in zf.namelist()
-                if n.lower().endswith(f"/{clean_map.lower()}.cfg") or n.lower() == f"{clean_map.lower()}.cfg"
-            ]
             cvars: dict[str, float] = {}
             ter_light0_off = False
             ter_light1_off = False
             ter_light0_is_sun = False
             skyskin = ""
-            if cfg_candidates:
-                cfg_txt = zf.read(cfg_candidates[0]).decode("latin1", errors="replace")
+            if cfg_txt:
                 if re.search(r"\bset\s+ter_light0\s+off\b", cfg_txt):
                     ter_light0_off = True
                 if re.search(r"\bset\s+ter_light1\s+off\b", cfg_txt):
@@ -4499,6 +4589,9 @@ def _fetch_and_parse_drx_map_uncached(
                 "gh": out_h,
                 "origGw": gw,
                 "origGh": gh,
+                "worldScale": world_scale,
+                "worldHeightScale": world_heightscale,
+                "mapSpanSb": round(world_w_sb, 2),
                 "worldHalf": world_half,
                 "heightGrid": grid,
                 "terrainTex": terrain_tex_url,

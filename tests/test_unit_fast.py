@@ -1442,7 +1442,7 @@ class FastUnitQASuite(unittest.TestCase):
 
         # 2. Server terrain v7 cache, true fog (no 0.45 overcast dim), basename tile match & expanded prop aliases
         srv_src = (root / "server.py").read_text(encoding="utf-8")
-        self.assertIn("_terrain_v7.png", srv_src)
+        self.assertIn("_terrain_v8.png", srv_src)
         self.assertNotIn("f_dim = 0.45", srv_src)
         self.assertIn('"ruins_frontgate": "ruins_frontgate"', srv_src)
         self.assertIn('"monolith_rock1": "mossrock_dark"', srv_src)
