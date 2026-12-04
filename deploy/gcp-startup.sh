@@ -51,6 +51,7 @@ Restart=always
 RestartSec=3
 NoNewPrivileges=true
 ProtectSystem=strict
+ReadWritePaths=/opt/savage-drx/public/assets/maps
 PrivateTmp=true
 
 [Install]

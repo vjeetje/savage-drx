@@ -3717,10 +3717,13 @@ def _bake_drx_map_terrain_png(
         + _chunk(b"IDAT", zlib.compress(bytes(rows), 6))
         + _chunk(b"IEND", b"")
     )
-    os.makedirs(out_dir, exist_ok=True)
-    with open(out_path, "wb") as fh:
-        fh.write(png)
-    return out_url
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+        with open(out_path, "wb") as fh:
+            fh.write(png)
+        return out_url
+    except OSError:
+        return None
 
 
 def _bake_drx_map_overhead_png(
@@ -3906,10 +3909,13 @@ def _bake_drx_map_overhead_png(
         + _chunk(b"IDAT", zlib.compress(bytes(rows), 6))
         + _chunk(b"IEND", b"")
     )
-    os.makedirs(out_dir, exist_ok=True)
-    with open(out_path, "wb") as fh:
-        fh.write(png)
-    return out_url
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+        with open(out_path, "wb") as fh:
+            fh.write(png)
+        return out_url
+    except OSError:
+        return None
 
 
 def _tga_bytes_to_png(tga: bytes) -> bytes | None:
