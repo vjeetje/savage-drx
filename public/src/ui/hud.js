@@ -3498,6 +3498,11 @@ export class HUDController {
     const curUtilId = validFacItem(p.utilityItemId);
     const curTactId = validFacItem(p.tacticalItemId);
     const curPackId = validFacItem(p.packItemId);
+    const ownedItemSet = new Set(
+      (Array.isArray(p.itemSlots) ? p.itemSlots : [curUtilId, curTactId, curPackId])
+        .map(validFacItem)
+        .filter(Boolean)
+    );
 
     const isItemAvailable = (itemDef) => {
       if (!itemDef) return false;
@@ -3507,12 +3512,21 @@ export class HUDController {
       return !isLiveDrxServer || world.isDrxLoadoutObjectUnlocked(itemDef.objectKey, 'item', itemDef);
     };
 
+    const clearLockedItemFromSlots = (id) => {
+      for (let si = 0; si < this.selectedItemSlots.length; si++) {
+        if (this.selectedItemSlots[si] === id) this.selectedItemSlots[si] = null;
+      }
+      this.selectedUtilityId = this.selectedItemSlots[0];
+      this.selectedItemId = this.selectedItemSlots[1];
+      this.selectedPackId = this.selectedItemSlots[2];
+    };
+
     let anyUtilUnlocked = false;
     for (const ref of this._loadoutRefs.utilities) {
       const { itemDef } = ref;
       const unlocked = isItemAvailable(itemDef);
       if (unlocked) anyUtilUnlocked = true;
-      const isCur = unlocked && itemDef.id === curUtilId;
+      const isCur = unlocked && ownedItemSet.has(itemDef.id);
       const unaffordable = unlocked && !isCur && (itemDef.cost || 0) > povGold;
       ref.btn.disabled = !unlocked;
       ref.btn.dataset.unaffordable = unaffordable ? '1' : '0';
@@ -3520,24 +3534,21 @@ export class HUDController {
       ref.btn.classList.toggle('unaffordable', unaffordable);
       ref.btn.classList.toggle('drx-locked-hidden', !unlocked);
       if (ref.reqEl) ref.reqEl.classList.toggle('hidden', !unaffordable);
-      if (!unlocked && this.selectedUtilityId === itemDef.id) {
-        this.selectedUtilityId = null;
-      }
-      ref.btn.classList.toggle('active', unlocked && !unaffordable && this.selectedUtilityId === itemDef.id);
+      if (!unlocked) clearLockedItemFromSlots(itemDef.id);
+      ref.btn.classList.toggle('active', unlocked && !unaffordable && this.selectedItemSlots.includes(itemDef.id));
       ref.subEl.textContent = !unlocked
         ? 'Locked'
         : isCur || itemDef.cost === 0
           ? `0g`
           : `${itemDef.cost}g`;
     }
-    if (!anyUtilUnlocked) this.selectedUtilityId = null;
 
     let anyItemUnlocked = false;
     for (const ref of this._loadoutRefs.items) {
       const { itemDef } = ref;
       const unlocked = isItemAvailable(itemDef);
       if (unlocked) anyItemUnlocked = true;
-      const isCur = unlocked && itemDef.id === curTactId;
+      const isCur = unlocked && ownedItemSet.has(itemDef.id);
       const unaffordable = unlocked && !isCur && (itemDef.cost || 0) > povGold;
       ref.btn.disabled = !unlocked;
       ref.btn.dataset.unaffordable = unaffordable ? '1' : '0';
@@ -3545,17 +3556,14 @@ export class HUDController {
       ref.btn.classList.toggle('unaffordable', unaffordable);
       ref.btn.classList.toggle('drx-locked-hidden', !unlocked);
       if (ref.reqEl) ref.reqEl.classList.toggle('hidden', !unaffordable);
-      if (!unlocked && this.selectedItemId === itemDef.id) {
-        this.selectedItemId = null;
-      }
-      ref.btn.classList.toggle('active', unlocked && !unaffordable && this.selectedItemId === itemDef.id);
+      if (!unlocked) clearLockedItemFromSlots(itemDef.id);
+      ref.btn.classList.toggle('active', unlocked && !unaffordable && this.selectedItemSlots.includes(itemDef.id));
       ref.subEl.textContent = !unlocked
         ? 'Locked'
         : isCur || itemDef.cost === 0
           ? `0g`
           : `${itemDef.cost}g`;
     }
-    if (!anyItemUnlocked) this.selectedItemId = null;
 
     const updateItemStock = (ref, unlocked) => {
       if (!ref.stockEl || !(ref.itemDef?.maxDeployment > 0)) return false;
@@ -3574,7 +3582,7 @@ export class HUDController {
       const { itemDef } = ref;
       const unlocked = isItemAvailable(itemDef);
       if (unlocked) anyPackUnlocked = true;
-      const isCur = unlocked && (itemDef.id === curPackId || this.selectedItemSlots.includes(itemDef.id));
+      const isCur = unlocked && ownedItemSet.has(itemDef.id);
       const outOfStock = updateItemStock(ref, unlocked);
       const unaffordable = unlocked && !isCur && !outOfStock && (itemDef.cost || 0) > povGold;
       ref.btn.disabled = !unlocked || outOfStock;
@@ -3583,9 +3591,7 @@ export class HUDController {
       ref.btn.classList.toggle('unaffordable', unaffordable);
       ref.btn.classList.toggle('drx-locked-hidden', !unlocked);
       if (ref.reqEl) ref.reqEl.classList.toggle('hidden', !unaffordable);
-      if (!unlocked && this.selectedPackId === itemDef.id) {
-        this.selectedPackId = null;
-      }
+      if (!unlocked) clearLockedItemFromSlots(itemDef.id);
       ref.btn.classList.toggle('active', unlocked && !unaffordable && !outOfStock && this.selectedItemSlots.includes(itemDef.id));
       ref.subEl.textContent = !unlocked
         ? 'Locked'
@@ -3593,7 +3599,12 @@ export class HUDController {
           ? `0g`
           : `${itemDef.cost}g`;
     }
-    if (!anyPackUnlocked) this.selectedPackId = null;
+    if (!anyUtilUnlocked && !anyItemUnlocked && !anyPackUnlocked) {
+      this.selectedItemSlots = [null, null, null];
+      this.selectedUtilityId = null;
+      this.selectedItemId = null;
+      this.selectedPackId = null;
+    }
 
     const pReqPanel = document.getElementById('unit-pending-request-panel');
     const pReqTxt = document.getElementById('unit-pending-request-text');
@@ -3624,18 +3635,10 @@ export class HUDController {
       }
     }
     const selWep = WEAPON_DEFS[this.selectedWeaponId];
-    const utilSwitchCost =
-      this.selectedUtilityId && this.selectedUtilityId !== curUtilId && TACTICAL_ITEMS[this.selectedUtilityId]
-        ? TACTICAL_ITEMS[this.selectedUtilityId].cost
-        : 0;
-    const tactSwitchCost =
-      this.selectedItemId && this.selectedItemId !== curTactId && TACTICAL_ITEMS[this.selectedItemId]
-        ? TACTICAL_ITEMS[this.selectedItemId].cost
-        : 0;
-    const packSwitchCost =
-      this.selectedPackId && this.selectedPackId !== curPackId && TACTICAL_ITEMS[this.selectedPackId]
-        ? TACTICAL_ITEMS[this.selectedPackId].cost
-        : 0;
+    const itemSwitchCost = this.selectedItemSlots.reduce((sum, id) => {
+      if (!id || ownedItemSet.has(id) || !TACTICAL_ITEMS[id]) return sum;
+      return sum + (TACTICAL_ITEMS[id].cost || 0);
+    }, 0);
 
     let selectedUnitReady = false;
     let selectedUnitName = f.units[0].name;
@@ -3655,7 +3658,7 @@ export class HUDController {
         uDef.allowCustomWeapon && wepForUnit && wepForUnit.id !== uDef.defaultWeapon
           ? wepForUnit.cost
           : 0;
-      const totalCost = uDef.cost + extraWepCost + utilSwitchCost + tactSwitchCost + packSwitchCost;
+      const totalCost = uDef.cost + extraWepCost + itemSwitchCost;
       const canAfford = (isLiveDrxServer ? povGold : p.personalGold) >= totalCost || totalCost === 0;
       const ready = hasTech && canAfford && !respawnWaiting;
       const isSelected = uDef.id === this.selectedClassId;
@@ -4750,6 +4753,7 @@ export class HUDController {
       const pCharges = Math.max(0, p.packCharges ?? (pItem ? pItem.charges || 1 : 0));
 
       const fmtSlotCount = (it, chg) => (it && !it.isPassive && chg > 0 ? String(chg) : '');
+      const isLiveDrxHud = Boolean(world.drxRemoteActive && !world.isNativeDemo);
       const canonicalSlotModels = {
         3: uItem
           ? {
@@ -4761,15 +4765,25 @@ export class HUDController {
               tip: `${uItem.name} (${uItem.isPassive ? 'Passive' : `x${uCharges}`} • ${uItem.cost || 0}g • RMB Drop • Shift+Click Swap)`,
               empty: !uItem.isPassive && uCharges <= 0,
             }
-          : {
-              iconKey: p.def.kit.iconKey,
-              name: p.def.kit.name,
-              sub: p.kitCooldown > 0 ? `${Math.ceil(p.kitCooldown)}s CD` : 'Ready',
-              count: '',
-              cdFrac: (p.kitCooldown || 0) > 0 ? Math.min(1, p.kitCooldown / 6) : 0,
-              tip: `${p.def.kit.name} (Class Kit)`,
-              empty: false,
-            },
+          : isLiveDrxHud
+            ? {
+                iconKey: null,
+                name: 'Item 3',
+                sub: '',
+                count: '',
+                cdFrac: 0,
+                tip: 'Item Slot 3 (Empty)',
+                empty: true,
+              }
+            : {
+                iconKey: p.def.kit.iconKey,
+                name: p.def.kit.name,
+                sub: p.kitCooldown > 0 ? `${Math.ceil(p.kitCooldown)}s CD` : 'Ready',
+                count: '',
+                cdFrac: (p.kitCooldown || 0) > 0 ? Math.min(1, p.kitCooldown / 6) : 0,
+                tip: `${p.def.kit.name} (Class Kit)`,
+                empty: false,
+              },
         4: {
           iconKey: tItem ? tItem.iconKey : null,
           name: tItem ? (tItem.isPassive ? tItem.name : `${tItem.name} x${tCharges}`) : 'Tactical',

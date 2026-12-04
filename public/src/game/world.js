@@ -4263,6 +4263,10 @@ export class GameWorld {
     u.autoRunTimer = 0;
     u.autoRunning = false;
     u.queuedFlurry = false;
+    if (u.isPlayer && this.drxRemoteActive && !this.isNativeDemo) {
+      u._lastLocalSwingAt = this.time;
+      u._lastLocalSwingConsumed = false;
+    }
     if (stamCost > 0) {
       u.stamina -= stamCost;
       u.sprintRegenDelay = Math.max(
@@ -8321,8 +8325,12 @@ export class GameWorld {
         const flurryMs = (mDef.atkSet?.[stepIdx]?.flurryMs || mDef.flurryMs || 260);
         const flurryWindowMs = (mDef.atkSet?.[stepIdx]?.flurryWindowMs || mDef.flurryWindowMs || 260);
         const alreadyPlayedLocalSwing = Boolean(
-          p.activeSwing && !p.activeSwing.fromDrxServer && (p.activeSwing.elapsedMs || 0) < 180
+          (p.activeSwing && !p.activeSwing.fromDrxServer && (p.activeSwing.elapsedMs || 0) < 550) ||
+          (!p._lastLocalSwingConsumed && (this.time - (p._lastLocalSwingAt ?? -999)) < 0.65)
         );
+        if (alreadyPlayedLocalSwing) {
+          p._lastLocalSwingConsumed = true;
+        }
         p.activeSwing = {
           step: curWp,
           elapsedMs: alreadyPlayedLocalSwing ? (p.activeSwing.elapsedMs || 0) : 0,
@@ -8402,18 +8410,51 @@ export class GameWorld {
         ['tacticalItemId', 'tacticalItem', 'tacticalCharges'],
         ['packItemId', 'packItem', 'packCharges'],
       ];
+      const itemObjAliases = {
+        human_ammo_box: 'ammo_pack',
+        human_ammopack: 'ammo_pack',
+        human_medpack: 'medkit',
+        human_medkit: 'medkit',
+        human_mine: 'landmine',
+        human_landmine: 'landmine',
+        human_relocator: 'relocater',
+        human_relocater: 'relocater',
+        human_demopack: 'demo_pack',
+        human_demo_pack: 'demo_pack',
+        human_imobilizer: 'imobilizer',
+        human_immobilizer: 'imobilizer',
+        human_disruptor: 'disruptor',
+        human_disrupter: 'disruptor',
+        human_sensor: 'motion_sensor',
+        human_motion_sensor: 'motion_sensor',
+        beast_manastone: 'mana_stone',
+        beast_mana_stone: 'mana_stone',
+        beast_stamina_crystal: 'stamina_crystal',
+        beast_fireward: 'fire_trap',
+        beast_fire_trap: 'fire_trap',
+        beast_snare: 'snare',
+        beast_6thsense: 'beast_6thsense',
+      };
       for (let si = 0; si < 3; si++) {
         const invE = pov.inventory.find((x) => Number(x.slot) === si + 2);
         const [idKey, objKey, chgKey] = slotProps[si];
         if (invE && invE.name) {
           const lowIt = String(invE.name).toLowerCase();
-          const matchIt = Object.values(TACTICAL_ITEMS).find(
-            (it) => it && it.objectKey && String(it.objectKey).toLowerCase() === lowIt
-          );
+          const aliasId = itemObjAliases[lowIt];
+          const matchIt =
+            Object.values(TACTICAL_ITEMS).find(
+              (it) => it && it.objectKey && String(it.objectKey).toLowerCase() === lowIt
+            ) ||
+            (aliasId ? TACTICAL_ITEMS[aliasId] : null) ||
+            TACTICAL_ITEMS[lowIt.replace(/^(human_|beast_)/, '')] ||
+            null;
           if (matchIt) {
             nextSlots[si] = matchIt.id;
             p[idKey] = matchIt.id;
             p[objKey] = matchIt;
+          } else {
+            p[idKey] = null;
+            p[objKey] = null;
           }
           if (typeof invE.ammo === 'number' && invE.ammo >= 0) {
             p[chgKey] = invE.ammo;
@@ -8574,10 +8615,10 @@ export class GameWorld {
           if (Array.isArray(this._drxInputHistory)) this._drxInputHistory.length = 0;
           this._drxAwaitingSpawnSnap = false;
         } else {
-          if (err > 0.08) {
+          if (err > 0.18) {
             // Absorb residual prediction discrepancy into smooth visual error offset (_drxVisErrX/Z)
             // and shift renderPrevX/Z in lockstep so sub-tick camera & player never jerk backward!
-            const gain = err > 1.5 ? 0.45 : 0.25;
+            const gain = err > 1.8 ? 0.35 : err > 0.6 ? 0.18 : 0.10;
             const corrX = errX * gain;
             const corrZ = errZ * gain;
             p.x += corrX;
@@ -8588,13 +8629,16 @@ export class GameWorld {
             p._drxReconcileShiftZ = (p._drxReconcileShiftZ || 0) + corrZ;
             p._drxVisErrX = clamp((p._drxVisErrX || 0) - corrX, -3.5, 3.5);
             p._drxVisErrZ = clamp((p._drxVisErrZ || 0) - corrZ, -3.5, 3.5);
-            // Gently blend residual horizontal velocity toward authoritative server velocity so drift doesn't compound
-            const velBlend = err > 1.0 ? 0.45 : 0.25;
-            p._drxVx = (p._drxVx || 0) + (srvVxM - (p._drxVx || 0)) * velBlend;
-            p._drxVz = (p._drxVz || 0) + (srvVzM - (p._drxVz || 0)) * velBlend;
-            if (!p.onGround) {
-              p.airVx = (p.airVx || 0) + (srvVxM - (p.airVx || 0)) * velBlend;
-              p.airVz = (p.airVz || 0) + (srvVzM - (p.airVz || 0)) * velBlend;
+            // Only blend local velocity toward 1-RTT-old server velocity when no unacked inputs were replayed
+            // or drift is large (> 0.9m), so strafing/turning never rubber-bands toward old velocity!
+            if (!replayedAny || err > 0.9) {
+              const velBlend = err > 1.5 ? 0.35 : 0.2;
+              p._drxVx = (p._drxVx || 0) + (srvVxM - (p._drxVx || 0)) * velBlend;
+              p._drxVz = (p._drxVz || 0) + (srvVzM - (p._drxVz || 0)) * velBlend;
+              if (!p.onGround) {
+                p.airVx = (p.airVx || 0) + (srvVxM - (p.airVx || 0)) * velBlend;
+                p.airVz = (p.airVz || 0) + (srvVzM - (p.airVz || 0)) * velBlend;
+              }
             }
           }
           // Official game64.so CL_PredictPlayerState (0x139180): smooth pos[2] with cl_zlerp ONLY when grounded;
@@ -8609,16 +8653,17 @@ export class GameWorld {
             if (typeof p.renderPrevY === 'number') p.renderPrevY += corrY;
             p._drxVisErrY = clamp((p._drxVisErrY || 0) - corrY, -2.0, 2.0);
           } else if (!expectedGrounded || !p.onGround) {
-            if (Math.abs(expectedVy - (p.vy || 0)) > 0.35) {
+            if (Math.abs(expectedVy - (p.vy || 0)) > 0.45) {
               p.vy = expectedVy;
             }
-            if (Math.abs(errY) > 0.15) {
-              const corrY = errY * 0.35;
+            if (Math.abs(errY) > 0.18) {
+              const corrY = errY * 0.25;
               p.y += corrY;
               if (typeof p.renderPrevY === 'number') p.renderPrevY += corrY;
+              p._drxVisErrY = clamp((p._drxVisErrY || 0) - corrY, -2.0, 2.0);
             }
-          } else if (Math.abs(errY) > 0.08) {
-            const corrY = errY * 0.35;
+          } else if (Math.abs(errY) > 0.12) {
+            const corrY = errY * 0.25;
             p.y += corrY;
             if (typeof p.renderPrevY === 'number') p.renderPrevY += corrY;
             p._drxVisErrY = clamp((p._drxVisErrY || 0) - corrY, -2.0, 2.0);
@@ -8744,7 +8789,7 @@ export class GameWorld {
             npc.netTargetZ = nz;
             npc.netTargetY = ny;
             if (Number.isFinite(Number(ent.yaw))) npc.netTargetYaw = Number(ent.yaw);
-            if (this._drxSnapImmediate || movedDist > 4.0 || npc.renderPrevX === undefined) {
+            if (this._drxSnapImmediate || movedDist > 18.0 || npc.renderPrevX === undefined) {
               npc.x = nx;
               npc.z = nz;
               npc.y = ny;
@@ -10003,7 +10048,7 @@ export class GameWorld {
     this.time += dt;
     if (this.hitmarkerTimer > 0) this.hitmarkerTimer -= dt;
     if (this.player && (this.player._drxVisErrX || this.player._drxVisErrY || this.player._drxVisErrZ)) {
-      const visDecay = Math.exp(-10.0 * dt);
+      const visDecay = Math.exp(-8.0 * dt);
       this.player._drxVisErrX = (this.player._drxVisErrX || 0) * visDecay;
       this.player._drxVisErrY = (this.player._drxVisErrY || 0) * visDecay;
       this.player._drxVisErrZ = (this.player._drxVisErrZ || 0) * visDecay;
@@ -10629,8 +10674,8 @@ export class GameWorld {
             u.z = u.netTargetZ;
             u.y = u.netTargetY ?? this.heightAt(u.x, u.z);
           } else {
-            const blendXZ = 1.0 - Math.exp(-16.0 * dt);
-            const blendY = 1.0 - Math.exp(-18.0 * dt);
+            const blendXZ = 1.0 - Math.exp(-12.0 * dt);
+            const blendY = 1.0 - Math.exp(-14.0 * dt);
             if (distToTarget > 1e-4) {
               let stepX = dx * blendXZ;
               let stepZ = dz * blendXZ;
@@ -11761,8 +11806,8 @@ export class GameWorld {
     if (this.drxRemoteActive) {
       // In live DRX or native .demo replay, wilderness NPCs are server/demo-authoritative;
       // smoothly interpolate toward netTargetX/Y/Z and never run local offline aggro/attack/respawn AI.
-      const npcBlend = 1.0 - Math.exp(-15.0 * dt);
-      const npcYawBlend = 1.0 - Math.exp(-18.0 * dt);
+      const npcBlend = 1.0 - Math.exp(-12.0 * dt);
+      const npcYawBlend = 1.0 - Math.exp(-14.0 * dt);
       for (const npc of this.npcs) {
         if (npc.hitFlash > 0) npc.hitFlash = Math.max(0, npc.hitFlash - dt);
         if (npc.attackAnim > 0) npc.attackAnim = Math.max(0, npc.attackAnim - dt * 3.5);
@@ -11770,7 +11815,7 @@ export class GameWorld {
           const dx = npc.netTargetX - npc.x;
           const dz = npc.netTargetZ - npc.z;
           const d = Math.hypot(dx, dz);
-          if (d > 6.0) {
+          if (d > 18.0) {
             npc.x = npc.netTargetX;
             npc.z = npc.netTargetZ;
           } else if (d > 1e-4) {

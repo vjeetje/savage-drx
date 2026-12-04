@@ -6897,7 +6897,9 @@ export class SavageDRXClient {
                 attackBit = 1;
                 this._drxAttackPressPending = false;
                 if (p.activeSlot === 1) {
-                  this._drxAutoAttackTimer = now + 120;
+                  // Wait 280ms past initial click before auto-attacking so normal single clicks
+                  // (80-220ms) send exactly ONE rising edge and never queue a second flurry swing.
+                  this._drxAutoAttackTimer = now + 280;
                 }
               } else if (this.mouseDownL) {
                 if (p.activeSlot === 1) {
