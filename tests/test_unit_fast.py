@@ -5700,6 +5700,40 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertIn("this.sfx.startWeaponLoop(contWepId, 0.22)", main_js)
         self.assertIn("this.sfx.stopWeaponLoop()", main_js)
 
+    def test_unit_125_round9_inv_select_preserves_aim_and_hud_lair_slot2(self):
+        """Round 9 Batch 1: inv_select preserves cached yaw/pitch/movement instead of snapping to (0,0), Beast Armory HQ shows 'Lair', and live pov.inventory displays Slot 2 ammo badge."""
+        import struct
+        import server
+
+        sent_pkts = []
+
+        class DummySock:
+            def sendto(self, data, addr):
+                sent_pkts.append(data)
+
+        sess = server.SilverbackSession("127.0.0.1:11236", hint_map="eden2")
+        sess.connected = True
+        sess.sock = DummySock()
+        sess.client_id = 5
+        sess.last_srv_frame = 100
+        sess._last_srv_time_ms = 20000
+
+        # Send normal movement+aim packet first
+        sess.send_input({"yaw": 1.25, "pitch": 0.35, "fwd": 1.0, "buttons": 8, "slot": 1, "deltaMs": 48}, from_user=True)
+        # Now send inv_select-style packet with only slot & deltaMs (no yaw/pitch/fwd)
+        sess.send_input({"slot": 2, "deltaMs": 20}, from_user=True)
+
+        p1 = struct.unpack("<IBhBiBiiBBhhBBB", sent_pkts[0])
+        p2 = struct.unpack("<IBhBiBiiBBhhBBB", sent_pkts[1])
+        self.assertEqual(p2[10], p1[10], "inv_select must preserve cached pitch instead of snapping to 0")
+        self.assertEqual(p2[11], p1[11], "inv_select must preserve cached yaw instead of snapping to 0")
+        self.assertEqual(p2[12], p1[12], "inv_select must preserve cached movement flags")
+        self.assertEqual(p2[14], 1, "inv_select must switch item byte to 0-based slot 1")
+
+        hud_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "ui" / "hud.js").read_text()
+        self.assertIn("const spLabel = sp.isHQ ? (world.allyFaction === 'beast' ? 'Lair' : 'Stronghold') : sp.name;", hud_js)
+        self.assertIn("setSlotCount(ref.count, idx >= 1 && ammoNum > 0 ? String(ammoNum) : '');", hud_js)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

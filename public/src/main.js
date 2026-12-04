@@ -4461,8 +4461,9 @@ export class SavageDRXClient {
       ) {
         this.mpClient.sendDrxCommand({ action: 'inv_select', slot: slot - 1 });
       }
-      if (this.hud && typeof this.hud.update === 'function') {
-        this.hud.update(this.world, this.uiState, this.renderer, this.currentFps);
+      if (this.hud?.els?.slot1Btn?.classList && this.hud?.els?.slot2Btn?.classList) {
+        this.hud.els.slot1Btn.classList.toggle('active', slot === 1);
+        this.hud.els.slot2Btn.classList.toggle('active', slot === 2);
       }
       return;
     }

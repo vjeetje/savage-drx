@@ -954,6 +954,11 @@ class SilverbackSession:
         self._team_research_counts: dict[str, int] = {}
         self._last_pov_status: int = 0
         self._last_pov_hp: int = 0
+        self._last_sent_yaw: float = 0.0
+        self._last_sent_pitch: float = 0.0
+        self._last_sent_fwd: float = 0.0
+        self._last_sent_strafe: float = 0.0
+        self._last_sent_buttons: int = 0
         self._last_pov_respawn_flag: int = 0
         self._last_pov_respawn_time_ms: int = 0
         self._last_relinquish_pulse_at: float = 0.0
@@ -2815,17 +2820,38 @@ class SilverbackSession:
             # silverback.bin Server_CNET_INPUTSTATE (svr_stopabusivefps=1 @ 0x144b52) zeroes delta_msec <= 11!
             delta_ms = int(clamp(delta_ms, 12, 255))
             self._last_input_sent_mono = now_mono
-            raw_yaw = float(inp.get("yaw", 0.0) or 0.0)
+            if "yaw" in inp and inp.get("yaw") is not None:
+                raw_yaw = float(inp.get("yaw") or 0.0)
+                self._last_sent_yaw = raw_yaw
+            else:
+                raw_yaw = float(getattr(self, "_last_sent_yaw", 0.0) or 0.0)
             # Client world yaw adds +pi to server ang_z (demo_replay.py), and SV_ProcessClientPhysics
             # decodes int16 via val * (360.0 / 65536.0) centered at 0.
             ang_z_deg = (math.degrees(raw_yaw) if abs(raw_yaw) <= 6.3 else raw_yaw) - 180.0
             yaw_wrapped = ((ang_z_deg + 180.0) % 360.0) - 180.0
             yaw_i16 = int(clamp(round(yaw_wrapped * (65536.0 / 360.0)), -32768, 32767))
-            pitch_deg = clamp(math.degrees(float(inp.get("pitch", 0.0) or 0.0)), -89.0, 89.0)
+            if "pitch" in inp and inp.get("pitch") is not None:
+                raw_pitch_in = float(inp.get("pitch") or 0.0)
+                self._last_sent_pitch = raw_pitch_in
+            else:
+                raw_pitch_in = float(getattr(self, "_last_sent_pitch", 0.0) or 0.0)
+            pitch_deg = clamp(math.degrees(raw_pitch_in), -89.0, 89.0)
             pitch_i16 = int(clamp(round(pitch_deg * (65536.0 / 360.0)), -32768, 32767))
-            raw_buttons = int(inp.get("buttons", 0) or 0) & 0xFF
-            fwd = float(inp.get("fwd", 0.0) or 0.0)
-            strafe = float(inp.get("strafe", 0.0) or 0.0)
+            if "buttons" in inp and inp.get("buttons") is not None:
+                raw_buttons = int(inp.get("buttons") or 0) & 0xFF
+                self._last_sent_buttons = raw_buttons
+            else:
+                raw_buttons = int(getattr(self, "_last_sent_buttons", 0) or 0) & 0xFF
+            if "fwd" in inp and inp.get("fwd") is not None:
+                fwd = float(inp.get("fwd") or 0.0)
+                self._last_sent_fwd = fwd
+            else:
+                fwd = float(getattr(self, "_last_sent_fwd", 0.0) or 0.0)
+            if "strafe" in inp and inp.get("strafe") is not None:
+                strafe = float(inp.get("strafe") or 0.0)
+                self._last_sent_strafe = strafe
+            else:
+                strafe = float(getattr(self, "_last_sent_strafe", 0.0) or 0.0)
             movement = 0
             if fwd > 0.1:
                 movement |= 0x01
