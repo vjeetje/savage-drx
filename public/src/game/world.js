@@ -3852,7 +3852,7 @@ export class GameWorld {
       u.isWorker ||
       u.blocking ||
       u.stunTimer > 0 ||
-      ((u.immobilizedTimer || 0) > 0 && u.immobilizedKind !== 'imobilizer') ||
+      (u.immobilizedTimer || 0) > 0 ||
       (u.disruptedTimer || 0) > 0 ||
       u.rangedCooldown > 0 ||
       (u.weaponOverheatTimer || 0) > 0
@@ -4203,7 +4203,7 @@ export class GameWorld {
       u.dead ||
       u.isWorker ||
       u.stunTimer > 0 ||
-      ((u.immobilizedTimer || 0) > 0 && u.immobilizedKind !== 'imobilizer') ||
+      (u.immobilizedTimer || 0) > 0 ||
       (u.blockStunTimer || 0) > 0 ||
       u.interruptWindup > 0
     ) {
@@ -5075,6 +5075,14 @@ export class GameWorld {
         const thrown = this.throwTacticalItem(u, utilDef, opts);
         if (thrown) {
           thrown.manaRestore = utilDef.manaRestore || 75;
+        }
+        // Throwing the last mana_stone removes it from inventory so passive regen ceases immediately.
+        if (u.utilityCharges <= 0) {
+          u.utilityItemId = null;
+          u.utilityItem = null;
+          if (Array.isArray(u.itemSlots)) {
+            u.itemSlots = u.itemSlots.map((sid) => (sid === 'mana_stone' ? null : sid));
+          }
         }
         this.addFloatingText(u.x, u.y + 2.1, u.z, 'MANA STONE!', '#a855f7');
         if (u.isPlayer) this.sfx.play('mana_kit', 0.24);
@@ -10724,13 +10732,9 @@ export class GameWorld {
       // plus official passive state bonuses: Mana Stone (+1/s), Friendly Lair/Sublair/Shrine aura (+2/s), Blessing (+4/s).
       if ((u.maxMana || 0) > 0 && (u.mana ?? u.maxMana) < u.maxMana) {
         const hasManaStone =
-          ((u.utilityItemId === 'mana_stone' || u.utilityItem?.id === 'mana_stone') && (u.utilityCharges ?? 1) > 0) ||
-          (Array.isArray(u.itemSlots) &&
-            u.itemSlots.some(
-              (sid, si) =>
-                sid === 'mana_stone' &&
-                (si === 0 ? (u.utilityCharges ?? 1) : si === 1 ? (u.tacticalCharges ?? 1) : (u.packCharges ?? 1)) > 0
-            ));
+          u.utilityItemId === 'mana_stone' ||
+          u.utilityItem?.id === 'mana_stone' ||
+          (Array.isArray(u.itemSlots) && u.itemSlots.includes('mana_stone'));
         const healerRateMult = hasManaStone && u.def?.isHealer ? 2.5 : 1.0;
         const baseRateMs = Math.max(20, Math.round((Number(u.def?.manaRegenRate) || 1000) / healerRateMult));
         const baseAmt =

@@ -5562,13 +5562,14 @@ class FastUnitQASuite(unittest.TestCase):
             const mine = w.deployables.find((d) => d.kind === 'landmine');
             const mineLife = mine ? mine.life : 0;
 
-            // 5. mana_stone passive regen stops when utilityCharges === 0
-            const wB = new GameWorld({ allyFaction: 'beast', mapId: 'eden2' });
+            // 5. mana_stone passive regen stops once thrown via useSlot3Kit
+            const wB = new GameWorld({ faction: 'beast', mapId: 'eden2' });
             wB.sfx = sfxStub;
             const bp = wB.player;
-            bp.maxMana = 100; bp.mana = 20; bp.utilityItemId = 'mana_stone'; bp.utilityCharges = 0;
+            bp.maxMana = 100; bp.mana = 20; bp.utilityItemId = 'mana_stone'; bp.utilityCharges = 1; bp.kitCooldown = 0;
             bp.itemSlots = ['mana_stone', null, null];
-            bp.x = 50; bp.z = 50; // away from Lair aura
+            bp.x = 0; bp.z = 0; // away from Lair aura
+            wB.useSlot3Kit(bp, { chargeRatio: 0.75 });
             wB.update(1.5);
             const manaAfterZeroCharges = bp.mana;
 
@@ -5579,8 +5580,8 @@ class FastUnitQASuite(unittest.TestCase):
             """
         )
         r = json.loads(out.strip().splitlines()[-1])
-        self.assertTrue(r["canMeleeImmob"], "imobilizer must allow melee attacks")
-        self.assertTrue(r["canFireImmob"], "imobilizer must allow ranged attacks")
+        self.assertFalse(r["canMeleeImmob"], "imobilizer matches params.json attackSpeedMult=0.0 for melee")
+        self.assertFalse(r["canFireImmob"], "imobilizer matches params.json attackSpeedMult=0.0 for ranged")
         self.assertFalse(r["canMeleeSnare"], "beast_snare must block melee attacks")
         self.assertFalse(r["canFireSnare"], "beast_snare must block ranged attacks")
         self.assertFalse(r["canFireDisrupted"], "disruptor must disable enemy ranged weapon fire")
