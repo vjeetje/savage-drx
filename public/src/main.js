@@ -5911,6 +5911,19 @@ export class SavageDRXClient {
       p.itemChargeRatio = 0;
       p.itemChargeSlot = 0;
     }
+    // Continuous beam/flame weapon audio loops (fluxgun, surge, blaze, beast_blaze)
+    const contWepId = p.equippedWeapon?.id;
+    const shouldLoopWeaponAudio =
+      this.mouseDownL &&
+      !p.dead &&
+      !p.blocking &&
+      p.activeSlot === 2 &&
+      (contWepId === 'fluxgun' || contWepId === 'surge' || contWepId === 'blaze' || contWepId === 'beast_blaze');
+    if (shouldLoopWeaponAudio) {
+      if (typeof this.sfx?.startWeaponLoop === 'function') this.sfx.startWeaponLoop(contWepId, 0.22);
+    } else if (typeof this.sfx?.stopWeaponLoop === 'function') {
+      this.sfx.stopWeaponLoop();
+    }
     if (this.mouseDownL && !p.blocking) {
       if (p.activeSlot === 2 && p.weaponCharging && typeof this.world.updateWeaponCharge === 'function') {
         this.world.updateWeaponCharge(p, dt);

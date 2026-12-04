@@ -12526,6 +12526,7 @@ export class GameWorld {
     const dFlags = Array.isArray(p.damageFlags) ? p.damageFlags : [];
     const hasDmgFlag = (tok) => dFlags.includes(tok) || dFlags.includes('+' + tok);
     const noFalloff = Boolean(p.noFalloff || hasDmgFlag('no_falloff'));
+    const noReaction = hasDmgFlag('no_reaction');
     const noSelfSplash = hasDmgFlag('self_none');
     const selfHalf = hasDmgFlag('self_half');
 
@@ -12543,7 +12544,7 @@ export class GameWorld {
         const pierce = target.def?.isSiege ? (p.siegePierce ?? 1.0) : (p.unitPierce ?? 1.0);
         const selfMult = isSelf ? (selfHalf ? 0.5 : 1.0) : 1.0;
         const unitDmg = Math.max(4, Math.round(rawBaseDmg * pierce * falloff * selfMult));
-        this._damageUnit(target, unitDmg, shooter, false, { isSplash: true });
+        this._damageUnit(target, unitDmg, shooter, false, { isSplash: true, noReaction });
         if (!isSelf) this._applyWeaponOnHitEffects(shooter, target, p, unitDmg);
       }
     }
@@ -12554,7 +12555,7 @@ export class GameWorld {
       const dV = hbox ? (p.y < hbox.minY ? hbox.minY - p.y : p.y > hbox.maxY ? p.y - hbox.maxY : 0) : Math.abs(p.y - (npc.y || 0));
       const d3 = Math.hypot(dH, dV);
       if (d3 <= p.splash + (hbox ? 0.1 : npc.radius)) {
-        const falloff = p.noFalloff ? 1.0 : clamp(1.0 - d3 / blastRadius, 0.15, 1.0);
+        const falloff = noFalloff ? 1.0 : clamp(1.0 - d3 / blastRadius, 0.15, 1.0);
         const npcDmg = Math.max(4, Math.round(rawBaseDmg * (p.unitPierce ?? 1.0) * falloff));
         this._damageNPC(npc, npcDmg, shooter);
       }
@@ -12594,7 +12595,7 @@ export class GameWorld {
         ) {
           b.corrodedTimer = 4.0;
         }
-        const falloff = p.noFalloff ? 1.0 : clamp(1.0 - d3Min / blastRadius, 0.25, 1.0);
+        const falloff = noFalloff ? 1.0 : clamp(1.0 - d3Min / blastRadius, 0.25, 1.0);
         const bDmg = Math.max(
           4,
           Math.round((p.baseDamage ?? p.damage) * (p.bldPierce ?? p.bldgMult ?? 0.5) * falloff)

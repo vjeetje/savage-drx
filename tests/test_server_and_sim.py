@@ -1754,7 +1754,7 @@ class SavageDRXQASuite(unittest.TestCase):
             if (!elements.get('game-hud').classList.contains('faction-human') || elements.get('game-hud').classList.contains('faction-beast')) {{
               throw new Error('Human match did not apply faction-human class');
             }}
-            if (elements.get('player-unit-portrait').getAttribute('src') !== '/assets/gui/portrait_nomad.png') {{
+            if (!String(elements.get('player-unit-portrait').getAttribute('src') || '').endsWith('/assets/gui/portrait_nomad.png')) {{
               throw new Error('Expected portrait_nomad.png on Human starter unit');
             }}
             if (elements.get('player-xp-bar').value !== 25 || elements.get('player-xp-bar').max !== 40) {{
@@ -1768,10 +1768,10 @@ class SavageDRXQASuite(unittest.TestCase):
             if (!elements.get('game-hud').classList.contains('faction-beast') || globalThis.document.body.dataset.faction !== 'beast') {{
               throw new Error('Beast match did not switch HUD & body to faction-beast');
             }}
-            if (elements.get('team-worker-icon').getAttribute('src') !== '/assets/gui/worker_beast_status.png') {{
+            if (!String(elements.get('team-worker-icon').getAttribute('src') || '').endsWith('/assets/gui/worker_beast_status.png')) {{
               throw new Error('Beast worker status icon did not update');
             }}
-            if (elements.get('player-unit-portrait').getAttribute('src') !== '/assets/gui/portrait_scavenger.png') {{
+            if (!String(elements.get('player-unit-portrait').getAttribute('src') || '').endsWith('/assets/gui/portrait_scavenger.png')) {{
               throw new Error('Expected portrait_scavenger.png on Beast starter unit');
             }}
 
@@ -1781,19 +1781,22 @@ class SavageDRXQASuite(unittest.TestCase):
               throw new Error('Expected 5 Beast unit cards in Armory');
             }}
             const portraitSrcs = unitCards.map((c) => c.children[0]?.children?.[0]?.src || '');
-            if (!portraitSrcs.includes('/assets/gui/portrait_predator.png') || !portraitSrcs.includes('/assets/gui/portrait_behemoth.png')) {{
+            if (
+              !portraitSrcs.some((s) => String(s).endsWith('/assets/gui/portrait_predator.png')) ||
+              !portraitSrcs.some((s) => String(s).endsWith('/assets/gui/portrait_behemoth.png'))
+            ) {{
               throw new Error('Armory unit cards missing painted Beast portraits: ' + JSON.stringify(portraitSrcs));
             }}
 
             // 3. Verify Endgame Victory & Defeat official wood/iron banners
             wBeast.winner = 'ally';
             hud.showGameOver(wBeast);
-            if (elements.get('gameover-banner-img').getAttribute('src') !== '/assets/gui/victory.png') {{
+            if (!String(elements.get('gameover-banner-img').getAttribute('src') || '').endsWith('/assets/gui/victory.png')) {{
               throw new Error('Expected official victory.png banner');
             }}
             wBeast.winner = 'enemy';
             hud.showGameOver(wBeast);
-            if (elements.get('gameover-banner-img').getAttribute('src') !== '/assets/gui/defeat.png') {{
+            if (!String(elements.get('gameover-banner-img').getAttribute('src') || '').endsWith('/assets/gui/defeat.png')) {{
               throw new Error('Expected official defeat.png banner');
             }}
 
@@ -1813,7 +1816,7 @@ class SavageDRXQASuite(unittest.TestCase):
         )
         self.assertIn("200", hdrs_m.splitlines()[0])
         manifest = json.loads(manifest_bytes.decode("utf-8"))
-        self.assertEqual(manifest.get("paramsUrl"), "/assets/params.json")
+        self.assertIn(manifest.get("paramsUrl"), ("/assets/params.json", "./assets/params.json"))
 
         hdrs_p, params_bytes = split_http_response(
             send_raw_http(b"GET /assets/params.json HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")

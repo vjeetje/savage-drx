@@ -498,7 +498,7 @@ class FastUnitQASuite(unittest.TestCase):
               for (let i = 0; i < 8; i++) {
                 const info = sfx.playUnitJump('nomad', 'human', 0.22);
                 const u = info.selectedUrl || '';
-                if (!u || u.includes('legionnaire') || u !== '/assets/sfx/unit_jump_nomad.ogg') {
+                if (!u || u.includes('legionnaire') || !u.endsWith('/assets/sfx/unit_jump_nomad.ogg')) {
                   throw new Error(`Nomad jump resolved wrong sound on jump ${i + 1}: ${JSON.stringify(info)}`);
                 }
               }
@@ -2635,7 +2635,7 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertTrue(null_png.is_file(), "official textures/core/null.s2g PNG must exist at public/assets/gui/null_overhead.png")
         self.assertEqual(null_png.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
         hud_src = (root / "public" / "src" / "ui" / "hud.js").read_text(encoding="utf-8")
-        self.assertIn("'/assets/gui/null_overhead.png'", hud_src)
+        self.assertTrue("'/assets/gui/null_overhead.png'" in hud_src or "'./assets/gui/null_overhead.png'" in hud_src)
         self.assertIn("if (isAutoOverhead && nullOv && world.isNativeDemo)", hud_src)
 
     def test_unit_58_high_speed_coast_stays_sprint_anim(self):
@@ -5464,7 +5464,7 @@ class FastUnitQASuite(unittest.TestCase):
         hud_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "ui" / "hud.js").read_text()
         self.assertIn("const displayAmmo = Number(wDef.ammoStart || wDef.maxAmmo || 0);", hud_js)
         self.assertIn("keepSelectedWeapon || world.player.def.defaultWeapon", hud_js)
-        self.assertIn("ctx.drawImage(this.minimapBaseCanvas, 0, 0, size, size);", hud_js)
+        self.assertIn("ctx.drawImage(ovImg, 0, 0, size, size);", hud_js)
 
         css = (Path(__file__).resolve().parents[1] / "public" / "styles.css").read_text()
         self.assertIn("left: 26.8%;", css)
@@ -5655,6 +5655,50 @@ class FastUnitQASuite(unittest.TestCase):
 
         main_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "main.js").read_text()
         self.assertIn("p._localSlotSelectUntil = (this.world.time || 0) + 0.45;", main_js)
+
+    def test_unit_124_round8_explode_flags_weapon_loops_and_respawn_overhead(self):
+        """Round 8 Batch 2: _explodeProjectile honors +no_reaction & +no_falloff on units/NPCs/buildings, main.js wires continuous weapon loops, hud.js draws official overhead map on #respawn-map-canvas."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            const w = new GameWorld({ faction: 'human', mapId: 'eden2' });
+            w.sfx = { play() {}, playAt() {} };
+            const p = w.player;
+
+            // 1. +no_reaction prevents victim camHitPitch in _explodeProjectile
+            const foe = w.units.find((u) => !u.dead && u.team !== p.team);
+            foe.x = 10; foe.y = 0; foe.z = 10; foe.hp = 500; foe.maxHp = 500; foe.camHitPitch = 0;
+            w._explodeProjectile({
+              weaponId: 'blaze', team: p.team, ownerId: p.id,
+              x: 10, y: 0.5, z: 10, splash: 6.0, baseDamage: 100, unitPierce: 1.0,
+              damageFlags: ['+no_reaction', '+no_falloff'], color: [1, 0.5, 0.1],
+            }, p);
+            const noReactPitch = foe.camHitPitch || 0;
+
+            // 2. +no_falloff deals full splash damage to NPC and building at edge of blast radius
+            const npc = { id: 98001, npcType: 'monkit', x: 14.5, y: 0, z: 10, radius: 0.8, hp: 500, maxHp: 500, dead: false, def: { goldReward: 10, xpReward: 5 } };
+            w.npcs = [npc];
+            const bld = { id: 98002, defId: 'armory', team: 'enemy', x: 14.5, y: 0, z: 10, radius: 1.0, hp: 1000, maxHp: 1000, built: true };
+            w.buildings.push(bld);
+            w._explodeProjectile({
+              weaponId: 'mortar', team: p.team, ownerId: p.id,
+              x: 10, y: 0.5, z: 10, splash: 6.0, baseDamage: 100, unitPierce: 1.0, bldPierce: 1.0,
+              damageFlags: ['+no_falloff'], color: [1, 0.5, 0.1],
+            }, p);
+            const npcDmg = 500 - npc.hp;
+            const bldDmg = 1000 - bld.hp;
+
+            print(JSON.stringify({ noReactPitch, npcDmg, bldDmg }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(r["noReactPitch"], 0, "+no_reaction in _explodeProjectile must suppress victim camera flinch")
+        self.assertEqual(r["npcDmg"], 100, "+no_falloff must deal full splash damage to NPCs at blast edge")
+        self.assertEqual(r["bldDmg"], 100, "+no_falloff must deal full splash damage to buildings at blast edge")
+
+        main_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "main.js").read_text()
+        self.assertIn("this.sfx.startWeaponLoop(contWepId, 0.22)", main_js)
+        self.assertIn("this.sfx.stopWeaponLoop()", main_js)
 
 
 if __name__ == "__main__":

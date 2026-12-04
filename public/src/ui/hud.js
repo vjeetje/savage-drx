@@ -1966,12 +1966,22 @@ export class HUDController {
     const half = w.worldHalf || this.currentWorldHalf || WORLD_HALF;
     const toMap = (wx) => ((wx + half) / (half * 2)) * size;
 
-    ctx.fillStyle = '#1b2f24';
+    ctx.fillStyle = '#2b3f2f';
     ctx.fillRect(0, 0, size, size);
-    if (this.minimapBaseCanvas && this.minimapBaseCanvas.width > 0) {
+    const ovImg = w.mapDef?.id && this.overheadImages ? this.overheadImages[w.mapDef.id] : null;
+    const nullOv =
+      this._nullOverheadImg && this._nullOverheadImg.complete && this._nullOverheadImg.naturalWidth > 0
+        ? this._nullOverheadImg
+        : null;
+    if (ovImg && ovImg.complete && ovImg.naturalWidth > 0) {
       ctx.save();
-      ctx.globalAlpha = 0.78;
-      ctx.drawImage(this.minimapBaseCanvas, 0, 0, size, size);
+      ctx.globalAlpha = 0.88;
+      ctx.drawImage(ovImg, 0, 0, size, size);
+      ctx.restore();
+    } else if (nullOv) {
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(nullOv, 0, 0, size, size);
       ctx.restore();
     }
     // Subtle tactical radar grid so spawn nodes are readable even before terrain cache renders
