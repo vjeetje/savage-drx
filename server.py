@@ -2838,9 +2838,19 @@ class SilverbackSession:
                             }
                 except (TypeError, ValueError):
                     pass
-            # CNET_INPUTSTATE (0x03): <magic=0x00234C9E><rel=0><ack=-1><op=0x03><last_frame_received><num_cmds=1><input_seq><gametime_ms><mask=0x1F><delta_ms><pitch><yaw><movement><buttons>
+            raw_slot = inp.get("slot")
+            if raw_slot is not None:
+                try:
+                    slot_0 = max(0, min(15, int(raw_slot) - 1)) if int(raw_slot) >= 1 else max(0, min(15, int(raw_slot)))
+                    self._last_sent_inv_slot = slot_0
+                except (TypeError, ValueError):
+                    slot_0 = int(getattr(self, "_last_sent_inv_slot", 0) or 0)
+            else:
+                slot_0 = int(getattr(self, "_last_sent_inv_slot", 0) or 0)
+            # CNET_INPUTSTATE (0x03): <magic=0x00234C9E><rel=0><ack=-1><op=0x03><last_frame_received><num_cmds=1><input_seq><gametime_ms><mask=0x3F><delta_ms><pitch><yaw><movement><buttons><item>
+            # Official Silverback64 bit 0x20 carries the 0-based active inventory slot (item uint8 0..15).
             pkt = struct.pack(
-                "<IBhBiBiiBBhhBB",
+                "<IBhBiBiiBBhhBBB",
                 0x00234C9E,
                 0,
                 self.client_id,
@@ -2849,22 +2859,14 @@ class SilverbackSession:
                 1,
                 self.input_seq_out,
                 now_ms,
-                0x1F,
+                0x3F,
                 delta_ms,
                 pitch_i16,
                 yaw_i16,
                 movement,
                 buttons_u8,
+                slot_0 & 0xFF,
             )
-            raw_slot = inp.get("slot")
-            if raw_slot is not None:
-                try:
-                    slot_0 = max(0, min(15, int(raw_slot) - 1)) if int(raw_slot) >= 1 else max(0, min(15, int(raw_slot)))
-                    if getattr(self, "_last_sent_inv_slot", None) != slot_0:
-                        self._last_sent_inv_slot = slot_0
-                        self.send_reliable_cmd(f"inv_select {slot_0}")
-                except (TypeError, ValueError):
-                    pass
             self.sock.sendto(pkt, (self.host, self.port))
             return True
         except Exception:
@@ -5600,7 +5602,8 @@ class SavageDRXRequestHandler(http.server.BaseHTTPRequestHandler):
                 elif action == "inv_select":
                     slot_idx = max(0, min(15, int(msg.get("slot") or 0)))
                     session._last_sent_inv_slot = slot_idx
-                    res = {"ok": session.send_reliable_cmd(f"inv_select {slot_idx}"), "action": action, "slot": slot_idx}
+                    ok_sel = session.send_input({"slot": slot_idx + 1, "deltaMs": 20}, from_user=True)
+                    res = {"ok": bool(ok_sel), "action": action, "slot": slot_idx}
                 elif action == "giveback":
                     slot_idx = max(0, min(15, int(msg.get("slot") or 0)))
                     res = {"ok": session.send_reliable_cmd(f"giveback {slot_idx}"), "action": action, "slot": slot_idx}

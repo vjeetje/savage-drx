@@ -3122,8 +3122,8 @@ class FastUnitQASuite(unittest.TestCase):
         # Find the CNET_INPUTSTATE (op=0x03) packet
         inp_pkts = [p for p in sent_pkts if len(p) >= 8 and p[7] == 0x03]
         self.assertGreaterEqual(len(inp_pkts), 1, "Expected CNET_INPUTSTATE relinquish packet")
-        # Unpack <IBhBiBiiBBhhBB -> num_cmds is index 5, buttons_u8 is index 13
-        fields = struct.unpack("<IBhBiBiiBBhhBB", inp_pkts[0])
+        # Unpack <IBhBiBiiBBhhBBB -> num_cmds is index 5, buttons_u8 is index 13, item slot is index 14
+        fields = struct.unpack("<IBhBiBiiBBhhBBB", inp_pkts[0])
         self.assertEqual(fields[5], 1, "Relinquish pulse must send num_cmds=1 (not 0 keepalive)")
         self.assertEqual(fields[13] & 0x01, 1, "Relinquish pulse must set IN_ATTACK (0x01)")
 
@@ -5399,6 +5399,46 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertIn('g_cmd = f"give {wep_tid} 1"', srv_py)
         self.assertIn('it_cmd = f"give {it_tid} {sl_idx}"', srv_py)
         self.assertIn('self.send_reliable_cmd(f"give {tid} {sl}")', srv_py)
+
+    def test_unit_118_cnet_inputstate_item_slot_and_spectate_guard(self):
+        """Live Playtest P0: CNET_INPUTSTATE encodes 0-based active inventory slot in bit 0x20 (mask 0x3F), and Spectate guards alive field state."""
+        import struct
+        import server
+
+        sent_pkts = []
+
+        class DummySock:
+            def sendto(self, data, addr):
+                sent_pkts.append(data)
+
+        sess = server.SilverbackSession("127.0.0.1:11236", hint_map="eden2")
+        sess.connected = True
+        sess.sock = DummySock()
+        sess.client_id = 7
+        sess.last_srv_frame = 42
+        sess._last_srv_time_ms = 10000
+
+        # Selecting 1-based slot=2 (Slot 2 ranged weapon) must encode mask=0x3F and item=1 (0-based)
+        ok1 = sess.send_input({"slot": 2, "buttons": 1, "deltaMs": 48}, from_user=True)
+        self.assertTrue(ok1)
+        self.assertEqual(len(sent_pkts), 1)
+        unpacked = struct.unpack("<IBhBiBiiBBhhBBB", sent_pkts[0])
+        self.assertEqual(unpacked[8], 0x3F, "CNET_INPUTSTATE mask must include 0x20 (item byte)")
+        self.assertEqual(unpacked[13], 1, "buttons must encode attack=1")
+        self.assertEqual(unpacked[14], 1, "item byte must encode 0-based slot 1 for 1-based slot=2")
+
+        # Subsequent send_input without explicit slot must preserve _last_sent_inv_slot=1
+        ok2 = sess.send_input({"buttons": 0, "deltaMs": 48}, from_user=True)
+        self.assertTrue(ok2)
+        unpacked2 = struct.unpack("<IBhBiBiiBBhhBBB", sent_pkts[1])
+        self.assertEqual(unpacked2[8], 0x3F)
+        self.assertEqual(unpacked2[14], 1)
+
+        srv_py = (Path(__file__).resolve().parents[1] / "server.py").read_text()
+        self.assertIn('ok_sel = session.send_input({"slot": slot_idx + 1, "deltaMs": 20}, from_user=True)', srv_py)
+
+        main_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "main.js").read_text()
+        self.assertIn("Cannot switch to Spectators while alive on the field", main_js)
 
 
 if __name__ == "__main__":

@@ -3957,6 +3957,23 @@ export class SavageDRXClient {
 
   setSpectatorMode(enabled = true, opts = {}) {
     if (!this.world) return;
+    if (
+      Boolean(enabled) &&
+      !opts?.skipDrxTeamCmd &&
+      this.world?.drxRemoteActive &&
+      !this.world.isNativeDemo &&
+      Number(this.world.drxPov?.status) === 4 &&
+      Number(this.world.drxPov?.hp || 0) > 0
+    ) {
+      // Official Silverback64 rejects team_join 0 while alive on the field ("You can't switch teams while on the field").
+      // Avoid flipping local UI into a desynced Spectator state while still alive on Team 1/2.
+      this.world.pushEvent(
+        '[DRX] Cannot switch to Spectators while alive on the field — return to respawn first.',
+        'warn'
+      );
+      this.hud.update(this.world, this.uiState, this.renderer, this.currentFps);
+      return;
+    }
     this.uiState.spectatorMode = Boolean(enabled);
     if (this.uiState.spectatorMode) {
       this.uiState.mode = 'spectator';
