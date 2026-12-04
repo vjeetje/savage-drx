@@ -2446,7 +2446,7 @@ class SilverbackSession:
                                         if missing_buys and (time.monotonic() - getattr(self, "_last_buy_retry_at", 0.0)) >= 0.4:
                                             self._last_buy_retry_at = time.monotonic()
                                             for tid, sl in missing_buys:
-                                                self.send_reliable_cmd(f"purchase {tid} {sl}")
+                                                self.send_reliable_cmd(f"give {tid} {sl}")
                                 elif ps_status == 4 and ps_hp > 0:
                                     self._last_deploy_cmd = None
                                     self._pending_loadout_purchases = []
@@ -3158,16 +3158,17 @@ class SilverbackSession:
         if clean_wep:
             wep_tid = self._resolve_object_type_id(clean_wep)
             if wep_tid is not None:
-                p_cmd = f"purchase {wep_tid} 1"
-                self.send_reliable_cmd(p_cmd)
-                cmds.append(p_cmd)
+                # Official Silverback64 wire protocol (verified live on 144.76.201.216:11236): `give <type_id> <slot>`
+                g_cmd = f"give {wep_tid} 1"
+                self.send_reliable_cmd(g_cmd)
+                cmds.append(g_cmd)
                 pending_buys.append((wep_tid, 1))
         for it in clean_items:
             it_key = str(it["objectKey"]).strip()
             it_tid = self._resolve_object_type_id(it_key)
             if it_tid is not None:
                 sl_idx = int(it["slot"])
-                it_cmd = f"purchase {it_tid} {sl_idx}"
+                it_cmd = f"give {it_tid} {sl_idx}"
                 self.send_reliable_cmd(it_cmd)
                 cmds.append(it_cmd)
                 pending_buys.append((it_tid, sl_idx))

@@ -2060,10 +2060,10 @@ class FastUnitQASuite(unittest.TestCase):
         )
         self.assertTrue(res.get("ok"))
         self.assertIn("unit human_savage", sent_cmds)
-        self.assertIn("purchase 31 1", sent_cmds)
-        self.assertIn("purchase 41 2", sent_cmds)
-        self.assertIn("purchase 42 3", sent_cmds)
-        self.assertIn("purchase 43 4", sent_cmds)
+        self.assertIn("give 31 1", sent_cmds)
+        self.assertIn("give 41 2", sent_cmds)
+        self.assertIn("give 42 3", sent_cmds)
+        self.assertIn("give 43 4", sent_cmds)
         self.assertIn("spawnfrom 244", sent_cmds)
         self.assertEqual(len([c for c in sent_cmds if " 9" in c]), 0)
 
@@ -5392,6 +5392,13 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertIn("Out of stock", hud_js)
         self.assertIn("in stock", hud_js)
         self.assertIn("updateItemStock", hud_js)
+
+    def test_unit_117_round6_live_give_tid_slot_protocol(self):
+        """Round 6 Batch 4: server.py uses live-verified Silverback64 wire command `give <tid> <slot>` for loadout weapons & items."""
+        srv_py = (Path(__file__).resolve().parents[1] / "server.py").read_text()
+        self.assertIn('g_cmd = f"give {wep_tid} 1"', srv_py)
+        self.assertIn('it_cmd = f"give {it_tid} {sl_idx}"', srv_py)
+        self.assertIn('self.send_reliable_cmd(f"give {tid} {sl}")', srv_py)
 
 
 if __name__ == "__main__":
