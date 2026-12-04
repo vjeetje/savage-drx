@@ -5472,6 +5472,56 @@ class FastUnitQASuite(unittest.TestCase):
         sfx_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "audio" / "sfx.js").read_text()
         self.assertIn("el.preload = 'metadata';", sfx_js)
 
+    def test_unit_120_round7_beast_keys_accuracy_and_tr_sync(self):
+        """Round 7 Batch 1: Beast live objectKeys (beast_poison/beast_snare/beast_recharge/beast_gateway), summon manaCost=120, accuracy hydration, and server.py `tr` team resource sync."""
+        import struct
+        import server
+
+        out = run_jsc_module(
+            r"""
+            import { WEAPON_DEFS, TACTICAL_ITEMS, applyOfficialParamsJson } from './src/config.js';
+            const staticSummonMana = WEAPON_DEFS.summon.manaCost;
+            applyOfficialParamsJson({
+              objects: {
+                human_scattergun: { accuracy: 0.11 },
+                human_repeater: { accuracy: 0.8 },
+              },
+            });
+            print(JSON.stringify({
+              acidKey: WEAPON_DEFS.acid.objectKey,
+              entangleKey: WEAPON_DEFS.entangle.objectKey,
+              regenKey: TACTICAL_ITEMS.beast_regen.objectKey,
+              portalKey: TACTICAL_ITEMS.beast_portal.objectKey,
+              staticSummonMana,
+              scatterAcc: WEAPON_DEFS.scattergun.accuracy,
+              repeaterAcc: WEAPON_DEFS.repeater.accuracy,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(r["acidKey"], "beast_poison")
+        self.assertEqual(r["entangleKey"], "beast_snare")
+        self.assertEqual(r["regenKey"], "beast_stamina_boost")
+        self.assertEqual(r["portalKey"], "beast_gateway")
+        self.assertEqual(r["staticSummonMana"], 120)
+        self.assertAlmostEqual(r["scatterAcc"], 0.11, places=3)
+        self.assertAlmostEqual(r["repeaterAcc"], 0.8, places=3)
+
+        # Verify server.py parses live `tr <resIdx> <amount>` and preserves it over ST_TEAM_STATS zeros
+        sess = server.SilverbackSession("127.0.0.1:11236", hint_map="eden2")
+        sess.team = 1
+        body = b"\x01\x00\xfftr 2 4750\x00\x01\x00\xfftr 1 1850\x00\x01\x00\xfftr 6 320\x00"
+        sess._parse_reliable_commands(body)
+        self.assertEqual(sess._team_resources[1].get("g"), 4750)
+        self.assertEqual(sess._team_resources[1].get("s"), 1850)
+        self.assertEqual(sess._team_resources[1].get("fire"), 320)
+        # ST_TEAM_STATS (sid=437) with g=0 must not erase _team_resources[1]["g"]
+        sess._apply_state_string(437, "g\\0\\s\\0\\k\\2")
+        merged = dict(sess._team_stats[1])
+        merged.update(sess._team_resources[1])
+        self.assertEqual(merged["g"], 4750)
+        self.assertEqual(merged["s"], 1850)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

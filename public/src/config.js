@@ -932,7 +932,7 @@ export const WEAPON_DEFS = {
   },
   acid: {
     id: 'acid',
-    objectKey: 'beast_acid',
+    objectKey: 'beast_poison',
     faction: 'beast',
     name: 'Corrosive Acid (Entropy T1)',
     vmKey: 'vm_entropy',
@@ -1152,7 +1152,7 @@ export const WEAPON_DEFS = {
   },
   entangle: {
     id: 'entangle',
-    objectKey: 'beast_entangle',
+    objectKey: 'beast_snare',
     faction: 'beast',
     name: 'Entangle Vine (Strata T1)',
     vmKey: 'vm_strata',
@@ -1455,6 +1455,7 @@ export const WEAPON_DEFS = {
     reqBuilding: 'sanctuary',
     minTier: 1,
     damage: 1200, // beast_summoner_weapon.object damage 1200 (unitpierce 0.55 = 660, bldpierce 1.05 = 1260, manaCost 120)
+    manaCost: 120,
     transferHealth: 0.35,
     manaTransfer: 10,
     unitPierce: 0.55,
@@ -1817,7 +1818,7 @@ export const TACTICAL_ITEMS = {
     id: 'beast_regen',
     faction: 'beast',
     slot: 'utility',
-    objectKey: 'beast_regen',
+    objectKey: 'beast_stamina_boost',
     name: 'Regeneration Stone',
     iconKey: 'item_beast_regen',
     cost: 175,
@@ -1901,7 +1902,7 @@ export const TACTICAL_ITEMS = {
     id: 'beast_portal',
     faction: 'beast',
     slot: 'tactical',
-    objectKey: 'beast_portal',
+    objectKey: 'beast_gateway',
     name: 'Lair Recall',
     iconKey: 'item_beast_portal',
     cost: 500,
@@ -4459,6 +4460,7 @@ export function applyOfficialParamsJson(data) {
       if (typeof o.speedPenalty === 'number' && o.speedPenalty > 0) wDef.speedPenalty = o.speedPenalty;
       if (typeof o.chargeTime === 'number') wDef.chargeTimeMs = o.chargeTime;
       if (typeof o.spinupTime === 'number') wDef.spinupTimeMs = o.spinupTime;
+      if (typeof o.accuracy === 'number' && o.accuracy > 0) wDef.accuracy = o.accuracy;
       if (Array.isArray(o.chargeFlags)) wDef.chargeFlags = o.chargeFlags.slice();
       if (Array.isArray(o.heatFlags) && o.heatFlags.length > 0) wDef.heatFlags = o.heatFlags.slice();
       if (typeof o.bounce === 'number') wDef.bounce = o.bounce;

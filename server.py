@@ -945,6 +945,7 @@ class SilverbackSession:
         self._vote_desc: str = ""
         self._team_state_strings: dict[int, dict[str, str]] = {}
         self._team_stats: dict[int, dict[str, int]] = {1: {"g": 0, "s": 0}, 2: {"g": 0, "s": 0}}
+        self._team_resources: dict[int, dict[str, int]] = {1: {}, 2: {}}
         self._big_str_bufs: dict[int, bytearray] = {}
         self._big_str_expected: dict[int, int] = {}
         self._pending_buildings: list[dict[str, object]] = []
@@ -1115,6 +1116,23 @@ class SilverbackSession:
                                     self._team_research_counts[ru_name] = ru_cnt
                                 else:
                                     self._team_research_counts.pop(ru_name, None)
+                                self._force_snapshot_emit = True
+                    elif low_cmd.startswith("tr "):
+                        # Silverback64 SERVER_CMD_TEAM_RESOURCE (`tr <resIdx> <amount>` or `tr <team> <resIdx> <amount>`)
+                        # Official resource indices: 1=stone(s), 2=gold(g), 3=electric, 4=magnetic, 5=chemical, 6=fire, 7=strata, 8=entropy
+                        tr_parts = clean_cmd.split()
+                        tr_map = {1: "s", 2: "g", 3: "electric", 4: "magnetic", 5: "chemical", 6: "fire", 7: "strata", 8: "entropy"}
+                        if len(tr_parts) >= 4 and tr_parts[1] in ("1", "2") and tr_parts[2].isdigit() and tr_parts[3].lstrip("-").isdigit():
+                            tr_team = int(tr_parts[1])
+                            tr_key = tr_map.get(int(tr_parts[2]))
+                            if tr_key:
+                                self._team_resources[tr_team][tr_key] = max(0, int(tr_parts[3]))
+                                self._force_snapshot_emit = True
+                        elif len(tr_parts) >= 3 and tr_parts[1].isdigit() and tr_parts[2].lstrip("-").isdigit():
+                            tr_team = int(self.team) if int(self.team or 0) in (1, 2) else 1
+                            tr_key = tr_map.get(int(tr_parts[1]))
+                            if tr_key:
+                                self._team_resources[tr_team][tr_key] = max(0, int(tr_parts[2]))
                                 self._force_snapshot_emit = True
                     elif low_cmd.startswith("sca "):
                         cvar_q = clean_cmd[4:].strip()
@@ -2722,6 +2740,9 @@ class SilverbackSession:
                                     merged_t.update(self._team_state_strings[tidx])
                                 if tidx in self._team_stats:
                                     merged_t.update(self._team_stats[tidx])
+                                if tidx in self._team_resources and self._team_resources[tidx]:
+                                    # Live `tr` team resource updates are authoritative over ST_TEAM_STATS zeros
+                                    merged_t.update(self._team_resources[tidx])
                                 merged_team_stats[str(tidx)] = merged_t
                             peer.send_json({
                                 "type": "drx_snapshot",

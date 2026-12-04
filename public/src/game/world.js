@@ -1642,7 +1642,6 @@ export class GameWorld {
       relocater: { bldg: 'electric_factory', tier: 2 },
       stamina_boost: { bldg: 'sanctuary', tier: 1 },
       mana_stone: { bldg: 'sanctuary', tier: 1 },
-      beast_regen: { bldg: 'sanctuary', tier: 1 },
       beast_6thsense: { bldg: 'sanctuary', tier: 2 },
       beast_fire_trap: { bldg: 'fire_shrine', tier: 1 },
       beast_immolate: { bldg: 'fire_shrine', tier: 2 },
@@ -3994,9 +3993,14 @@ export class GameWorld {
 
     const fxCfg = r.fx || {};
     const pellets = Math.max(1, Number(r.pellets) || 1);
-    // Deterministic organic cone weave for single-stream flamethrowers + Repeater heat spread;
+    // Hydrated params.json accuracy (0..1): accuracy < 1 introduces authentic angular spread
+    const accSpread =
+      typeof r.accuracy === 'number' && r.accuracy > 0 && r.accuracy < 1.0
+        ? (1.0 - r.accuracy) * 0.14
+        : 0;
+    // Deterministic organic cone weave for single-stream flamethrowers + Repeater heat spread + accuracy spread;
     // skip global base-aim weave when pellets > 1 so multi-pellet patterns stay centered on the crosshair!
-    const totalSpread = (r.spread || 0) + heatSpread;
+    const totalSpread = (accSpread > 0 ? accSpread : (r.spread || 0)) + heatSpread;
     if (totalSpread > 0 && pellets === 1) {
       const rightX = dz;
       const rightZ = -dx;
@@ -4035,7 +4039,7 @@ export class GameWorld {
       let pdz = baseDz;
       if (pellets > 1) {
         // Centered multi-pellet shotgun spread (pi=0 fires dead-center; remaining pellets fill inner & outer rings)
-        const cone = r.spread || (r.accuracy ? (1 - r.accuracy) * 0.14 : 0.08);
+        const cone = accSpread > 0 ? accSpread : (r.spread || 0.08);
         const ang = (pi / pellets) * Math.PI * 2 + (seq % 7) * 0.41;
         const ring = pi === 0 ? 0.0 : 0.28 + 0.72 * (((pi - 1) % 3) / 2);
         const offH = Math.cos(ang) * cone * ring;
