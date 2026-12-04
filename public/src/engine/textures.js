@@ -314,7 +314,7 @@ export async function loadMapSplatTexture(gl, url, nearest = false) {
 
 export async function loadTerrainSplatAtlas(gl) {
   if (typeof fetch !== 'function' || typeof document === 'undefined') return null;
-  const resp = await fetch('/assets/terrain_tiles/splat_manifest.json');
+  const resp = await fetch('./assets/terrain_tiles/splat_manifest.json');
   if (!resp.ok) return null;
   const man = await resp.json();
   const layerCount = Number(man.layerCount) || 0;

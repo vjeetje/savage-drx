@@ -1,0 +1,429 @@
+{
+  "version": "drx-anim-extras-v2",
+  "binUrl": "./assets/anim_extras.bin",
+  "animTexWidth": 1024,
+  "baseAnimTexHeight": 770,
+  "extraRows": 36,
+  "rigClips": {
+    "chaplain": {
+      "jump_mid": {
+        "startFrame": 7751,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_end": {
+        "startFrame": 7752,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_left": {
+        "startFrame": 7751,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_right": {
+        "startFrame": 7751,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_back": {
+        "startFrame": 7751,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      }
+    },
+    "legionnaire": {
+      "jump_mid": {
+        "startFrame": 3727,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_end": {
+        "startFrame": 3728,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_left": {
+        "startFrame": 3727,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_right": {
+        "startFrame": 3727,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_back": {
+        "startFrame": 3727,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      }
+    },
+    "nomad": {
+      "jump_mid": {
+        "startFrame": 8485,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_end": {
+        "startFrame": 8486,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_left": {
+        "startFrame": 8487,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_right": {
+        "startFrame": 8488,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_back": {
+        "startFrame": 8489,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      }
+    },
+    "predator": {
+      "jump_mid": {
+        "startFrame": 1864,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_end": {
+        "startFrame": 1865,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_left": {
+        "startFrame": 1864,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_right": {
+        "startFrame": 1864,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_back": {
+        "startFrame": 1864,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      }
+    },
+    "savage": {
+      "jump_mid": {
+        "startFrame": 3848,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_end": {
+        "startFrame": 3849,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_left": {
+        "startFrame": 3848,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_right": {
+        "startFrame": 3848,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_back": {
+        "startFrame": 3848,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      }
+    },
+    "scavenger": {
+      "jump_mid": {
+        "startFrame": 5064,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_end": {
+        "startFrame": 5065,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_left": {
+        "startFrame": 5066,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_right": {
+        "startFrame": 5067,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_back": {
+        "startFrame": 5068,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      }
+    },
+    "stalker": {
+      "jump_mid": {
+        "startFrame": 5097,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_end": {
+        "startFrame": 5098,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_left": {
+        "startFrame": 5099,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_right": {
+        "startFrame": 5100,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_back": {
+        "startFrame": 5101,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      }
+    },
+    "summoner": {
+      "jump_mid": {
+        "startFrame": 1913,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_end": {
+        "startFrame": 1913,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_left": {
+        "startFrame": 1913,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_right": {
+        "startFrame": 1913,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      },
+      "jump_mid_back": {
+        "startFrame": 1913,
+        "numFrames": 1,
+        "fps": 30.0,
+        "loop": false
+      }
+    }
+  },
+  "vmRigs": {
+    "vm_bow_1p": {
+      "numBones": 52,
+      "texelBase": 791796,
+      "clips": {
+        "idle": {
+          "startFrame": 0,
+          "numFrames": 20,
+          "fps": 15.0,
+          "loop": true
+        },
+        "spinup": {
+          "startFrame": 20,
+          "numFrames": 6,
+          "fps": 20.0,
+          "loop": false
+        },
+        "charge": {
+          "startFrame": 26,
+          "numFrames": 30,
+          "fps": 20.0,
+          "loop": false
+        },
+        "fire": {
+          "startFrame": 56,
+          "numFrames": 23,
+          "fps": 24.0,
+          "loop": false
+        }
+      }
+    },
+    "vm_crossbow_1p": {
+      "numBones": 31,
+      "texelBase": 804120,
+      "clips": {
+        "idle": {
+          "startFrame": 0,
+          "numFrames": 1,
+          "fps": 15.0,
+          "loop": true
+        },
+        "fire": {
+          "startFrame": 1,
+          "numFrames": 14,
+          "fps": 24.0,
+          "loop": false
+        }
+      }
+    },
+    "vm_coilrifle_1p": {
+      "numBones": 10,
+      "texelBase": 805515,
+      "clips": {
+        "idle": {
+          "startFrame": 0,
+          "numFrames": 1,
+          "fps": 15.0,
+          "loop": true
+        },
+        "fire": {
+          "startFrame": 1,
+          "numFrames": 50,
+          "fps": 28.0,
+          "loop": false
+        }
+      }
+    },
+    "vm_strata_1p": {
+      "numBones": 12,
+      "texelBase": 807045,
+      "clips": {
+        "idle": {
+          "startFrame": 0,
+          "numFrames": 78,
+          "fps": 30.0,
+          "loop": true
+        },
+        "spinup": {
+          "startFrame": 78,
+          "numFrames": 40,
+          "fps": 25.0,
+          "loop": false
+        },
+        "charge": {
+          "startFrame": 118,
+          "numFrames": 47,
+          "fps": 25.0,
+          "loop": false
+        },
+        "fire": {
+          "startFrame": 165,
+          "numFrames": 32,
+          "fps": 28.0,
+          "loop": false
+        }
+      }
+    },
+    "vm_strata2_1p": {
+      "numBones": 12,
+      "texelBase": 814137,
+      "clips": {
+        "idle": {
+          "startFrame": 0,
+          "numFrames": 78,
+          "fps": 30.0,
+          "loop": true
+        },
+        "spinup": {
+          "startFrame": 78,
+          "numFrames": 40,
+          "fps": 25.0,
+          "loop": false
+        },
+        "charge": {
+          "startFrame": 118,
+          "numFrames": 47,
+          "fps": 25.0,
+          "loop": false
+        },
+        "fire": {
+          "startFrame": 165,
+          "numFrames": 32,
+          "fps": 28.0,
+          "loop": false
+        }
+      }
+    },
+    "vm_fluxgun_1p": {
+      "numBones": 11,
+      "texelBase": 821229,
+      "clips": {
+        "idle": {
+          "startFrame": 0,
+          "numFrames": 1,
+          "fps": 15.0,
+          "loop": true
+        },
+        "fire": {
+          "startFrame": 1,
+          "numFrames": 25,
+          "fps": 24.0,
+          "loop": false
+        }
+      }
+    },
+    "vm_pulsegun_1p": {
+      "numBones": 16,
+      "texelBase": 822087,
+      "clips": {
+        "idle": {
+          "startFrame": 0,
+          "numFrames": 1,
+          "fps": 15.0,
+          "loop": true
+        },
+        "fire": {
+          "startFrame": 1,
+          "numFrames": 61,
+          "fps": 28.0,
+          "loop": false
+        }
+      }
+    }
+  }
+}

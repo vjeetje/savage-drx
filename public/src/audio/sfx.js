@@ -32,21 +32,21 @@ const NO_PITCH_JITTER = new Set([
 ]);
 
 const DEFAULT_MUSIC_TRACKS = [
-  { id: 'the_savage_age', title: 'The Savage Age', role: 'menu', url: '/assets/music/the_savage_age.ogg' },
-  { id: 'a_new_earth', title: 'A New Earth', role: 'battle', map: 'eden2', url: '/assets/music/a_new_earth.ogg' },
-  { id: 'lost_hills', title: 'Lost Hills', role: 'battle', map: 'crossroads', url: '/assets/music/lost_hills.ogg' },
+  { id: 'the_savage_age', title: 'The Savage Age', role: 'menu', url: './assets/music/the_savage_age.ogg' },
+  { id: 'a_new_earth', title: 'A New Earth', role: 'battle', map: 'eden2', url: './assets/music/a_new_earth.ogg' },
+  { id: 'lost_hills', title: 'Lost Hills', role: 'battle', map: 'crossroads', url: './assets/music/lost_hills.ogg' },
   {
     id: 'the_legion_advances_by_moonlight',
     title: 'The Legion Advances by Moonlight',
     role: 'battle',
     map: 'xr_skirmish',
-    url: '/assets/music/the_legion_advances_by_moonlight.ogg',
+    url: './assets/music/the_legion_advances_by_moonlight.ogg',
   },
   {
     id: 'to_rebuild_and_restore',
     title: 'To Rebuild and Restore',
     role: 'victory',
-    url: '/assets/music/to_rebuild_and_restore.ogg',
+    url: './assets/music/to_rebuild_and_restore.ogg',
   },
 ];
 
@@ -65,16 +65,16 @@ export class SoundEffects {
 
     // Per-class jump audio pools (kept separate from bufferPools so each warrior class ONLY plays its own jump sound)
     this.unitJumpUrls = new Map([
-      ['nomad', ['/assets/sfx/unit_jump_nomad.ogg']],
-      ['savage', ['/assets/sfx/unit_jump_savage.ogg']],
-      ['chaplain', ['/assets/sfx/unit_jump_chaplain.ogg']],
-      ['legionnaire', ['/assets/sfx/unit_jump_legionnaire.ogg']],
-      ['human_worker', ['/assets/sfx/unit_jump_human_worker.ogg']],
-      ['scavenger', ['/assets/sfx/unit_jump_scavenger.ogg']],
-      ['stalker', ['/assets/sfx/unit_jump_stalker.ogg']],
-      ['summoner', ['/assets/sfx/unit_jump_summoner.ogg']],
-      ['predator', ['/assets/sfx/unit_jump_predator.ogg']],
-      ['beast_worker', ['/assets/sfx/unit_jump_beast_worker.ogg']],
+      ['nomad', ['./assets/sfx/unit_jump_nomad.ogg']],
+      ['savage', ['./assets/sfx/unit_jump_savage.ogg']],
+      ['chaplain', ['./assets/sfx/unit_jump_chaplain.ogg']],
+      ['legionnaire', ['./assets/sfx/unit_jump_legionnaire.ogg']],
+      ['human_worker', ['./assets/sfx/unit_jump_human_worker.ogg']],
+      ['scavenger', ['./assets/sfx/unit_jump_scavenger.ogg']],
+      ['stalker', ['./assets/sfx/unit_jump_stalker.ogg']],
+      ['summoner', ['./assets/sfx/unit_jump_summoner.ogg']],
+      ['predator', ['./assets/sfx/unit_jump_predator.ogg']],
+      ['beast_worker', ['./assets/sfx/unit_jump_beast_worker.ogg']],
     ]);
     this.rawUnitJumpBytes = new Map();
     this.unitJumpPools = new Map();
@@ -91,10 +91,10 @@ export class SoundEffects {
     // Official Soundtrack & Environmental Ambience state
     this.musicTracks = DEFAULT_MUSIC_TRACKS.slice();
     this.ambienceMap = {
-      eden2: '/assets/sfx/amb_eden2.ogg',
-      eden2_water: '/assets/sfx/amb_eden2_water.ogg',
-      xr_skirmish: '/assets/sfx/amb_xr_skirmish.ogg',
-      crossroads: '/assets/sfx/amb_crossroads.ogg',
+      eden2: './assets/sfx/amb_eden2.ogg',
+      eden2_water: './assets/sfx/amb_eden2_water.ogg',
+      xr_skirmish: './assets/sfx/amb_xr_skirmish.ogg',
+      crossroads: './assets/sfx/amb_crossroads.ogg',
     };
     this.nearWaterAmbience = false;
     this.musicMode = 'menu'; // 'menu' | 'battle' | 'commander' | 'victory'
@@ -581,7 +581,7 @@ export class SoundEffects {
     const prevIdx = this.lastUnitJumpVariantIdx.get(classKey) ?? -1;
     const nextIdx = urls.length <= 1 ? 0 : (prevIdx + 1) % urls.length;
     this.lastUnitJumpVariantIdx.set(classKey, nextIdx);
-    const selectedUrl = urls[nextIdx] || (isBeast ? '/assets/sfx/unit_jump_scavenger.ogg' : '/assets/sfx/unit_jump_nomad.ogg');
+    const selectedUrl = urls[nextIdx] || (isBeast ? './assets/sfx/unit_jump_scavenger.ogg' : './assets/sfx/unit_jump_nomad.ogg');
     return {
       classKey,
       selectedUrl,

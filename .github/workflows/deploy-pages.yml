@@ -23,6 +23,35 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Refresh live Savage DRX server snapshot
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib, re, ssl, urllib.request
+          try:
+              req = urllib.request.Request(
+                  "https://savagedrx.com/api/server/online",
+                  headers={"User-Agent": "SavageDRX-WebGL2-Pages/1.0"},
+              )
+              with urllib.request.urlopen(req, context=ssl.create_default_context(), timeout=8.0) as resp:
+                  raw_list = json.loads(resp.read().decode("utf-8", errors="replace"))
+              strip = lambda s: re.sub(r'\^[a-zA-Z\*]', '', re.sub(r'\^[0-9]{3}', '', s)).strip()
+              servers = []
+              for e in raw_list if isinstance(raw_list, list) else []:
+                  if not isinstance(e, dict) or not e.get("host_name"):
+                      continue
+                  addr = f"{str(e['host_name']).strip()}:{int(e.get('port') or 11235)}"
+                  name = strip(str(e.get("display_name") or addr)) or addr
+                  cur_map = str(e.get("current_map") or "eden2").strip() or "eden2"
+                  cur_p, max_p = int(e.get("current_player_count") or 0), int(e.get("max_player_count") or 64)
+                  low_n, low_m = name.lower(), cur_map.lower()
+                  mode = "Duel" if ("duel" in low_n or low_m.startswith("duel_")) else ("Instagib" if ("instagib" in low_n or low_m.startswith("ig_")) else "RTS")
+                  servers.append({"name": name, "map": cur_map, "mode": mode, "players": f"{cur_p}/{max_p}", "playerCount": cur_p, "maxPlayers": max_p, "ping": 0, "reachable": True, "addr": addr, "source": "savagedrx.com/api/server/online", "version": str(e.get("version") or ""), "updated": str(e.get("updated") or "")})
+              if servers:
+                  pathlib.Path("public/assets/drx_servers_snapshot.json").write_text(json.dumps({"ok": True, "staticSnapshot": True, "servers": servers}, indent=2), encoding="utf-8")
+                  print(f"Refreshed {len(servers)} live servers")
+          except Exception as exc:
+              print(f"Keeping committed server snapshot ({exc})")
+          EOF
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload public directory as Pages artifact

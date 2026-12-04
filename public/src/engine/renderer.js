@@ -1298,15 +1298,15 @@ export class Renderer3D {
   // Loads all 80 official SMDL 3D models, 94 skeleton-wired attachments, 6 projectile meshes, 31 FX sprites & 18 rigs!
   async loadOfficialAssets(manifest, options = undefined) {
     const gl = this.gl;
-    const binUrl = manifest.modelsBinUrl || '/assets/models.bin';
+    const binUrl = manifest.modelsBinUrl || './assets/models.bin';
     const animUrl = manifest.animsBinUrl || null;
     const attUrl = manifest.attachmentsBinUrl || null;
     const projUrl = manifest.projectilesBinUrl || null;
-    const effectsUrl = manifest.effectsUrl || '/assets/effects.json';
-    const extrasMeta = await fetch('/assets/env_extras.json')
+    const effectsUrl = manifest.effectsUrl || './assets/effects.json';
+    const extrasMeta = await fetch('./assets/env_extras.json')
       .then((r) => (r && r.ok ? r.json() : null))
       .catch(() => null);
-    const animExtrasMeta = await fetch('/assets/anim_extras.json')
+    const animExtrasMeta = await fetch('./assets/anim_extras.json')
       .then((r) => (r && r.ok ? r.json() : null))
       .catch(() => null);
     const extrasBinUrl = extrasMeta?.binUrl || null;
@@ -1341,9 +1341,9 @@ export class Renderer3D {
       extrasBinUrl ? fetch(extrasBinUrl).catch(() => null) : Promise.resolve(null),
       loadDRXTextureSheets(gl, manifest, texOpts),
       loadDRXFXTextureArray(gl, manifest).catch(() => null),
-      loadSky2D('/assets/textures/sky_storm_outer.png'),
-      loadSky2D('/assets/textures/sky_blue_outer.png'),
-      loadSky2D('/assets/textures/sky_peach_outer.png'),
+      loadSky2D('./assets/textures/sky_storm_outer.png'),
+      loadSky2D('./assets/textures/sky_blue_outer.png'),
+      loadSky2D('./assets/textures/sky_peach_outer.png'),
     ]);
     this.skyStormTex = skyStormTex;
     this.skyBlueTex = skyBlueTex;
@@ -1706,10 +1706,10 @@ export class Renderer3D {
       const cleanId = String(mapDef.id || '').toLowerCase();
       const splatUrl =
         mapDef.splatTex ||
-        (['eden2', 'moss', 'crossroads'].includes(cleanId) ? `/assets/maps/${cleanId}_splat.png` : null);
+        (['eden2', 'moss', 'crossroads'].includes(cleanId) ? `./assets/maps/${cleanId}_splat.png` : null);
       const cmUrl =
         mapDef.cmTex ||
-        (['eden2', 'moss', 'crossroads'].includes(cleanId) ? `/assets/maps/${cleanId}_cm.png` : null);
+        (['eden2', 'moss', 'crossroads'].includes(cleanId) ? `./assets/maps/${cleanId}_cm.png` : null);
       if (!splatUrl || !cmUrl) return;
       try {
         await this._splatAtlasPromise;
@@ -4879,7 +4879,7 @@ export class Renderer3D {
         img.src = url;
       });
 
-    this._hdNomadPromise = fetch('/assets/hd_nomad/nomad_hd.json')
+    this._hdNomadPromise = fetch('./assets/hd_nomad/nomad_hd.json')
       .then((res) => (res && res.ok ? res.json() : null))
       .then((meta) => {
         if (!meta || !meta.binUrl || !meta.textures) return false;

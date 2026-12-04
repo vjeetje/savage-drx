@@ -1,0 +1,3538 @@
+{
+  "version": "drx-extras-v2",
+  "binUrl": "./assets/env_extras.bin",
+  "texSize": 256,
+  "textureSheet": {
+    "url": "./assets/textures/sheet_env_extras_0.png",
+    "layerCount": 56,
+    "width": 256,
+    "height": 14336
+  },
+  "textureSheets": [
+    {
+      "url": "./assets/textures/sheet_env_extras_0.png",
+      "layerCount": 56,
+      "width": 256,
+      "height": 14336
+    },
+    {
+      "url": "./assets/textures/sheet_env_extras_1.png",
+      "layerCount": 29,
+      "width": 256,
+      "height": 7424
+    }
+  ],
+  "layers": [
+    {
+      "index": 0,
+      "path": "textures/terrain/tiledgrassroads/handgrass2.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 1,
+      "path": "textures/terrain/canyon_wall/ng_canyon_rocks.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 2,
+      "path": "models/human/buildings/t_mud_wall_256x256.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 3,
+      "path": "textures/terrain/wheat/nm_wheatbright.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 4,
+      "path": "models/beast/buildings/t_1_bwfast.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 5,
+      "path": "models/props/general_props/nature/rocks/t_rock_moss.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 6,
+      "path": "models/props/general_props/nature/waterfalls/t_1_waterfall1.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 7,
+      "path": "models/props/general_props/nature/waterfalls/t_1_waterfall2.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 8,
+      "path": "models/props/general_props/nature/waterfalls/t_1_waterfall3.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 9,
+      "path": "models/props/general_props/nature/waterfalls/t_1_slowsteam.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 10,
+      "path": "models/props/general_props/nature/waterfalls/t_1_pondcurrent.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 11,
+      "path": "models/props/general_props/trees/mosstree/t_bark_moss.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 12,
+      "path": "models/props/general_props/ruins/moss_platform/t_platform.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 13,
+      "path": "models/props/general_props/ruins/moss_platform/moss_vines.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 14,
+      "path": "models/props/xr_props/trees/bush/bushes2.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 15,
+      "path": "models/props/general_props/trees/birchtree/t_birch_bark.tga",
+      "alphaCutout": false
+    },
+    {
+      "index": 16,
+      "path": "models/props/general_props/trees/birchtree/birch_foliage.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 17,
+      "path": "models/props/xr_props/trees/palmtree/palmtreebark.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 18,
+      "path": "models/props/xr_props/trees/palmtree/palm_leaves.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 19,
+      "path": "models/props/general_props/structures/small_stonearch/forrest_stone_arch.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 20,
+      "path": "models/props/general_props/structures/small_stonearch/t_vines01.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 21,
+      "path": "models/props/general_props/bridges/wood_bridge/t_wood.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 22,
+      "path": "models/props/general_props/nature/waterfalls/t_1_river.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 23,
+      "path": "models/props/general_props/structures/ladders/t_wood_beam.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 24,
+      "path": "models/props/general_props/structures/ladders/t_towersteps.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 25,
+      "path": "models/props/general_props/ruins/moss_ladder/t_bark.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 26,
+      "path": "models/props/general_props/ruins/moss_ladder/moss_vines.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 27,
+      "path": "models/props/xr_props/aztec/t_aztec_wall.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 28,
+      "path": "models/props/general_props/nature/cave/cave.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 29,
+      "path": "models/props/general_props/ruins/t_ruins_wall_grass.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 30,
+      "path": "models/props/general_props/ruins/t_towersteps.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 31,
+      "path": "models/props/general_props/ruins/t_wood_beam.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 32,
+      "path": "models/props/stone/house_diffuse.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 33,
+      "path": "models/props/stone/watchtower_wood_color.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 34,
+      "path": "models/ammo_box/ammo_box.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 35,
+      "path": "models/ammo_box/1_nl_goldglow.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 36,
+      "path": "models/goodiebag/bag.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 37,
+      "path": "models/goodiebag/1_nl_goldglow.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 38,
+      "path": "models/beast/weapons/ranged/stratastaff.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 39,
+      "path": "models/beast/weapons/ranged/t_1_nl_stratamagic.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 40,
+      "path": "models/beast/weapons/ranged/fire_staff.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 41,
+      "path": "models/beast/weapons/ranged/1_nl_fireglow0000.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 42,
+      "path": "models/beast/weapons/ranged/t_1_nl_fire.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 43,
+      "path": "models/beast/weapons/ranged/t_bark3.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 44,
+      "path": "models/beast/weapons/ranged/t_1_nl_entropyswirl.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 45,
+      "path": "models/beast/weapons/ranged/medicstaffdiffuse.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 46,
+      "path": "models/human/weapons/ranged/elec_gun.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 47,
+      "path": "models/human/weapons/ranged/1_nl_elec0000.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 48,
+      "path": "models/human/weapons/ranged/t_mag_gun.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 49,
+      "path": "models/human/weapons/ranged/bow.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 50,
+      "path": "models/human/weapons/ranged/feather.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 51,
+      "path": "models/human/weapons/ranged/fps_archer_hnds_512.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 52,
+      "path": "models/human/weapons/ranged/crossbow_256.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 53,
+      "path": "models/human/weapons/ranged/arrow.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 54,
+      "path": "models/human/weapons/ranged/flamethrower.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 55,
+      "path": "models/human/weapons/ranged/1_nl_flametip.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 56,
+      "path": "models/human/weapons/ranged/hand.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 57,
+      "path": "models/human/weapons/ranged/grenade.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 58,
+      "path": "models/human/weapons/ranged/launcher2.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 59,
+      "path": "models/human/weapons/ranged/1_nl_flash3.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 60,
+      "path": "models/human/weapons/ranged/staff.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 61,
+      "path": "models/human/weapons/ranged/fps_archer_weapons_256.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 62,
+      "path": "models/human/weapons/ranged/1_nl_healglow0000.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 63,
+      "path": "models/human/items/immobilizer.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 64,
+      "path": "models/human/items/land_mine.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 65,
+      "path": "models/human/items/real_electric_eye.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 66,
+      "path": "models/human/items/1_nl_red.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 67,
+      "path": "models/human/items/disrupter.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 68,
+      "path": "models/human/items/1_nl_disruptor_glow.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 69,
+      "path": "models/human/items/demopack.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 70,
+      "path": "models/human/items/medkit.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 71,
+      "path": "models/human/items/relocator_box.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 72,
+      "path": "models/beast/items/fireward.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 73,
+      "path": "models/beast/items/1_nl_ecoglow.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 74,
+      "path": "models/beast/items/blacksmoke.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 75,
+      "path": "models/beast/items/stormshieldframe.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 76,
+      "path": "models/beast/items/1_nl_stormshield0000.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 77,
+      "path": "models/beast/items/nl_mana_crystal.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 78,
+      "path": "models/beast/items/1_nl_managlow0000.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 79,
+      "path": "models/beast/items/nl_frenzy_crystal.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 80,
+      "path": "models/beast/items/t_bark.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 81,
+      "path": "models/beast/items/1_nl_portal.s2g",
+      "alphaCutout": true
+    },
+    {
+      "index": 82,
+      "path": "models/beast/items/wards_d.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 83,
+      "path": "models/human/items/relocator.s2g",
+      "alphaCutout": false
+    },
+    {
+      "index": 84,
+      "path": "models/beast/items/beasthand.s2g",
+      "alphaCutout": true
+    }
+  ],
+  "models": {
+    "rock_1": {
+      "vertexCount": 100,
+      "indexCount": 588,
+      "bodyIndexCount": 588,
+      "posByteOffset": 0,
+      "nrmByteOffset": 1200,
+      "colByteOffset": 2400,
+      "uvmByteOffset": 3600,
+      "bidxByteOffset": 5200,
+      "bwgtByteOffset": 5600,
+      "idxByteOffset": 6000,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -1.383,
+        -0.244,
+        -0.769
+      ],
+      "bmax": [
+        1.516,
+        2.223,
+        1.1
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "rock_ambient": {
+      "vertexCount": 375,
+      "indexCount": 1584,
+      "bodyIndexCount": 1584,
+      "posByteOffset": 8352,
+      "nrmByteOffset": 12852,
+      "colByteOffset": 17352,
+      "uvmByteOffset": 21852,
+      "bidxByteOffset": 27852,
+      "bwgtByteOffset": 29352,
+      "idxByteOffset": 30852,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -1.646,
+        -1.664,
+        -1.386
+      ],
+      "bmax": [
+        1.733,
+        2.628,
+        1.215
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "waterfall": {
+      "vertexCount": 300,
+      "indexCount": 1458,
+      "bodyIndexCount": 1458,
+      "posByteOffset": 37188,
+      "nrmByteOffset": 40788,
+      "colByteOffset": 44388,
+      "uvmByteOffset": 47988,
+      "bidxByteOffset": 52788,
+      "bwgtByteOffset": 53988,
+      "idxByteOffset": 55188,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -8.89,
+        -0.346,
+        -4.633
+      ],
+      "bmax": [
+        9.663,
+        34.86,
+        4.957
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "waterfallsteam": {
+      "vertexCount": 16,
+      "indexCount": 54,
+      "bodyIndexCount": 54,
+      "posByteOffset": 61020,
+      "nrmByteOffset": 61212,
+      "colByteOffset": 61404,
+      "uvmByteOffset": 61596,
+      "bidxByteOffset": 61852,
+      "bwgtByteOffset": 61916,
+      "idxByteOffset": 61980,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -6.117,
+        0.247,
+        3.046
+      ],
+      "bmax": [
+        8.742,
+        18.524,
+        3.046
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "waterfallrapids": {
+      "vertexCount": 144,
+      "indexCount": 726,
+      "bodyIndexCount": 726,
+      "posByteOffset": 62196,
+      "nrmByteOffset": 63924,
+      "colByteOffset": 65652,
+      "uvmByteOffset": 67380,
+      "bidxByteOffset": 69684,
+      "bwgtByteOffset": 70260,
+      "idxByteOffset": 70836,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -10.055,
+        -0.006,
+        -9.772
+      ],
+      "bmax": [
+        10.348,
+        -0.006,
+        9.924
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "waterfallsplitstream": {
+      "vertexCount": 600,
+      "indexCount": 2916,
+      "bodyIndexCount": 2916,
+      "posByteOffset": 73740,
+      "nrmByteOffset": 80940,
+      "colByteOffset": 88140,
+      "uvmByteOffset": 95340,
+      "bidxByteOffset": 104940,
+      "bwgtByteOffset": 107340,
+      "idxByteOffset": 109740,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -2.35,
+        0.154,
+        -5.01
+      ],
+      "bmax": [
+        8.235,
+        9.199,
+        4.233
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "mosstree_giant": {
+      "vertexCount": 201,
+      "indexCount": 600,
+      "bodyIndexCount": 600,
+      "posByteOffset": 121404,
+      "nrmByteOffset": 123816,
+      "colByteOffset": 126228,
+      "uvmByteOffset": 128640,
+      "bidxByteOffset": 131856,
+      "bwgtByteOffset": 132660,
+      "idxByteOffset": 133464,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -7.646,
+        -0.741,
+        -7.454
+      ],
+      "bmax": [
+        7.694,
+        29.502,
+        7.874
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "mosstree_platform": {
+      "vertexCount": 742,
+      "indexCount": 1032,
+      "bodyIndexCount": 1032,
+      "posByteOffset": 135864,
+      "nrmByteOffset": 144768,
+      "colByteOffset": 153672,
+      "uvmByteOffset": 162576,
+      "bidxByteOffset": 174448,
+      "bwgtByteOffset": 177416,
+      "idxByteOffset": 180384,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -2.43,
+        -3.577,
+        -2.237
+      ],
+      "bmax": [
+        5.263,
+        16.18,
+        6.167
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "mosstree_dead_2": {
+      "vertexCount": 159,
+      "indexCount": 492,
+      "bodyIndexCount": 492,
+      "posByteOffset": 184512,
+      "nrmByteOffset": 186420,
+      "colByteOffset": 188328,
+      "uvmByteOffset": 190236,
+      "bidxByteOffset": 192780,
+      "bwgtByteOffset": 193416,
+      "idxByteOffset": 194052,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -1.952,
+        -0.976,
+        -8.608
+      ],
+      "bmax": [
+        0.613,
+        2.419,
+        6.955
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "xr_bush": {
+      "vertexCount": 12,
+      "indexCount": 18,
+      "bodyIndexCount": 18,
+      "posByteOffset": 196020,
+      "nrmByteOffset": 196164,
+      "colByteOffset": 196308,
+      "uvmByteOffset": 196452,
+      "bidxByteOffset": 196644,
+      "bwgtByteOffset": 196692,
+      "idxByteOffset": 196740,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.928,
+        -0.076,
+        -0.704
+      ],
+      "bmax": [
+        0.903,
+        1.793,
+        0.704
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "birch_tree_fall": {
+      "vertexCount": 1034,
+      "indexCount": 1656,
+      "bodyIndexCount": 1656,
+      "posByteOffset": 196812,
+      "nrmByteOffset": 209220,
+      "colByteOffset": 221628,
+      "uvmByteOffset": 234036,
+      "bidxByteOffset": 250580,
+      "bwgtByteOffset": 254716,
+      "idxByteOffset": 258852,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -6.041,
+        -0.228,
+        -6.549
+      ],
+      "bmax": [
+        4.866,
+        17.258,
+        7.06
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "birch_tree_maroon": {
+      "vertexCount": 1034,
+      "indexCount": 1656,
+      "bodyIndexCount": 1656,
+      "posByteOffset": 265476,
+      "nrmByteOffset": 277884,
+      "colByteOffset": 290292,
+      "uvmByteOffset": 302700,
+      "bidxByteOffset": 319244,
+      "bwgtByteOffset": 323380,
+      "idxByteOffset": 327516,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -6.041,
+        -0.228,
+        -6.549
+      ],
+      "bmax": [
+        4.866,
+        17.258,
+        7.06
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "palmtree1": {
+      "vertexCount": 615,
+      "indexCount": 1875,
+      "bodyIndexCount": 1875,
+      "posByteOffset": 334140,
+      "nrmByteOffset": 341520,
+      "colByteOffset": 348900,
+      "uvmByteOffset": 356280,
+      "bidxByteOffset": 366120,
+      "bwgtByteOffset": 368580,
+      "idxByteOffset": 371040,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.429,
+        -0.025,
+        -2.667
+      ],
+      "bmax": [
+        4.317,
+        7.349,
+        1.465
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "palmtree2": {
+      "vertexCount": 615,
+      "indexCount": 1875,
+      "bodyIndexCount": 1875,
+      "posByteOffset": 378540,
+      "nrmByteOffset": 385920,
+      "colByteOffset": 393300,
+      "uvmByteOffset": 400680,
+      "bidxByteOffset": 410520,
+      "bwgtByteOffset": 412980,
+      "idxByteOffset": 415440,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -1.671,
+        -0.025,
+        -2.667
+      ],
+      "bmax": [
+        2.809,
+        7.299,
+        1.465
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "small_stonearch": {
+      "vertexCount": 298,
+      "indexCount": 660,
+      "bodyIndexCount": 660,
+      "posByteOffset": 422940,
+      "nrmByteOffset": 426516,
+      "colByteOffset": 430092,
+      "uvmByteOffset": 433668,
+      "bidxByteOffset": 438436,
+      "bwgtByteOffset": 439628,
+      "idxByteOffset": 440820,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -9.127,
+        -2.184,
+        -0.668
+      ],
+      "bmax": [
+        9.139,
+        0.887,
+        0.566
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "wood_bridge": {
+      "vertexCount": 1659,
+      "indexCount": 1920,
+      "bodyIndexCount": 1920,
+      "posByteOffset": 443460,
+      "nrmByteOffset": 463368,
+      "colByteOffset": 483276,
+      "uvmByteOffset": 503184,
+      "bidxByteOffset": 529728,
+      "bwgtByteOffset": 536364,
+      "idxByteOffset": 543000,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -1.624,
+        -0.139,
+        -8.575
+      ],
+      "bmax": [
+        1.579,
+        5.021,
+        6.992
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "riverleftarc": {
+      "vertexCount": 195,
+      "indexCount": 1008,
+      "bodyIndexCount": 1008,
+      "posByteOffset": 550680,
+      "nrmByteOffset": 553020,
+      "colByteOffset": 555360,
+      "uvmByteOffset": 557700,
+      "bidxByteOffset": 560820,
+      "bwgtByteOffset": 561600,
+      "idxByteOffset": 562380,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -6.564,
+        0.516,
+        -9.903
+      ],
+      "bmax": [
+        8.944,
+        0.516,
+        9.893
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "riverrightarc": {
+      "vertexCount": 195,
+      "indexCount": 1008,
+      "bodyIndexCount": 1008,
+      "posByteOffset": 566412,
+      "nrmByteOffset": 568752,
+      "colByteOffset": 571092,
+      "uvmByteOffset": 573432,
+      "bidxByteOffset": 576552,
+      "bwgtByteOffset": 577332,
+      "idxByteOffset": 578112,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -7.054,
+        0.516,
+        -10.525
+      ],
+      "bmax": [
+        8.849,
+        0.516,
+        9.271
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "waterfallskinny": {
+      "vertexCount": 300,
+      "indexCount": 1458,
+      "bodyIndexCount": 1458,
+      "posByteOffset": 582144,
+      "nrmByteOffset": 585744,
+      "colByteOffset": 589344,
+      "uvmByteOffset": 592944,
+      "bidxByteOffset": 597744,
+      "bwgtByteOffset": 598944,
+      "idxByteOffset": 600144,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -3.455,
+        -0.346,
+        -2.204
+      ],
+      "bmax": [
+        4.228,
+        34.86,
+        9.677
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "ladder": {
+      "vertexCount": 902,
+      "indexCount": 1248,
+      "bodyIndexCount": 1248,
+      "posByteOffset": 605976,
+      "nrmByteOffset": 616800,
+      "colByteOffset": 627624,
+      "uvmByteOffset": 638448,
+      "bidxByteOffset": 652880,
+      "bwgtByteOffset": 656488,
+      "idxByteOffset": 660096,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.509,
+        -3.536,
+        -0.988
+      ],
+      "bmax": [
+        0.595,
+        3.725,
+        1.07
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "ladder2": {
+      "vertexCount": 1052,
+      "indexCount": 1464,
+      "bodyIndexCount": 1464,
+      "posByteOffset": 665088,
+      "nrmByteOffset": 677712,
+      "colByteOffset": 690336,
+      "uvmByteOffset": 702960,
+      "bidxByteOffset": 719792,
+      "bwgtByteOffset": 724000,
+      "idxByteOffset": 728208,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -8.673,
+        -1.541,
+        -13.589
+      ],
+      "bmax": [
+        9.613,
+        14.323,
+        1.02
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "moss_ladder": {
+      "vertexCount": 351,
+      "indexCount": 810,
+      "bodyIndexCount": 810,
+      "posByteOffset": 734064,
+      "nrmByteOffset": 738276,
+      "colByteOffset": 742488,
+      "uvmByteOffset": 746700,
+      "bidxByteOffset": 752316,
+      "bwgtByteOffset": 753720,
+      "idxByteOffset": 755124,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -12.012,
+        -4.986,
+        -13.761
+      ],
+      "bmax": [
+        7.669,
+        15.863,
+        1.354
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "aztec_wall": {
+      "vertexCount": 335,
+      "indexCount": 552,
+      "bodyIndexCount": 552,
+      "posByteOffset": 758364,
+      "nrmByteOffset": 762384,
+      "colByteOffset": 766404,
+      "uvmByteOffset": 770424,
+      "bidxByteOffset": 775784,
+      "bwgtByteOffset": 777124,
+      "idxByteOffset": 778464,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -4.608,
+        -0.011,
+        -0.902
+      ],
+      "bmax": [
+        4.608,
+        4.868,
+        0.902
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "cave": {
+      "vertexCount": 2707,
+      "indexCount": 5544,
+      "bodyIndexCount": 5544,
+      "posByteOffset": 780672,
+      "nrmByteOffset": 813156,
+      "colByteOffset": 845640,
+      "uvmByteOffset": 878124,
+      "bidxByteOffset": 921436,
+      "bwgtByteOffset": 932264,
+      "idxByteOffset": 943092,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -16.619,
+        -13.195,
+        -16.199
+      ],
+      "bmax": [
+        23.634,
+        17.883,
+        13.229
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "ruins_frontgate": {
+      "vertexCount": 1613,
+      "indexCount": 2784,
+      "bodyIndexCount": 2784,
+      "posByteOffset": 965268,
+      "nrmByteOffset": 984624,
+      "colByteOffset": 1003980,
+      "uvmByteOffset": 1023336,
+      "bidxByteOffset": 1049144,
+      "bwgtByteOffset": 1055596,
+      "idxByteOffset": 1062048,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -27.97,
+        -0.623,
+        -8.742
+      ],
+      "bmax": [
+        30.391,
+        18.84,
+        22.623
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "stone_watchtower": {
+      "vertexCount": 1204,
+      "indexCount": 2466,
+      "bodyIndexCount": 2466,
+      "posByteOffset": 1073184,
+      "nrmByteOffset": 1087632,
+      "colByteOffset": 1102080,
+      "uvmByteOffset": 1116528,
+      "bidxByteOffset": 1135792,
+      "bwgtByteOffset": 1140608,
+      "idxByteOffset": 1145424,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -1.016,
+        -0.385,
+        -1.097
+      ],
+      "bmax": [
+        0.986,
+        8.232,
+        1.335
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "ammo_box_drx": {
+      "vertexCount": 26,
+      "indexCount": 36,
+      "bodyIndexCount": 36,
+      "posByteOffset": 1155288,
+      "nrmByteOffset": 1155600,
+      "colByteOffset": 1155912,
+      "uvmByteOffset": 1156224,
+      "bidxByteOffset": 1156640,
+      "bwgtByteOffset": 1156744,
+      "idxByteOffset": 1156848,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.202,
+        0.0,
+        -0.153
+      ],
+      "bmax": [
+        0.248,
+        0.195,
+        0.163
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "ammo_box_drx_fx": {
+      "vertexCount": 31,
+      "indexCount": 84,
+      "bodyIndexCount": 84,
+      "posByteOffset": 1156992,
+      "nrmByteOffset": 1157364,
+      "colByteOffset": 1157736,
+      "uvmByteOffset": 1158108,
+      "bidxByteOffset": 1158604,
+      "bwgtByteOffset": 1158728,
+      "idxByteOffset": 1158852,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.42,
+        -0.008,
+        -0.41
+      ],
+      "bmax": [
+        0.445,
+        0.463,
+        0.434
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "goodiebag_drx": {
+      "vertexCount": 188,
+      "indexCount": 636,
+      "bodyIndexCount": 636,
+      "posByteOffset": 1159188,
+      "nrmByteOffset": 1161444,
+      "colByteOffset": 1163700,
+      "uvmByteOffset": 1165956,
+      "bidxByteOffset": 1168964,
+      "bwgtByteOffset": 1169716,
+      "idxByteOffset": 1170468,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.17,
+        0.081,
+        -0.144
+      ],
+      "bmax": [
+        0.183,
+        0.551,
+        0.157
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "goodiebag_drx_fx": {
+      "vertexCount": 31,
+      "indexCount": 84,
+      "bodyIndexCount": 84,
+      "posByteOffset": 1173012,
+      "nrmByteOffset": 1173384,
+      "colByteOffset": 1173756,
+      "uvmByteOffset": 1174128,
+      "bidxByteOffset": 1174624,
+      "bwgtByteOffset": 1174748,
+      "idxByteOffset": 1174872,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.402,
+        -0.008,
+        -0.392
+      ],
+      "bmax": [
+        0.427,
+        0.443,
+        0.416
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_strata_1p": {
+      "vertexCount": 3516,
+      "indexCount": 6978,
+      "bodyIndexCount": 6978,
+      "posByteOffset": 1175208,
+      "nrmByteOffset": 1217400,
+      "colByteOffset": 1259592,
+      "uvmByteOffset": 1301784,
+      "bidxByteOffset": 1358040,
+      "bwgtByteOffset": 1372104,
+      "idxByteOffset": 1386168,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.179,
+        -0.28,
+        -0.88
+      ],
+      "bmax": [
+        0.301,
+        -0.18,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_strata_1p_fx": {
+      "vertexCount": 126,
+      "indexCount": 468,
+      "bodyIndexCount": 468,
+      "posByteOffset": 1414080,
+      "nrmByteOffset": 1415592,
+      "colByteOffset": 1417104,
+      "uvmByteOffset": 1418616,
+      "bidxByteOffset": 1420632,
+      "bwgtByteOffset": 1421136,
+      "idxByteOffset": 1421640,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.178,
+        -0.248,
+        -0.758
+      ],
+      "bmax": [
+        0.266,
+        -0.165,
+        -0.586
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_strata2_1p": {
+      "vertexCount": 3516,
+      "indexCount": 6978,
+      "bodyIndexCount": 6978,
+      "posByteOffset": 1423512,
+      "nrmByteOffset": 1465704,
+      "colByteOffset": 1507896,
+      "uvmByteOffset": 1550088,
+      "bidxByteOffset": 1606344,
+      "bwgtByteOffset": 1620408,
+      "idxByteOffset": 1634472,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.179,
+        -0.28,
+        -0.88
+      ],
+      "bmax": [
+        0.301,
+        -0.18,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_strata2_1p_fx": {
+      "vertexCount": 126,
+      "indexCount": 468,
+      "bodyIndexCount": 468,
+      "posByteOffset": 1662384,
+      "nrmByteOffset": 1663896,
+      "colByteOffset": 1665408,
+      "uvmByteOffset": 1666920,
+      "bidxByteOffset": 1668936,
+      "bwgtByteOffset": 1669440,
+      "idxByteOffset": 1669944,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.178,
+        -0.248,
+        -0.758
+      ],
+      "bmax": [
+        0.266,
+        -0.165,
+        -0.586
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_strata3_1p": {
+      "vertexCount": 3516,
+      "indexCount": 6978,
+      "bodyIndexCount": 6978,
+      "posByteOffset": 1671816,
+      "nrmByteOffset": 1714008,
+      "colByteOffset": 1756200,
+      "uvmByteOffset": 1798392,
+      "bidxByteOffset": 1854648,
+      "bwgtByteOffset": 1868712,
+      "idxByteOffset": 1882776,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.179,
+        -0.28,
+        -0.88
+      ],
+      "bmax": [
+        0.301,
+        -0.18,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_strata3_1p_fx": {
+      "vertexCount": 126,
+      "indexCount": 468,
+      "bodyIndexCount": 468,
+      "posByteOffset": 1910688,
+      "nrmByteOffset": 1912200,
+      "colByteOffset": 1913712,
+      "uvmByteOffset": 1915224,
+      "bidxByteOffset": 1917240,
+      "bwgtByteOffset": 1917744,
+      "idxByteOffset": 1918248,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.178,
+        -0.248,
+        -0.758
+      ],
+      "bmax": [
+        0.266,
+        -0.165,
+        -0.586
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_fire_1p": {
+      "vertexCount": 1519,
+      "indexCount": 3216,
+      "bodyIndexCount": 3216,
+      "posByteOffset": 1920120,
+      "nrmByteOffset": 1938348,
+      "colByteOffset": 1956576,
+      "uvmByteOffset": 1974804,
+      "bidxByteOffset": 1999108,
+      "bwgtByteOffset": 2005184,
+      "idxByteOffset": 2011260,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.133,
+        -0.314,
+        -0.88
+      ],
+      "bmax": [
+        0.347,
+        -0.146,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_fire_1p_fx": {
+      "vertexCount": 176,
+      "indexCount": 786,
+      "bodyIndexCount": 786,
+      "posByteOffset": 2024124,
+      "nrmByteOffset": 2026236,
+      "colByteOffset": 2028348,
+      "uvmByteOffset": 2030460,
+      "bidxByteOffset": 2033276,
+      "bwgtByteOffset": 2033980,
+      "idxByteOffset": 2034684,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.032,
+        -0.234,
+        -0.957
+      ],
+      "bmax": [
+        0.216,
+        -0.025,
+        -0.71
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_entropy_1p": {
+      "vertexCount": 785,
+      "indexCount": 3120,
+      "bodyIndexCount": 3120,
+      "posByteOffset": 2037828,
+      "nrmByteOffset": 2047248,
+      "colByteOffset": 2056668,
+      "uvmByteOffset": 2066088,
+      "bidxByteOffset": 2078648,
+      "bwgtByteOffset": 2081788,
+      "idxByteOffset": 2084928,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.192,
+        -0.272,
+        -0.88
+      ],
+      "bmax": [
+        0.288,
+        -0.188,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_entropy_1p_fx": {
+      "vertexCount": 776,
+      "indexCount": 2304,
+      "bodyIndexCount": 2304,
+      "posByteOffset": 2097408,
+      "nrmByteOffset": 2106720,
+      "colByteOffset": 2116032,
+      "uvmByteOffset": 2125344,
+      "bidxByteOffset": 2137760,
+      "bwgtByteOffset": 2140864,
+      "idxByteOffset": 2143968,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.179,
+        -0.281,
+        -0.908
+      ],
+      "bmax": [
+        0.272,
+        -0.176,
+        -0.642
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_spore_heal_1p": {
+      "vertexCount": 582,
+      "indexCount": 2088,
+      "bodyIndexCount": 2088,
+      "posByteOffset": 2153184,
+      "nrmByteOffset": 2160168,
+      "colByteOffset": 2167152,
+      "uvmByteOffset": 2174136,
+      "bidxByteOffset": 2183448,
+      "bwgtByteOffset": 2185776,
+      "idxByteOffset": 2188104,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.167,
+        -0.59,
+        -0.797
+      ],
+      "bmax": [
+        0.313,
+        0.13,
+        -0.243
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_fluxgun_1p": {
+      "vertexCount": 1175,
+      "indexCount": 3570,
+      "bodyIndexCount": 3570,
+      "posByteOffset": 2196456,
+      "nrmByteOffset": 2210556,
+      "colByteOffset": 2224656,
+      "uvmByteOffset": 2238756,
+      "bidxByteOffset": 2257556,
+      "bwgtByteOffset": 2262256,
+      "idxByteOffset": 2266956,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.16,
+        -0.293,
+        -0.88
+      ],
+      "bmax": [
+        0.32,
+        -0.167,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_fluxgun_1p_fx": {
+      "vertexCount": 8,
+      "indexCount": 12,
+      "bodyIndexCount": 12,
+      "posByteOffset": 2281236,
+      "nrmByteOffset": 2281332,
+      "colByteOffset": 2281428,
+      "uvmByteOffset": 2281524,
+      "bidxByteOffset": 2281652,
+      "bwgtByteOffset": 2281684,
+      "idxByteOffset": 2281716,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.156,
+        -0.295,
+        -0.908
+      ],
+      "bmax": [
+        0.253,
+        -0.13,
+        -0.698
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_coilrifle_1p": {
+      "vertexCount": 2267,
+      "indexCount": 5721,
+      "bodyIndexCount": 5721,
+      "posByteOffset": 2281764,
+      "nrmByteOffset": 2308968,
+      "colByteOffset": 2336172,
+      "uvmByteOffset": 2363376,
+      "bidxByteOffset": 2399648,
+      "bwgtByteOffset": 2408716,
+      "idxByteOffset": 2417784,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.187,
+        -0.354,
+        -0.88
+      ],
+      "bmax": [
+        0.293,
+        -0.106,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_bow_1p": {
+      "vertexCount": 2294,
+      "indexCount": 9240,
+      "bodyIndexCount": 9240,
+      "posByteOffset": 2440668,
+      "nrmByteOffset": 2468196,
+      "colByteOffset": 2495724,
+      "uvmByteOffset": 2523252,
+      "bidxByteOffset": 2559956,
+      "bwgtByteOffset": 2569132,
+      "idxByteOffset": 2578308,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        0.048,
+        -0.59,
+        -0.763
+      ],
+      "bmax": [
+        0.432,
+        0.13,
+        -0.277
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_crossbow_1p": {
+      "vertexCount": 1846,
+      "indexCount": 5376,
+      "bodyIndexCount": 5376,
+      "posByteOffset": 2615268,
+      "nrmByteOffset": 2637420,
+      "colByteOffset": 2659572,
+      "uvmByteOffset": 2681724,
+      "bidxByteOffset": 2711260,
+      "bwgtByteOffset": 2718644,
+      "idxByteOffset": 2726028,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.013,
+        -0.365,
+        -0.88
+      ],
+      "bmax": [
+        0.493,
+        -0.095,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_discharger_1p": {
+      "vertexCount": 1478,
+      "indexCount": 3732,
+      "bodyIndexCount": 3732,
+      "posByteOffset": 2747532,
+      "nrmByteOffset": 2765268,
+      "colByteOffset": 2783004,
+      "uvmByteOffset": 2800740,
+      "bidxByteOffset": 2824388,
+      "bwgtByteOffset": 2830300,
+      "idxByteOffset": 2836212,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.132,
+        -0.322,
+        -0.88
+      ],
+      "bmax": [
+        0.348,
+        -0.138,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_discharger_1p_fx": {
+      "vertexCount": 12,
+      "indexCount": 18,
+      "bodyIndexCount": 18,
+      "posByteOffset": 2851140,
+      "nrmByteOffset": 2851284,
+      "colByteOffset": 2851428,
+      "uvmByteOffset": 2851572,
+      "bidxByteOffset": 2851764,
+      "bwgtByteOffset": 2851812,
+      "idxByteOffset": 2851860,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.11,
+        -0.318,
+        -0.885
+      ],
+      "bmax": [
+        0.28,
+        -0.134,
+        -0.334
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_repeater_1p": {
+      "vertexCount": 2359,
+      "indexCount": 7173,
+      "bodyIndexCount": 7173,
+      "posByteOffset": 2851932,
+      "nrmByteOffset": 2880240,
+      "colByteOffset": 2908548,
+      "uvmByteOffset": 2936856,
+      "bidxByteOffset": 2974600,
+      "bwgtByteOffset": 2984036,
+      "idxByteOffset": 2993472,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.147,
+        -0.371,
+        -0.88
+      ],
+      "bmax": [
+        0.333,
+        -0.089,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_blaze_1p": {
+      "vertexCount": 1031,
+      "indexCount": 4632,
+      "bodyIndexCount": 4632,
+      "posByteOffset": 3022164,
+      "nrmByteOffset": 3034536,
+      "colByteOffset": 3046908,
+      "uvmByteOffset": 3059280,
+      "bidxByteOffset": 3075776,
+      "bwgtByteOffset": 3079900,
+      "idxByteOffset": 3084024,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.142,
+        -0.43,
+        -0.88
+      ],
+      "bmax": [
+        0.338,
+        -0.03,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_blaze_1p_fx": {
+      "vertexCount": 50,
+      "indexCount": 192,
+      "bodyIndexCount": 192,
+      "posByteOffset": 3102552,
+      "nrmByteOffset": 3103152,
+      "colByteOffset": 3103752,
+      "uvmByteOffset": 3104352,
+      "bidxByteOffset": 3105152,
+      "bwgtByteOffset": 3105352,
+      "idxByteOffset": 3105552,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.096,
+        -0.183,
+        -1.254
+      ],
+      "bmax": [
+        0.31,
+        0.009,
+        -0.937
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_pulsegun_1p": {
+      "vertexCount": 1313,
+      "indexCount": 3828,
+      "bodyIndexCount": 3828,
+      "posByteOffset": 3106320,
+      "nrmByteOffset": 3122076,
+      "colByteOffset": 3137832,
+      "uvmByteOffset": 3153588,
+      "bidxByteOffset": 3174596,
+      "bwgtByteOffset": 3179848,
+      "idxByteOffset": 3185100,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.122,
+        -0.316,
+        -0.88
+      ],
+      "bmax": [
+        0.358,
+        -0.144,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_pulsegun_1p_fx": {
+      "vertexCount": 66,
+      "indexCount": 150,
+      "bodyIndexCount": 150,
+      "posByteOffset": 3200412,
+      "nrmByteOffset": 3201204,
+      "colByteOffset": 3201996,
+      "uvmByteOffset": 3202788,
+      "bidxByteOffset": 3203844,
+      "bwgtByteOffset": 3204108,
+      "idxByteOffset": 3204372,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.157,
+        -0.32,
+        -0.853
+      ],
+      "bmax": [
+        0.361,
+        -0.132,
+        -0.304
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_scattergun_1p": {
+      "vertexCount": 4961,
+      "indexCount": 12603,
+      "bodyIndexCount": 12603,
+      "posByteOffset": 3204972,
+      "nrmByteOffset": 3264504,
+      "colByteOffset": 3324036,
+      "uvmByteOffset": 3383568,
+      "bidxByteOffset": 3462944,
+      "bwgtByteOffset": 3482788,
+      "idxByteOffset": 3502632,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.169,
+        -0.366,
+        -0.88
+      ],
+      "bmax": [
+        0.311,
+        -0.094,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_launcher_1p": {
+      "vertexCount": 3677,
+      "indexCount": 11907,
+      "bodyIndexCount": 11907,
+      "posByteOffset": 3553044,
+      "nrmByteOffset": 3597168,
+      "colByteOffset": 3641292,
+      "uvmByteOffset": 3685416,
+      "bidxByteOffset": 3744248,
+      "bwgtByteOffset": 3758956,
+      "idxByteOffset": 3773664,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.061,
+        -0.376,
+        -0.88
+      ],
+      "bmax": [
+        0.419,
+        -0.084,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_launcher_1p_fx": {
+      "vertexCount": 30,
+      "indexCount": 120,
+      "bodyIndexCount": 120,
+      "posByteOffset": 3821292,
+      "nrmByteOffset": 3821652,
+      "colByteOffset": 3822012,
+      "uvmByteOffset": 3822372,
+      "bidxByteOffset": 3822852,
+      "bwgtByteOffset": 3822972,
+      "idxByteOffset": 3823092,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.098,
+        -0.329,
+        -0.847
+      ],
+      "bmax": [
+        0.298,
+        0.055,
+        -0.847
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_scepter_heal_1p": {
+      "vertexCount": 3776,
+      "indexCount": 13818,
+      "bodyIndexCount": 13818,
+      "posByteOffset": 3823572,
+      "nrmByteOffset": 3868884,
+      "colByteOffset": 3914196,
+      "uvmByteOffset": 3959508,
+      "bidxByteOffset": 4019924,
+      "bwgtByteOffset": 4035028,
+      "idxByteOffset": 4050132,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        0.115,
+        -0.59,
+        -0.717
+      ],
+      "bmax": [
+        0.365,
+        0.13,
+        -0.323
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_scepter_heal_1p_fx": {
+      "vertexCount": 23,
+      "indexCount": 36,
+      "bodyIndexCount": 36,
+      "posByteOffset": 4105404,
+      "nrmByteOffset": 4105680,
+      "colByteOffset": 4105956,
+      "uvmByteOffset": 4106232,
+      "bidxByteOffset": 4106600,
+      "bwgtByteOffset": 4106692,
+      "idxByteOffset": 4106784,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.218,
+        -0.533,
+        -0.781
+      ],
+      "bmax": [
+        0.303,
+        -0.432,
+        -0.618
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_immobilizer_world": {
+      "vertexCount": 3907,
+      "indexCount": 7452,
+      "bodyIndexCount": 7452,
+      "posByteOffset": 4106928,
+      "nrmByteOffset": 4153812,
+      "colByteOffset": 4200696,
+      "uvmByteOffset": 4247580,
+      "bidxByteOffset": 4310092,
+      "bwgtByteOffset": 4325720,
+      "idxByteOffset": 4341348,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.069,
+        -0.034,
+        -0.084
+      ],
+      "bmax": [
+        0.069,
+        0.246,
+        0.079
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_land_mine_world": {
+      "vertexCount": 2074,
+      "indexCount": 3792,
+      "bodyIndexCount": 3792,
+      "posByteOffset": 4371156,
+      "nrmByteOffset": 4396044,
+      "colByteOffset": 4420932,
+      "uvmByteOffset": 4445820,
+      "bidxByteOffset": 4479004,
+      "bwgtByteOffset": 4487300,
+      "idxByteOffset": 4495596,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.065,
+        -0.041,
+        -0.065
+      ],
+      "bmax": [
+        0.058,
+        0.167,
+        0.057
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_electric_eye_world": {
+      "vertexCount": 1012,
+      "indexCount": 2022,
+      "bodyIndexCount": 2022,
+      "posByteOffset": 4510764,
+      "nrmByteOffset": 4522908,
+      "colByteOffset": 4535052,
+      "uvmByteOffset": 4547196,
+      "bidxByteOffset": 4563388,
+      "bwgtByteOffset": 4567436,
+      "idxByteOffset": 4571484,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.111,
+        -0.071,
+        -0.182
+      ],
+      "bmax": [
+        0.073,
+        1.068,
+        0.096
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_electric_eye_world_fx": {
+      "vertexCount": 41,
+      "indexCount": 114,
+      "bodyIndexCount": 114,
+      "posByteOffset": 4579572,
+      "nrmByteOffset": 4580064,
+      "colByteOffset": 4580556,
+      "uvmByteOffset": 4581048,
+      "bidxByteOffset": 4581704,
+      "bwgtByteOffset": 4581868,
+      "idxByteOffset": 4582032,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.39,
+        0.021,
+        -0.428
+      ],
+      "bmax": [
+        0.378,
+        0.75,
+        0.342
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_disrupter_world": {
+      "vertexCount": 925,
+      "indexCount": 3462,
+      "bodyIndexCount": 3462,
+      "posByteOffset": 4582488,
+      "nrmByteOffset": 4593588,
+      "colByteOffset": 4604688,
+      "uvmByteOffset": 4615788,
+      "bidxByteOffset": 4630588,
+      "bwgtByteOffset": 4634288,
+      "idxByteOffset": 4637988,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.058,
+        -0.04,
+        -0.061
+      ],
+      "bmax": [
+        0.055,
+        0.207,
+        0.054
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_disrupter_world_fx": {
+      "vertexCount": 96,
+      "indexCount": 120,
+      "bodyIndexCount": 120,
+      "posByteOffset": 4651836,
+      "nrmByteOffset": 4652988,
+      "colByteOffset": 4654140,
+      "uvmByteOffset": 4655292,
+      "bidxByteOffset": 4656828,
+      "bwgtByteOffset": 4657212,
+      "idxByteOffset": 4657596,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.135,
+        0.107,
+        -0.138
+      ],
+      "bmax": [
+        0.128,
+        0.17,
+        0.045
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_demopack_world": {
+      "vertexCount": 459,
+      "indexCount": 840,
+      "bodyIndexCount": 840,
+      "posByteOffset": 4658076,
+      "nrmByteOffset": 4663584,
+      "colByteOffset": 4669092,
+      "uvmByteOffset": 4674600,
+      "bidxByteOffset": 4681944,
+      "bwgtByteOffset": 4683780,
+      "idxByteOffset": 4685616,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.041,
+        -0.035,
+        -0.042
+      ],
+      "bmax": [
+        0.118,
+        0.236,
+        0.044
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_medpack_world": {
+      "vertexCount": 892,
+      "indexCount": 1452,
+      "bodyIndexCount": 1452,
+      "posByteOffset": 4688976,
+      "nrmByteOffset": 4699680,
+      "colByteOffset": 4710384,
+      "uvmByteOffset": 4721088,
+      "bidxByteOffset": 4735360,
+      "bwgtByteOffset": 4738928,
+      "idxByteOffset": 4742496,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.018,
+        -0.073,
+        -0.025
+      ],
+      "bmax": [
+        0.113,
+        0.139,
+        0.04
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_relocator_world": {
+      "vertexCount": 705,
+      "indexCount": 1776,
+      "bodyIndexCount": 1776,
+      "posByteOffset": 4748304,
+      "nrmByteOffset": 4756764,
+      "colByteOffset": 4765224,
+      "uvmByteOffset": 4773684,
+      "bidxByteOffset": 4784964,
+      "bwgtByteOffset": 4787784,
+      "idxByteOffset": 4790604,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.008,
+        -0.023,
+        -0.166
+      ],
+      "bmax": [
+        0.189,
+        0.132,
+        0.027
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_relocator_world_fx": {
+      "vertexCount": 32,
+      "indexCount": 48,
+      "bodyIndexCount": 48,
+      "posByteOffset": 4797708,
+      "nrmByteOffset": 4798092,
+      "colByteOffset": 4798476,
+      "uvmByteOffset": 4798860,
+      "bidxByteOffset": 4799372,
+      "bwgtByteOffset": 4799500,
+      "idxByteOffset": 4799628,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.066,
+        0.012,
+        -0.136
+      ],
+      "bmax": [
+        0.247,
+        0.114,
+        0.032
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_fireward_world": {
+      "vertexCount": 206,
+      "indexCount": 420,
+      "bodyIndexCount": 420,
+      "posByteOffset": 4799820,
+      "nrmByteOffset": 4802292,
+      "colByteOffset": 4804764,
+      "uvmByteOffset": 4807236,
+      "bidxByteOffset": 4810532,
+      "bwgtByteOffset": 4811356,
+      "idxByteOffset": 4812180,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.053,
+        -0.205,
+        -0.073
+      ],
+      "bmax": [
+        0.062,
+        0.276,
+        0.044
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_fireward_world_fx": {
+      "vertexCount": 220,
+      "indexCount": 846,
+      "bodyIndexCount": 846,
+      "posByteOffset": 4813860,
+      "nrmByteOffset": 4816500,
+      "colByteOffset": 4819140,
+      "uvmByteOffset": 4821780,
+      "bidxByteOffset": 4825300,
+      "bwgtByteOffset": 4826180,
+      "idxByteOffset": 4827060,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.154,
+        0.048,
+        -0.19
+      ],
+      "bmax": [
+        0.16,
+        0.379,
+        0.165
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_snare_world_fx": {
+      "vertexCount": 60,
+      "indexCount": 300,
+      "bodyIndexCount": 300,
+      "posByteOffset": 4830444,
+      "nrmByteOffset": 4831164,
+      "colByteOffset": 4831884,
+      "uvmByteOffset": 4832604,
+      "bidxByteOffset": 4833564,
+      "bwgtByteOffset": 4833804,
+      "idxByteOffset": 4834044,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.185,
+        -0.033,
+        -0.112
+      ],
+      "bmax": [
+        0.205,
+        0.133,
+        0.122
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_mistshroud_world": {
+      "vertexCount": 137,
+      "indexCount": 516,
+      "bodyIndexCount": 516,
+      "posByteOffset": 4835244,
+      "nrmByteOffset": 4836888,
+      "colByteOffset": 4838532,
+      "uvmByteOffset": 4840176,
+      "bidxByteOffset": 4842368,
+      "bwgtByteOffset": 4842916,
+      "idxByteOffset": 4843464,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.192,
+        -0.093,
+        -0.183
+      ],
+      "bmax": [
+        0.18,
+        0.257,
+        0.189
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_sacrifice_world": {
+      "vertexCount": 589,
+      "indexCount": 1746,
+      "bodyIndexCount": 1746,
+      "posByteOffset": 4845528,
+      "nrmByteOffset": 4852596,
+      "colByteOffset": 4859664,
+      "uvmByteOffset": 4866732,
+      "bidxByteOffset": 4876156,
+      "bwgtByteOffset": 4878512,
+      "idxByteOffset": 4880868,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.095,
+        -0.3,
+        -0.157
+      ],
+      "bmax": [
+        0.062,
+        0.308,
+        0.142
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_sacrifice_world_fx": {
+      "vertexCount": 78,
+      "indexCount": 108,
+      "bodyIndexCount": 108,
+      "posByteOffset": 4887852,
+      "nrmByteOffset": 4888788,
+      "colByteOffset": 4889724,
+      "uvmByteOffset": 4890660,
+      "bidxByteOffset": 4891908,
+      "bwgtByteOffset": 4892220,
+      "idxByteOffset": 4892532,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.058,
+        0.184,
+        -0.092
+      ],
+      "bmax": [
+        0.09,
+        0.349,
+        0.102
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_stormshield_world": {
+      "vertexCount": 145,
+      "indexCount": 630,
+      "bodyIndexCount": 630,
+      "posByteOffset": 4892964,
+      "nrmByteOffset": 4894704,
+      "colByteOffset": 4896444,
+      "uvmByteOffset": 4898184,
+      "bidxByteOffset": 4900504,
+      "bwgtByteOffset": 4901084,
+      "idxByteOffset": 4901664,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.102,
+        0.004,
+        -0.095
+      ],
+      "bmax": [
+        0.09,
+        0.197,
+        0.095
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_stormshield_world_fx": {
+      "vertexCount": 249,
+      "indexCount": 672,
+      "bodyIndexCount": 672,
+      "posByteOffset": 4904184,
+      "nrmByteOffset": 4907172,
+      "colByteOffset": 4910160,
+      "uvmByteOffset": 4913148,
+      "bidxByteOffset": 4917132,
+      "bwgtByteOffset": 4918128,
+      "idxByteOffset": 4919124,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.363,
+        -0.248,
+        -0.357
+      ],
+      "bmax": [
+        0.35,
+        0.449,
+        0.357
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_manast_world": {
+      "vertexCount": 54,
+      "indexCount": 180,
+      "bodyIndexCount": 180,
+      "posByteOffset": 4921812,
+      "nrmByteOffset": 4922460,
+      "colByteOffset": 4923108,
+      "uvmByteOffset": 4923756,
+      "bidxByteOffset": 4924620,
+      "bwgtByteOffset": 4924836,
+      "idxByteOffset": 4925052,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.11,
+        0.018,
+        -0.045
+      ],
+      "bmax": [
+        0.127,
+        0.097,
+        0.034
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_manast_world_fx": {
+      "vertexCount": 28,
+      "indexCount": 36,
+      "bodyIndexCount": 36,
+      "posByteOffset": 4925772,
+      "nrmByteOffset": 4926108,
+      "colByteOffset": 4926444,
+      "uvmByteOffset": 4926780,
+      "bidxByteOffset": 4927228,
+      "bwgtByteOffset": 4927340,
+      "idxByteOffset": 4927452,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.171,
+        -0.038,
+        -0.113
+      ],
+      "bmax": [
+        0.159,
+        0.161,
+        0.098
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_frenzy_world": {
+      "vertexCount": 54,
+      "indexCount": 180,
+      "bodyIndexCount": 180,
+      "posByteOffset": 4927596,
+      "nrmByteOffset": 4928244,
+      "colByteOffset": 4928892,
+      "uvmByteOffset": 4929540,
+      "bidxByteOffset": 4930404,
+      "bwgtByteOffset": 4930620,
+      "idxByteOffset": 4930836,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.039,
+        -0.002,
+        -0.036
+      ],
+      "bmax": [
+        0.041,
+        0.238,
+        0.043
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_frenzy_world_fx": {
+      "vertexCount": 78,
+      "indexCount": 108,
+      "bodyIndexCount": 108,
+      "posByteOffset": 4931556,
+      "nrmByteOffset": 4932492,
+      "colByteOffset": 4933428,
+      "uvmByteOffset": 4934364,
+      "bidxByteOffset": 4935612,
+      "bwgtByteOffset": 4935924,
+      "idxByteOffset": 4936236,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.469,
+        -0.306,
+        -0.381
+      ],
+      "bmax": [
+        0.494,
+        0.672,
+        0.399
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_portal_world": {
+      "vertexCount": 434,
+      "indexCount": 1344,
+      "bodyIndexCount": 1344,
+      "posByteOffset": 4936668,
+      "nrmByteOffset": 4941876,
+      "colByteOffset": 4947084,
+      "uvmByteOffset": 4952292,
+      "bidxByteOffset": 4959236,
+      "bwgtByteOffset": 4960972,
+      "idxByteOffset": 4962708,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -3.037,
+        -0.622,
+        -0.609
+      ],
+      "bmax": [
+        2.873,
+        4.006,
+        0.589
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_portal_world_fx": {
+      "vertexCount": 392,
+      "indexCount": 1158,
+      "bodyIndexCount": 1158,
+      "posByteOffset": 4968084,
+      "nrmByteOffset": 4972788,
+      "colByteOffset": 4977492,
+      "uvmByteOffset": 4982196,
+      "bidxByteOffset": 4988468,
+      "bwgtByteOffset": 4990036,
+      "idxByteOffset": 4991604,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -1.436,
+        0.792,
+        -0.074
+      ],
+      "bmax": [
+        1.403,
+        3.629,
+        0.051
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "item_eyes_world": {
+      "vertexCount": 3086,
+      "indexCount": 13851,
+      "bodyIndexCount": 13851,
+      "posByteOffset": 4996236,
+      "nrmByteOffset": 5033268,
+      "colByteOffset": 5070300,
+      "uvmByteOffset": 5107332,
+      "bidxByteOffset": 5156708,
+      "bwgtByteOffset": 5169052,
+      "idxByteOffset": 5181396,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -4.876,
+        -5.222,
+        -4.526
+      ],
+      "bmax": [
+        3.852,
+        11.637,
+        3.515
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_immobilizer_1p": {
+      "vertexCount": 5825,
+      "indexCount": 14832,
+      "bodyIndexCount": 14832,
+      "posByteOffset": 5236800,
+      "nrmByteOffset": 5306700,
+      "colByteOffset": 5376600,
+      "uvmByteOffset": 5446500,
+      "bidxByteOffset": 5539700,
+      "bwgtByteOffset": 5563000,
+      "idxByteOffset": 5586300,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.12,
+        -0.424,
+        -0.875
+      ],
+      "bmax": [
+        0.6,
+        -0.036,
+        -0.165
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_land_mine_1p": {
+      "vertexCount": 3992,
+      "indexCount": 11172,
+      "bodyIndexCount": 11172,
+      "posByteOffset": 5645628,
+      "nrmByteOffset": 5693532,
+      "colByteOffset": 5741436,
+      "uvmByteOffset": 5789340,
+      "bidxByteOffset": 5853212,
+      "bwgtByteOffset": 5869180,
+      "idxByteOffset": 5885148,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.112,
+        -0.39,
+        -0.88
+      ],
+      "bmax": [
+        0.592,
+        -0.07,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_sensor_1p": {
+      "vertexCount": 2930,
+      "indexCount": 9402,
+      "bodyIndexCount": 9402,
+      "posByteOffset": 5929836,
+      "nrmByteOffset": 5964996,
+      "colByteOffset": 6000156,
+      "uvmByteOffset": 6035316,
+      "bidxByteOffset": 6082196,
+      "bwgtByteOffset": 6093916,
+      "idxByteOffset": 6105636,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.03,
+        -0.59,
+        -0.81
+      ],
+      "bmax": [
+        0.51,
+        0.13,
+        -0.23
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_disrupter_1p": {
+      "vertexCount": 3677,
+      "indexCount": 14868,
+      "bodyIndexCount": 14868,
+      "posByteOffset": 6143244,
+      "nrmByteOffset": 6187368,
+      "colByteOffset": 6231492,
+      "uvmByteOffset": 6275616,
+      "bidxByteOffset": 6334448,
+      "bwgtByteOffset": 6349156,
+      "idxByteOffset": 6363864,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.12,
+        -0.405,
+        -0.846
+      ],
+      "bmax": [
+        0.6,
+        -0.055,
+        -0.194
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_disrupter_1p_fx": {
+      "vertexCount": 96,
+      "indexCount": 120,
+      "bodyIndexCount": 120,
+      "posByteOffset": 6423336,
+      "nrmByteOffset": 6424488,
+      "colByteOffset": 6425640,
+      "uvmByteOffset": 6426792,
+      "bidxByteOffset": 6428328,
+      "bwgtByteOffset": 6428712,
+      "idxByteOffset": 6429096,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.215,
+        -0.215,
+        -0.841
+      ],
+      "bmax": [
+        0.379,
+        -0.012,
+        -0.683
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_demopack_1p": {
+      "vertexCount": 2377,
+      "indexCount": 8220,
+      "bodyIndexCount": 8220,
+      "posByteOffset": 6429576,
+      "nrmByteOffset": 6458100,
+      "colByteOffset": 6486624,
+      "uvmByteOffset": 6515148,
+      "bidxByteOffset": 6553180,
+      "bwgtByteOffset": 6562688,
+      "idxByteOffset": 6572196,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.12,
+        -0.412,
+        -0.876
+      ],
+      "bmax": [
+        0.6,
+        -0.048,
+        -0.164
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_medpack_1p": {
+      "vertexCount": 2810,
+      "indexCount": 8832,
+      "bodyIndexCount": 8832,
+      "posByteOffset": 6605076,
+      "nrmByteOffset": 6638796,
+      "colByteOffset": 6672516,
+      "uvmByteOffset": 6706236,
+      "bidxByteOffset": 6751196,
+      "bwgtByteOffset": 6762436,
+      "idxByteOffset": 6773676,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.108,
+        -0.378,
+        -0.88
+      ],
+      "bmax": [
+        0.588,
+        -0.082,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_relocator_1p": {
+      "vertexCount": 3133,
+      "indexCount": 10296,
+      "bodyIndexCount": 10296,
+      "posByteOffset": 6809004,
+      "nrmByteOffset": 6846600,
+      "colByteOffset": 6884196,
+      "uvmByteOffset": 6921792,
+      "bidxByteOffset": 6971920,
+      "bwgtByteOffset": 6984452,
+      "idxByteOffset": 6996984,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.12,
+        -0.439,
+        -0.873
+      ],
+      "bmax": [
+        0.6,
+        -0.021,
+        -0.167
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_relocator_1p_fx": {
+      "vertexCount": 118,
+      "indexCount": 252,
+      "bodyIndexCount": 252,
+      "posByteOffset": 7038168,
+      "nrmByteOffset": 7039584,
+      "colByteOffset": 7041000,
+      "uvmByteOffset": 7042416,
+      "bidxByteOffset": 7044304,
+      "bwgtByteOffset": 7044776,
+      "idxByteOffset": 7045248,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.054,
+        -0.405,
+        -0.855
+      ],
+      "bmax": [
+        0.417,
+        -0.026,
+        -0.725
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_relocator_trigger_1p": {
+      "vertexCount": 3133,
+      "indexCount": 10296,
+      "bodyIndexCount": 10296,
+      "posByteOffset": 7046256,
+      "nrmByteOffset": 7083852,
+      "colByteOffset": 7121448,
+      "uvmByteOffset": 7159044,
+      "bidxByteOffset": 7209172,
+      "bwgtByteOffset": 7221704,
+      "idxByteOffset": 7234236,
+      "hasAlphaCutout": false,
+      "additive": false,
+      "bmin": [
+        -0.12,
+        -0.439,
+        -0.873
+      ],
+      "bmax": [
+        0.6,
+        -0.021,
+        -0.167
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_relocator_trigger_1p_fx": {
+      "vertexCount": 118,
+      "indexCount": 252,
+      "bodyIndexCount": 252,
+      "posByteOffset": 7275420,
+      "nrmByteOffset": 7276836,
+      "colByteOffset": 7278252,
+      "uvmByteOffset": 7279668,
+      "bidxByteOffset": 7281556,
+      "bwgtByteOffset": 7282028,
+      "idxByteOffset": 7282500,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.054,
+        -0.405,
+        -0.855
+      ],
+      "bmax": [
+        0.417,
+        -0.026,
+        -0.725
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_fireward_1p": {
+      "vertexCount": 3064,
+      "indexCount": 10692,
+      "bodyIndexCount": 10692,
+      "posByteOffset": 7283508,
+      "nrmByteOffset": 7320276,
+      "colByteOffset": 7357044,
+      "uvmByteOffset": 7393812,
+      "bidxByteOffset": 7442836,
+      "bwgtByteOffset": 7455092,
+      "idxByteOffset": 7467348,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.12,
+        -0.45,
+        -0.874
+      ],
+      "bmax": [
+        0.6,
+        -0.01,
+        -0.166
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_fireward_1p_fx": {
+      "vertexCount": 168,
+      "indexCount": 774,
+      "bodyIndexCount": 774,
+      "posByteOffset": 7510116,
+      "nrmByteOffset": 7512132,
+      "colByteOffset": 7514148,
+      "uvmByteOffset": 7516164,
+      "bidxByteOffset": 7518852,
+      "bwgtByteOffset": 7519524,
+      "idxByteOffset": 7520196,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.147,
+        -0.091,
+        -0.746
+      ],
+      "bmax": [
+        0.27,
+        0.037,
+        -0.641
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_snare_1p": {
+      "vertexCount": 3124,
+      "indexCount": 10980,
+      "bodyIndexCount": 10980,
+      "posByteOffset": 7523292,
+      "nrmByteOffset": 7560780,
+      "colByteOffset": 7598268,
+      "uvmByteOffset": 7635756,
+      "bidxByteOffset": 7685740,
+      "bwgtByteOffset": 7698236,
+      "idxByteOffset": 7710732,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.11,
+        -0.413,
+        -0.88
+      ],
+      "bmax": [
+        0.59,
+        -0.047,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_snare_1p_fx": {
+      "vertexCount": 26,
+      "indexCount": 36,
+      "bodyIndexCount": 36,
+      "posByteOffset": 7754652,
+      "nrmByteOffset": 7754964,
+      "colByteOffset": 7755276,
+      "uvmByteOffset": 7755588,
+      "bidxByteOffset": 7756004,
+      "bwgtByteOffset": 7756108,
+      "idxByteOffset": 7756212,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.133,
+        -0.115,
+        -0.741
+      ],
+      "bmax": [
+        0.3,
+        -0.006,
+        -0.741
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_mistshroud_1p": {
+      "vertexCount": 3143,
+      "indexCount": 11340,
+      "bodyIndexCount": 11340,
+      "posByteOffset": 7756356,
+      "nrmByteOffset": 7794072,
+      "colByteOffset": 7831788,
+      "uvmByteOffset": 7869504,
+      "bidxByteOffset": 7919792,
+      "bwgtByteOffset": 7932364,
+      "idxByteOffset": 7944936,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.09,
+        -0.454,
+        -0.88
+      ],
+      "bmax": [
+        0.57,
+        -0.006,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_sacrifice_1p": {
+      "vertexCount": 3447,
+      "indexCount": 12018,
+      "bodyIndexCount": 12018,
+      "posByteOffset": 7990296,
+      "nrmByteOffset": 8031660,
+      "colByteOffset": 8073024,
+      "uvmByteOffset": 8114388,
+      "bidxByteOffset": 8169540,
+      "bwgtByteOffset": 8183328,
+      "idxByteOffset": 8197116,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.099,
+        -0.443,
+        -0.88
+      ],
+      "bmax": [
+        0.579,
+        -0.017,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_sacrifice_1p_fx": {
+      "vertexCount": 20,
+      "indexCount": 30,
+      "bodyIndexCount": 30,
+      "posByteOffset": 8245188,
+      "nrmByteOffset": 8245428,
+      "colByteOffset": 8245668,
+      "uvmByteOffset": 8245908,
+      "bidxByteOffset": 8246228,
+      "bwgtByteOffset": 8246308,
+      "idxByteOffset": 8246388,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.131,
+        -0.12,
+        -0.724
+      ],
+      "bmax": [
+        0.29,
+        0.003,
+        -0.541
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_stormshield_1p": {
+      "vertexCount": 2975,
+      "indexCount": 10794,
+      "bodyIndexCount": 10794,
+      "posByteOffset": 8246508,
+      "nrmByteOffset": 8282208,
+      "colByteOffset": 8317908,
+      "uvmByteOffset": 8353608,
+      "bidxByteOffset": 8401208,
+      "bwgtByteOffset": 8413108,
+      "idxByteOffset": 8425008,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.12,
+        -0.445,
+        -0.856
+      ],
+      "bmax": [
+        0.6,
+        -0.015,
+        -0.184
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_stormshield_1p_fx": {
+      "vertexCount": 193,
+      "indexCount": 648,
+      "bodyIndexCount": 648,
+      "posByteOffset": 8468184,
+      "nrmByteOffset": 8470500,
+      "colByteOffset": 8472816,
+      "uvmByteOffset": 8475132,
+      "bidxByteOffset": 8478220,
+      "bwgtByteOffset": 8478992,
+      "idxByteOffset": 8479764,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.156,
+        -0.154,
+        -0.977
+      ],
+      "bmax": [
+        0.347,
+        -0.018,
+        -0.66
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_manast_1p": {
+      "vertexCount": 2985,
+      "indexCount": 10644,
+      "bodyIndexCount": 10644,
+      "posByteOffset": 8482356,
+      "nrmByteOffset": 8518176,
+      "colByteOffset": 8553996,
+      "uvmByteOffset": 8589816,
+      "bidxByteOffset": 8637576,
+      "bwgtByteOffset": 8649516,
+      "idxByteOffset": 8661456,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.11,
+        -0.427,
+        -0.88
+      ],
+      "bmax": [
+        0.59,
+        -0.033,
+        -0.16
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_manast_1p_fx": {
+      "vertexCount": 10,
+      "indexCount": 12,
+      "bodyIndexCount": 12,
+      "posByteOffset": 8704032,
+      "nrmByteOffset": 8704152,
+      "colByteOffset": 8704272,
+      "uvmByteOffset": 8704392,
+      "bidxByteOffset": 8704552,
+      "bwgtByteOffset": 8704592,
+      "idxByteOffset": 8704632,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        0.116,
+        -0.302,
+        -0.855
+      ],
+      "bmax": [
+        0.426,
+        0.111,
+        -0.714
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_frenzy_1p": {
+      "vertexCount": 3003,
+      "indexCount": 10824,
+      "bodyIndexCount": 10824,
+      "posByteOffset": 8704680,
+      "nrmByteOffset": 8740716,
+      "colByteOffset": 8776752,
+      "uvmByteOffset": 8812788,
+      "bidxByteOffset": 8860836,
+      "bwgtByteOffset": 8872848,
+      "idxByteOffset": 8884860,
+      "hasAlphaCutout": true,
+      "additive": false,
+      "bmin": [
+        -0.12,
+        -0.467,
+        -0.865
+      ],
+      "bmax": [
+        0.6,
+        0.007,
+        -0.175
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    },
+    "vm_item_frenzy_1p_fx": {
+      "vertexCount": 16,
+      "indexCount": 24,
+      "bodyIndexCount": 24,
+      "posByteOffset": 8928156,
+      "nrmByteOffset": 8928348,
+      "colByteOffset": 8928540,
+      "uvmByteOffset": 8928732,
+      "bidxByteOffset": 8928988,
+      "bwgtByteOffset": 8929052,
+      "idxByteOffset": 8929116,
+      "hasAlphaCutout": false,
+      "additive": true,
+      "bmin": [
+        -0.118,
+        -0.491,
+        -1.076
+      ],
+      "bmax": [
+        0.525,
+        0.341,
+        -0.326
+      ],
+      "pivots": null,
+      "rigId": null,
+      "buildingRigId": null
+    }
+  },
+  "vmHeadCam": {},
+  "vmBounds": {
+    "vm_strata_1p": [
+      -0.556464,
+      -0.486992,
+      0.802061,
+      4.272271
+    ],
+    "vm_strata2_1p": [
+      -0.556464,
+      -0.486992,
+      0.802061,
+      4.272271
+    ],
+    "vm_strata3_1p": [
+      -0.556464,
+      -0.486992,
+      0.802061,
+      4.272271
+    ],
+    "vm_fire_1p": [
+      -0.531802,
+      -0.506546,
+      0.579266,
+      2.324878
+    ],
+    "vm_entropy_1p": [
+      -0.436863,
+      -0.330192,
+      0.779049,
+      2.797114
+    ],
+    "vm_spore_heal_1p": [
+      -0.399421,
+      -1.192431,
+      1.351254,
+      2.304258
+    ],
+    "vm_fluxgun_1p": [
+      -0.293177,
+      -0.251385,
+      0.966637,
+      0.938778
+    ],
+    "vm_coilrifle_1p": [
+      -0.250084,
+      -0.297293,
+      0.901995,
+      1.041061
+    ],
+    "vm_bow_1p": [
+      0.00889,
+      0.013101,
+      0.192952,
+      1.308365
+    ],
+    "vm_crossbow_1p": [
+      0.042115,
+      -0.21582,
+      0.33072,
+      0.730345
+    ],
+    "vm_discharger_1p": [
+      -0.29307,
+      -0.247535,
+      0.942248,
+      0.65917
+    ],
+    "vm_repeater_1p": [
+      -0.20649,
+      -0.307112,
+      0.834737,
+      0.872503
+    ],
+    "vm_blaze_1p": [
+      -0.214586,
+      -0.286992,
+      0.648573,
+      0.736817
+    ],
+    "vm_pulsegun_1p": [
+      -0.214228,
+      -0.265129,
+      1.025437,
+      0.830874
+    ],
+    "vm_scattergun_1p": [
+      -0.190602,
+      -0.335259,
+      0.955278,
+      1.33819
+    ],
+    "vm_launcher_1p": [
+      -0.420462,
+      -0.355257,
+      0.928046,
+      1.279711
+    ],
+    "vm_scepter_heal_1p": [
+      -0.148272,
+      0.734376,
+      0.124999,
+      2.412485
+    ],
+    "vm_item_immobilizer_1p": [
+      -0.100974,
+      -0.223594,
+      0.406571,
+      0.653574
+    ],
+    "vm_item_land_mine_1p": [
+      0.006466,
+      -0.186965,
+      0.239262,
+      0.665399
+    ],
+    "vm_item_sensor_1p": [
+      0.006477,
+      -0.348183,
+      0.256232,
+      0.868547
+    ],
+    "vm_item_disrupter_1p": [
+      -0.034562,
+      -0.222839,
+      0.312413,
+      0.666041
+    ],
+    "vm_item_demopack_1p": [
+      0.007753,
+      -0.222505,
+      0.227472,
+      0.648724
+    ],
+    "vm_item_medpack_1p": [
+      0.006466,
+      -0.196676,
+      0.243326,
+      0.673527
+    ],
+    "vm_item_relocator_1p": [
+      -0.006108,
+      -0.209088,
+      0.231322,
+      0.662939
+    ],
+    "vm_item_relocator_trigger_1p": [
+      -0.006108,
+      -0.209088,
+      0.231322,
+      0.662939
+    ],
+    "vm_item_fireward_1p": [
+      -0.053687,
+      -0.33087,
+      0.618048,
+      0.950601
+    ],
+    "vm_item_snare_1p": [
+      -0.050631,
+      -0.374741,
+      0.634619,
+      0.970246
+    ],
+    "vm_item_mistshroud_1p": [
+      -0.045112,
+      -0.290257,
+      0.837425,
+      1.062708
+    ],
+    "vm_item_sacrifice_1p": [
+      -0.053687,
+      -0.322482,
+      0.655051,
+      1.008906
+    ],
+    "vm_item_stormshield_1p": [
+      -0.045112,
+      -0.330431,
+      0.760652,
+      0.97345
+    ],
+    "vm_item_manast_1p": [
+      -0.050632,
+      -0.356559,
+      0.634619,
+      0.970246
+    ],
+    "vm_item_frenzy_1p": [
+      -0.050615,
+      -0.31001,
+      0.602915,
+      0.944457
+    ]
+  }
+}

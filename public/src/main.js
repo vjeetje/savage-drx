@@ -2768,7 +2768,7 @@ export class SavageDRXClient {
     if (this.mapPromises.has(canonical)) return this.mapPromises.get(canonical);
 
     const p = (async () => {
-      const resp = await fetch(`/assets/maps/${canonical}.json`);
+      const resp = await fetch(`./assets/maps/${canonical}.json`);
       if (!resp.ok) return null;
       const data = await resp.json();
       const mapDef = applyOfficialMapJson(canonical, data);
@@ -2787,7 +2787,7 @@ export class SavageDRXClient {
   async _bootstrapOfficialAssets() {
     const statusEl = document.getElementById('s2z-import-status');
     try {
-      const resp = await fetch('/assets/manifest.json');
+      const resp = await fetch('./assets/manifest.json');
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const manifest = await resp.json();
       this.officialManifest = manifest;
@@ -2796,9 +2796,9 @@ export class SavageDRXClient {
 
       const paramsPromise = (async () => {
         const pUrl =
-          typeof manifest.paramsUrl === 'string' && manifest.paramsUrl.startsWith('/assets/')
+          typeof manifest.paramsUrl === 'string' && manifest.paramsUrl.startsWith('./assets/')
             ? manifest.paramsUrl
-            : '/assets/params.json';
+            : './assets/params.json';
         const pResp = await fetch(pUrl);
         if (!pResp.ok) return null;
         const pData = await pResp.json();
@@ -2809,9 +2809,9 @@ export class SavageDRXClient {
       const assetOpts = this.qaMode ? { fastNormals: true } : undefined;
       const audioOpts = this.qaMode ? { skipAudioFetch: true } : undefined;
       const effectsUrl =
-        typeof manifest.effectsUrl === 'string' && manifest.effectsUrl.startsWith('/assets/')
+        typeof manifest.effectsUrl === 'string' && manifest.effectsUrl.startsWith('./assets/')
           ? manifest.effectsUrl
-          : '/assets/effects.json';
+          : './assets/effects.json';
       const [, , , , fxEngine] = await Promise.all([
         paramsPromise,
         this._ensureOfficialMap('eden2'),
@@ -3375,13 +3375,13 @@ export class SavageDRXClient {
     const mapPreviewImg = document.getElementById('menu-map-preview');
     const mapPreviewCap = document.getElementById('menu-map-caption');
     const MAP_PREVIEW_META = {
-      eden2: { src: '/assets/maps/eden2_overhead.jpg', label: 'EDEN2 RIVER VALLEY' },
-      xr_skirmish: { src: '/assets/maps/xr_skirmish_overhead.jpg', label: 'XR SKIRMISH' },
-      crossroads: { src: '/assets/maps/crossroads_overhead.jpg', label: 'CROSSROADS' },
-      xr_duel_show: { src: '/assets/maps/xr_duel_show_overhead.jpg', label: 'XR DUEL SHOW ARENA' },
-      normandy: { src: '/assets/maps/eden2_overhead.jpg', label: 'NORMANDY BEACHHEAD' },
-      endofdays: { src: '/assets/maps/xr_skirmish_overhead.jpg', label: 'END OF DAYS CALDERA' },
-      winter: { src: '/assets/maps/crossroads_overhead.jpg', label: 'WINTER GLACIER (XMAS0.S2Z)' },
+      eden2: { src: './assets/maps/eden2_overhead.jpg', label: 'EDEN2 RIVER VALLEY' },
+      xr_skirmish: { src: './assets/maps/xr_skirmish_overhead.jpg', label: 'XR SKIRMISH' },
+      crossroads: { src: './assets/maps/crossroads_overhead.jpg', label: 'CROSSROADS' },
+      xr_duel_show: { src: './assets/maps/xr_duel_show_overhead.jpg', label: 'XR DUEL SHOW ARENA' },
+      normandy: { src: './assets/maps/eden2_overhead.jpg', label: 'NORMANDY BEACHHEAD' },
+      endofdays: { src: './assets/maps/xr_skirmish_overhead.jpg', label: 'END OF DAYS CALDERA' },
+      winter: { src: './assets/maps/crossroads_overhead.jpg', label: 'WINTER GLACIER (XMAS0.S2Z)' },
     };
     const syncMapPreview = () => {
       if (!mapSelectEl) return;

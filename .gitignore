@@ -18,5 +18,4 @@ training_data/live_loadout_gt/
 training_data/official_scripts/
 training_data/rl_trajectories/
 
-# Large game asset binaries (source code in public/src, index.html, styles.css IS tracked)
-public/assets/
+# Keep public/assets/ tracked so GitHub Pages serves full 3D models, maps, textures & audio

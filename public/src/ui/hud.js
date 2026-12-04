@@ -626,7 +626,7 @@ export class HUDController {
         nullOv.onload = () => {
           this._lastMiniMap = '';
         };
-        nullOv.src = '/assets/gui/null_overhead.png';
+        nullOv.src = './assets/gui/null_overhead.png';
         this._nullOverheadImg = nullOv;
       }
       const spriteKeys = [
@@ -664,12 +664,12 @@ export class HUDController {
     if (!iconKey) return null;
     if (this.manifestIcons) {
       const url = this.manifestIcons[iconKey];
-      if (typeof url === 'string' && url.startsWith('/assets/icons/')) {
+      if (typeof url === 'string' && url.startsWith('./assets/icons/')) {
         return url;
       }
     }
     if (/^[a-z0-9_]+$/i.test(String(iconKey))) {
-      return `/assets/icons/${iconKey}.png`;
+      return `./assets/icons/${iconKey}.png`;
     }
     return null;
   }
@@ -677,7 +677,7 @@ export class HUDController {
   _getGuiUrl(guiKey) {
     if (!guiKey || !this.manifestGui) return null;
     const url = this.manifestGui[guiKey];
-    if (typeof url === 'string' && url.startsWith('/assets/gui/')) {
+    if (typeof url === 'string' && url.startsWith('./assets/gui/')) {
       return url;
     }
     return null;
@@ -686,11 +686,11 @@ export class HUDController {
   _getPortraitUrl(unitId) {
     if (!unitId) return null;
     const fromManifest = this.manifestPortraits && this.manifestPortraits[unitId];
-    if (typeof fromManifest === 'string' && fromManifest.startsWith('/assets/gui/portrait_')) {
+    if (typeof fromManifest === 'string' && fromManifest.startsWith('./assets/gui/portrait_')) {
       return fromManifest;
     }
     if (/^[a-z0-9_]+$/.test(unitId)) {
-      return `/assets/gui/portrait_${unitId}.png`;
+      return `./assets/gui/portrait_${unitId}.png`;
     }
     return null;
   }
@@ -722,7 +722,7 @@ export class HUDController {
   }
 
   _updateSafeAssetImg(imgEl, url) {
-    if (!imgEl || typeof url !== 'string' || !url.startsWith('/assets/')) return;
+    if (!imgEl || typeof url !== 'string' || !url.startsWith('./assets/')) return;
     if (imgEl.getAttribute('src') !== url) {
       imgEl.setAttribute('src', url);
     }
@@ -1680,13 +1680,33 @@ export class HUDController {
           this._populateDrxRows(rows, servers, filter);
         })
         .catch(() => {
-          if (typeof this.callbacks.onDrxServersLoaded === 'function') {
-            this.callbacks.onDrxServersLoaded([]);
-          }
-          if (statusEl) {
-            this._setText(statusEl, 'Unable to reach Savage DRX masterserver — click Refresh or enter a Direct IP:Port address.');
-          }
-          this._populateDrxRows(rows, [], filter);
+          // Static hosting (e.g. GitHub Pages) has no local server.py bridge — fall back to the bundled server snapshot
+          return fetch('./assets/drx_servers_snapshot.json')
+            .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+            .then((data) => {
+              const servers = Array.isArray(data && data.servers) ? data.servers : [];
+              if (typeof this.callbacks.onDrxServersLoaded === 'function') {
+                this.callbacks.onDrxServersLoaded(servers);
+              }
+              if (statusEl) {
+                this._setText(
+                  statusEl,
+                  servers.length
+                    ? `${servers.length} Savage DRX server(s) (static host snapshot — live UDP connect requires local ./run.sh bridge; Skirmish/Duel/Sandbox work directly in browser)`
+                    : 'Unable to reach Savage DRX masterserver — click Refresh or enter a Direct IP:Port address.'
+                );
+              }
+              this._populateDrxRows(rows, servers, filter);
+            })
+            .catch(() => {
+              if (typeof this.callbacks.onDrxServersLoaded === 'function') {
+                this.callbacks.onDrxServersLoaded([]);
+              }
+              if (statusEl) {
+                this._setText(statusEl, 'Unable to reach Savage DRX masterserver — click Refresh or enter a Direct IP:Port address.');
+              }
+              this._populateDrxRows(rows, [], filter);
+            });
         });
     } else {
       if (statusEl) this._setText(statusEl, 'Server browser requires network access');
@@ -2474,7 +2494,7 @@ export class HUDController {
     }
     this._updateSafeAssetImg(
       this.els.teamWorkerIcon,
-      isBeast ? '/assets/gui/worker_beast_status.png' : '/assets/gui/worker_human_status.png'
+      isBeast ? './assets/gui/worker_beast_status.png' : './assets/gui/worker_human_status.png'
     );
 
     this.els.gameoverModal.classList.add('hidden');
@@ -2601,9 +2621,9 @@ export class HUDController {
       w.drxDownloadedMap?.overheadUrl ||
       w.drxDownloadedMap?.terrainTex ||
       (this.overheadImages && this.overheadImages[mapId]?.src) ||
-      `/assets/maps/${mapId}_overhead.jpg`;
+      `./assets/maps/${mapId}_overhead.jpg`;
     if (this.els.lobbyMapImg && ov) {
-      if (ov.startsWith('data:') || ov.startsWith('/assets/') || ov.includes('/assets/')) {
+      if (ov.startsWith('data:') || ov.startsWith('./assets/') || ov.includes('./assets/')) {
         if (this.els.lobbyMapImg.getAttribute('src') !== ov) this.els.lobbyMapImg.setAttribute('src', ov);
       }
     }
@@ -3794,7 +3814,7 @@ export class HUDController {
     const won = world.winner === 'ally';
     this._updateSafeAssetImg(
       this.els.gameoverBannerImg,
-      won ? '/assets/gui/victory.png' : '/assets/gui/defeat.png'
+      won ? './assets/gui/victory.png' : './assets/gui/defeat.png'
     );
     this.els.gameoverTitle.textContent = won ? 'GLORIOUS VICTORY!' : 'STRONGHOLD FALLEN';
     this.els.gameoverSubtitle.textContent = won
@@ -3973,8 +3993,8 @@ export class HUDController {
       if (!hideBeastDemoHq) {
         const hqUrl =
           world.allyFaction === 'beast'
-            ? '/assets/icons/bldg_lair.png'
-            : '/assets/icons/bldg_stronghold.png';
+            ? './assets/icons/bldg_lair.png'
+            : './assets/icons/bldg_stronghold.png';
         this._updateSafeAssetImg(this.els.allyHqIcon, hqUrl);
       }
     }
@@ -4003,8 +4023,8 @@ export class HUDController {
     if (Array.isArray(this.els.teamPools)) {
       const pools = Array.isArray(ally.resourcePools) ? ally.resourcePools : null;
       const poolUrls = world.allyFaction === 'beast'
-        ? ['/assets/gui/pool_fire.png', '/assets/gui/pool_strata.png', '/assets/gui/pool_entropy.png']
-        : ['/assets/gui/pool_chemical.png', '/assets/gui/pool_electric.png', '/assets/gui/pool_magnetic.png'];
+        ? ['./assets/gui/pool_fire.png', './assets/gui/pool_strata.png', './assets/gui/pool_entropy.png']
+        : ['./assets/gui/pool_chemical.png', './assets/gui/pool_electric.png', './assets/gui/pool_magnetic.png'];
       for (let pi = 0; pi < 3; pi++) {
         const pel = this.els.teamPools[pi];
         const iel = Array.isArray(this.els.teamPoolIcons) ? this.els.teamPoolIcons[pi] : null;
@@ -4521,7 +4541,7 @@ export class HUDController {
           if (isKillLine) {
             const kTeam = Number(kev.killerTeam) || 0;
             const isAllyKill = kTeam === 0 || kTeam === allyTeamNum;
-            const skullUrl = isAllyKill ? '/assets/gui/skull_green.png' : '/assets/gui/skull_red.png';
+            const skullUrl = isAllyKill ? './assets/gui/skull_green.png' : './assets/gui/skull_red.png';
             this._updateSafeAssetImg(entry.skull, skullUrl);
           }
         }
@@ -6273,7 +6293,7 @@ export class HUDController {
     const safeCustom = String(customUrl || '').trim();
     if (
       safeCustom &&
-      (safeCustom.startsWith('/assets/') || safeCustom.startsWith('data:image/'))
+      (safeCustom.startsWith('./assets/') || safeCustom.startsWith('data:image/'))
     ) {
       return safeCustom;
     }
@@ -6282,9 +6302,9 @@ export class HUDController {
     const cachedImg = this.overheadImages && this.overheadImages[canonical];
     if (cachedImg && cachedImg.src) return cachedImg.src;
     if (canonical === 'eden2' || canonical === 'xr_skirmish' || canonical === 'crossroads' || canonical === 'xr_duel_show') {
-      return `/assets/maps/${canonical}_overhead.jpg`;
+      return `./assets/maps/${canonical}_overhead.jpg`;
     }
-    return '/assets/maps/eden2_overhead.jpg';
+    return './assets/maps/eden2_overhead.jpg';
   }
 
   showLoadingScreen(config = {}) {

@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: 'SavageStandard';
-  src: url('/assets/fonts/standard.ttf') format('truetype');
+  src: url('./assets/fonts/standard.ttf') format('truetype');
   font-weight: 400 800;
   font-style: normal;
   font-display: swap;
@@ -10,7 +10,7 @@
 
 @font-face {
   font-family: 'SavageTitle';
-  src: url('/assets/fonts/englishtowne.ttf') format('truetype');
+  src: url('./assets/fonts/englishtowne.ttf') format('truetype');
   font-weight: 400 800;
   font-style: normal;
   font-display: swap;
@@ -51,13 +51,13 @@ body {
   background: #090705;
   color: var(--parchment-light);
   font-family: var(--font-ui);
-  cursor: url('/assets/gui/cursor_arrow.png') 2 2, auto;
+  cursor: url('./assets/gui/cursor_arrow.png') 2 2, auto;
 }
 
 button,
 select,
 label {
-  cursor: url('/assets/gui/cursor_arrow.png') 2 2, pointer;
+  cursor: url('./assets/gui/cursor_arrow.png') 2 2, pointer;
   font-family: var(--font-ui);
 }
 
@@ -124,7 +124,7 @@ label {
   right: 0;
   bottom: 0;
   width: min(62vw, 920px);
-  background-image: url('/assets/gui/race_human.png');
+  background-image: url('./assets/gui/race_human.png');
   background-repeat: no-repeat;
   background-position: right bottom;
   background-size: contain;
@@ -135,7 +135,7 @@ label {
 }
 
 #menu-screen[data-faction='beast'] .menu-hero-art {
-  background-image: url('/assets/gui/race_beast.png');
+  background-image: url('./assets/gui/race_beast.png');
   background-size: cover;
   background-position: center bottom;
   opacity: 0.52;
@@ -159,7 +159,7 @@ label {
   flex-direction: column;
   justify-content: space-between;
   padding: 12px 26px 12px 20px;
-  background-image: url('/assets/gui/mainmenu_sidebar.png');
+  background-image: url('./assets/gui/mainmenu_sidebar.png');
   background-repeat: no-repeat;
   background-size: 100% 100%;
   filter: drop-shadow(8px 0 24px rgba(0, 0, 0, 0.85));
@@ -238,7 +238,7 @@ label {
   border: 1px solid rgba(251, 191, 36, 0.68);
   border-radius: 4px;
   background-color: #3a2010;
-  background-image: url('/assets/gui/human_btn_1.png');
+  background-image: url('./assets/gui/human_btn_1.png');
   background-size: 100% 100%;
   background-repeat: no-repeat;
   color: #fef3c7;
@@ -253,20 +253,20 @@ label {
 
 #menu-screen[data-faction='beast'] .savage-wood-btn,
 body[data-faction='beast'] .savage-wood-btn {
-  background-image: url('/assets/gui/beast_btn_1.png');
+  background-image: url('./assets/gui/beast_btn_1.png');
   border-color: rgba(163, 230, 53, 0.65);
 }
 
 .savage-wood-btn:hover,
 .primary-cta:hover {
-  background-image: url('/assets/gui/human_btn_1_over.png');
+  background-image: url('./assets/gui/human_btn_1_over.png');
   filter: brightness(1.12);
   transform: translateY(-1px);
 }
 
 #menu-screen[data-faction='beast'] .savage-wood-btn:hover,
 body[data-faction='beast'] .savage-wood-btn:hover {
-  background-image: url('/assets/gui/beast_btn_1_over.png');
+  background-image: url('./assets/gui/beast_btn_1_over.png');
 }
 
 .savage-small-btn {
@@ -275,7 +275,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   border: 1px solid rgba(196, 150, 88, 0.62);
   border-radius: 4px;
   background-color: #3b2312;
-  background-image: url('/assets/gui/small_btn.png');
+  background-image: url('./assets/gui/small_btn.png');
   background-size: 100% 100%;
   color: #fde68a;
   font-size: 12px;
@@ -286,13 +286,13 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 }
 
 .savage-small-btn:hover:not(:disabled) {
-  background-image: url('/assets/gui/small_btn_over.png');
+  background-image: url('./assets/gui/small_btn_over.png');
   color: #ffffff;
   border-color: #fbbf24;
 }
 
 .savage-small-btn:active:not(:disabled) {
-  background-image: url('/assets/gui/small_btn_down.png');
+  background-image: url('./assets/gui/small_btn_down.png');
 }
 
 .pillar-choice-group {
@@ -310,7 +310,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   border-radius: 4px;
   border: 1px solid rgba(168, 126, 74, 0.55);
   background-color: #24160c;
-  background-image: url('/assets/gui/small_btn.png');
+  background-image: url('./assets/gui/small_btn.png');
   background-size: 100% 100%;
   color: var(--parchment-light);
   text-align: left;
@@ -478,7 +478,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   border: 2px solid rgba(168, 126, 74, 0.62);
   background:
     linear-gradient(180deg, rgba(28, 20, 13, 0.92), rgba(16, 11, 8, 0.95)),
-    url('/assets/gui/paper_bg.png');
+    url('./assets/gui/paper_bg.png');
   background-size: cover;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.8);
 }
@@ -495,13 +495,13 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   width: 172px;
   height: 172px;
   padding: 10px;
-  background-image: url('/assets/gui/human_minimap_frame.png');
+  background-image: url('./assets/gui/human_minimap_frame.png');
   background-size: 100% 100%;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
 }
 
 #menu-screen[data-faction='beast'] .map-preview-frame {
-  background-image: url('/assets/gui/beast_minimap_frame.png');
+  background-image: url('./assets/gui/beast_minimap_frame.png');
 }
 
 .map-preview-img {
@@ -730,14 +730,14 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 .minimap-frame-overlay {
   position: absolute;
   inset: 0;
-  background-image: url('/assets/gui/human_minimap_frame.png');
+  background-image: url('./assets/gui/human_minimap_frame.png');
   background-size: 100% 100%;
   background-repeat: no-repeat;
   pointer-events: none;
 }
 
 #game-hud.faction-beast .minimap-frame-overlay {
-  background-image: url('/assets/gui/beast_minimap_frame.png');
+  background-image: url('./assets/gui/beast_minimap_frame.png');
 }
 
 .minimap-footer-bar {
@@ -747,14 +747,14 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   gap: 4px;
   padding: 3px 6px;
   background-color: #24170d;
-  background-image: url('/assets/gui/human_taskbar.png');
+  background-image: url('./assets/gui/human_taskbar.png');
   background-size: 100% 100%;
   border: 1px solid var(--iron-border);
   border-radius: 3px;
 }
 
 #game-hud.faction-beast .minimap-footer-bar {
-  background-image: url('/assets/gui/beast_taskbar.png');
+  background-image: url('./assets/gui/beast_taskbar.png');
   border-color: var(--beast-border);
 }
 
@@ -774,7 +774,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   padding: 2px 6px;
   border-radius: 3px;
   border: 1px solid #f59e0b;
-  background-image: url('/assets/gui/small_btn.png');
+  background-image: url('./assets/gui/small_btn.png');
   background-size: 100% 100%;
   color: #fef3c7;
   font-size: 9px;
@@ -784,7 +784,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 }
 
 .mini-stone-btn:hover {
-  background-image: url('/assets/gui/small_btn_over.png');
+  background-image: url('./assets/gui/small_btn_over.png');
 }
 
 .minimap-legend {
@@ -871,7 +871,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   justify-content: space-between;
   gap: 8px;
   background-color: rgba(24, 15, 8, 0.72);
-  background-image: url('/assets/gui/human_taskbar.png');
+  background-image: url('./assets/gui/human_taskbar.png');
   background-size: 100% 100%;
   border: 1px solid var(--iron-border);
   border-radius: 3px;
@@ -880,7 +880,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 
 #game-hud.faction-beast .taskbar-order-plate {
   background-color: rgba(18, 22, 11, 0.72);
-  background-image: url('/assets/gui/beast_taskbar.png');
+  background-image: url('./assets/gui/beast_taskbar.png');
   border-color: var(--beast-border);
 }
 
@@ -954,7 +954,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   border-radius: 3px;
   border: 1px solid rgba(186, 142, 82, 0.58);
   background-color: #2d1b0e;
-  background-image: url('/assets/gui/small_btn.png');
+  background-image: url('./assets/gui/small_btn.png');
   background-size: 100% 100%;
   color: #f8e7c7;
   font-size: 11px;
@@ -965,7 +965,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 
 .hud-btn:hover:not(:disabled),
 .stone-pill-btn:hover:not(:disabled) {
-  background-image: url('/assets/gui/small_btn_over.png');
+  background-image: url('./assets/gui/small_btn_over.png');
   border-color: #fbbf24;
   color: #ffffff;
 }
@@ -992,7 +992,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   background-color: rgba(20, 14, 9, 0.92);
   background-image:
     linear-gradient(180deg, rgba(24, 17, 11, 0.86), rgba(14, 10, 7, 0.92)),
-    url('/assets/gui/minimal_team.png');
+    url('./assets/gui/minimal_team.png');
   background-size: 100% 100%;
   border: 2px solid var(--iron-border);
   border-radius: 5px;
@@ -1125,7 +1125,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 .hp-tube-frame {
   position: absolute;
   inset: 0;
-  background-image: url('/assets/gui/human_health_container.png');
+  background-image: url('./assets/gui/human_health_container.png');
   background-size: 100% 100%;
   background-repeat: no-repeat;
   pointer-events: none;
@@ -1133,7 +1133,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 }
 
 #game-hud.faction-beast .hp-tube-frame {
-  background-image: url('/assets/gui/beast_health_container.png');
+  background-image: url('./assets/gui/beast_health_container.png');
 }
 
 /* Pure-CSS Vertical <progress> Gauge (Zero JS .style. required!) */
@@ -1330,7 +1330,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   gap: 4px;
   padding: 6px 7px;
   background-color: #24170c;
-  background-image: url('/assets/gui/human_inventory.png');
+  background-image: url('./assets/gui/human_inventory.png');
   background-size: 100% 100%;
   background-position: left top;
   background-repeat: no-repeat;
@@ -1440,7 +1440,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 
 #game-hud.faction-beast .hotbar {
   background-color: #19200e;
-  background-image: url('/assets/gui/beast_inventory.png');
+  background-image: url('./assets/gui/beast_inventory.png');
   border-color: var(--beast-border);
 }
 
@@ -1475,7 +1475,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('/assets/gui/itemselection.png');
+  background-image: url('./assets/gui/itemselection.png');
   background-size: 100% 100%;
   pointer-events: none;
 }
@@ -1621,7 +1621,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background-image: url('/assets/gui/human_exp_sprint.png');
+  background-image: url('./assets/gui/human_exp_sprint.png');
   background-size: 100% 100%;
   background-repeat: no-repeat;
   pointer-events: none;
@@ -1629,7 +1629,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 }
 
 #game-hud.faction-beast .exp-stam-frame {
-  background-image: url('/assets/gui/beast_exp_sprint.png');
+  background-image: url('./assets/gui/beast_exp_sprint.png');
 }
 
 /* ============================================================================
@@ -1650,7 +1650,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   background-color: rgba(20, 14, 9, 0.96);
   background-image:
     linear-gradient(180deg, rgba(18, 12, 8, 0.72), rgba(12, 9, 6, 0.88)),
-    url('/assets/gui/human_cmd_panel.png');
+    url('./assets/gui/human_cmd_panel.png');
   background-size: 100% 100%;
   border-top: 2px solid var(--iron-border);
   border-left: 2px solid var(--iron-border);
@@ -1663,7 +1663,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 #game-hud.faction-beast .commander-console {
   background-image:
     linear-gradient(180deg, rgba(14, 18, 10, 0.7), rgba(10, 13, 7, 0.88)),
-    url('/assets/gui/beast_cmd_panel.png');
+    url('./assets/gui/beast_cmd_panel.png');
   border-color: var(--beast-border);
 }
 
@@ -1831,7 +1831,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   overflow: hidden;
   background-image:
     linear-gradient(180deg, rgba(16, 11, 7, 0.84), rgba(12, 8, 5, 0.9)),
-    url('/assets/gui/unit_select_bg.png');
+    url('./assets/gui/unit_select_bg.png');
   background-size: cover;
   background-position: center top;
 }
@@ -2062,7 +2062,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   border-radius: 4px;
   border: 1px solid #f59e0b;
   background-color: #3a2110;
-  background-image: url('/assets/gui/small_btn.png');
+  background-image: url('./assets/gui/small_btn.png');
   background-size: 100% 100%;
   color: #fef3c7;
   font-size: 11px;
@@ -2072,7 +2072,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 }
 
 .deploy-btn:hover:not(:disabled) {
-  background-image: url('/assets/gui/small_btn_over.png');
+  background-image: url('./assets/gui/small_btn_over.png');
   color: #ffffff;
 }
 
@@ -3076,7 +3076,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-shadow: 0 1px 3px #000;
-  cursor: url('/assets/gui/cursor_arrow.png') 2 2, pointer;
+  cursor: url('./assets/gui/cursor_arrow.png') 2 2, pointer;
   transition: color 0.12s ease, background 0.12s ease;
   white-space: nowrap;
 }
@@ -3175,7 +3175,7 @@ body[data-faction='beast'] .savage-wood-btn:hover {
 
 .drx-server-table tbody tr:hover {
   background: rgba(74, 50, 22, 0.42);
-  cursor: url('/assets/gui/cursor_arrow.png') 2 2, pointer;
+  cursor: url('./assets/gui/cursor_arrow.png') 2 2, pointer;
 }
 
 .drx-server-table tbody tr.drx-row-selected {
@@ -4053,7 +4053,7 @@ body.demo-replay-mode .warrior-right-dock {
   position: relative;
   width: 104px;
   height: 32px;
-  background: url('/assets/gui/squad_member_inventory.png') 0 0 / 145px 79px no-repeat;
+  background: url('./assets/gui/squad_member_inventory.png') 0 0 / 145px 79px no-repeat;
   opacity: 0.86;
 }
 
@@ -4268,7 +4268,7 @@ body.demo-replay-mode .warrior-right-dock {
   border-radius: 0;
   box-shadow: none;
   background-color: #1a120a;
-  background-image: url('/assets/gui/unit_select_bg.png');
+  background-image: url('./assets/gui/unit_select_bg.png');
   background-size: 100% 100%;
   background-position: center;
   background-repeat: no-repeat;
@@ -4939,7 +4939,7 @@ body.demo-replay-mode #loadout-modal .book-showcase-img {
   font-weight: 900;
   letter-spacing: 0.05em;
   background-color: #2c1e12;
-  background-image: url('/assets/gui/medium_btn.png');
+  background-image: url('./assets/gui/medium_btn.png');
   background-size: 100% 100%;
   border: 1px solid rgba(92, 68, 38, 0.55);
   color: #f6e3b8;
@@ -5061,7 +5061,7 @@ body.demo-replay-mode #loadout-modal .book-presets-bar .stone-pill-btn {
   font-weight: 900;
   letter-spacing: 0.08em;
   background-color: #2c1e12;
-  background-image: url('/assets/gui/medium_btn.png');
+  background-image: url('./assets/gui/medium_btn.png');
   background-size: 100% 100%;
   border: 1px solid rgba(92, 68, 38, 0.55);
   box-shadow: none;
@@ -5179,7 +5179,7 @@ body.demo-replay-mode #loadout-modal.demo-spectate-loadout .loadout-chat-log {
   gap: 10px;
   background-image:
     linear-gradient(180deg, rgba(16, 11, 7, 0.9), rgba(10, 7, 5, 0.96)),
-    url('/assets/gui/paper_bg.png');
+    url('./assets/gui/paper_bg.png');
   background-size: cover;
 }
 
@@ -5223,7 +5223,7 @@ body.demo-replay-mode #loadout-modal.demo-spectate-loadout .loadout-chat-log {
 }
 
 .lobby-beast-btn {
-  background-image: url('/assets/gui/beast_btn_1.png');
+  background-image: url('./assets/gui/beast_btn_1.png');
   border-color: rgba(163, 230, 53, 0.65);
 }
 
@@ -5297,7 +5297,7 @@ body.demo-replay-mode #loadout-modal.demo-spectate-loadout .loadout-chat-log {
   width: 126px;
   height: 126px;
   padding: 6px;
-  background-image: url('/assets/gui/human_minimap_frame.png');
+  background-image: url('./assets/gui/human_minimap_frame.png');
   background-size: 100% 100%;
 }
 
@@ -5484,7 +5484,7 @@ body.demo-replay-mode #loadout-modal.demo-spectate-loadout .loadout-chat-log {
   inset: 0;
   background:
     linear-gradient(180deg, rgba(8, 6, 4, 0.65) 0%, rgba(8, 6, 4, 0.88) 100%),
-    url('/assets/gui/race_human.png') center/cover no-repeat;
+    url('./assets/gui/race_human.png') center/cover no-repeat;
   opacity: 0.26;
   pointer-events: none;
 }
@@ -5492,7 +5492,7 @@ body.demo-replay-mode #loadout-modal.demo-spectate-loadout .loadout-chat-log {
 body[data-faction='beast'] .loading-backdrop-art {
   background:
     linear-gradient(180deg, rgba(6, 10, 5, 0.65) 0%, rgba(6, 9, 5, 0.9) 100%),
-    url('/assets/gui/race_beast.png') center/cover no-repeat;
+    url('./assets/gui/race_beast.png') center/cover no-repeat;
 }
 
 .loading-card {

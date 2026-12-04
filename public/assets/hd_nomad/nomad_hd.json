@@ -1,0 +1,44 @@
+{
+  "version": "drx-hd-nomad-v1",
+  "binUrl": "./assets/hd_nomad/nomad_hd.bin",
+  "textures": {
+    "bodyAlbedo": "./assets/hd_nomad/nomad_body_2k.jpg",
+    "bodyNormal": "./assets/hd_nomad/nomad_body_nrm.jpg",
+    "bodyOrm": "./assets/hd_nomad/nomad_body_orm.jpg",
+    "eyeAlbedo": "./assets/hd_nomad/nomad_eye_hd.jpg"
+  },
+  "vertexCount": 6711,
+  "indexCount": 30048,
+  "bodyIndexCount": 30048,
+  "posByteOffset": 0,
+  "nrmByteOffset": 80532,
+  "colByteOffset": 161064,
+  "uvmByteOffset": 241596,
+  "bidxByteOffset": 348972,
+  "bwgtByteOffset": 375816,
+  "idxByteOffset": 402660,
+  "rigId": "nomad",
+  "hasAlphaCutout": false,
+  "pivots": {
+    "hipL": [
+      0.1158,
+      0.698,
+      -0.0525
+    ],
+    "hipR": [
+      -0.0708,
+      0.788,
+      0.1331
+    ],
+    "shoulderL": [
+      0.1597,
+      0.9717,
+      0.4001
+    ],
+    "shoulderR": [
+      -0.2154,
+      1.1431,
+      0.1393
+    ]
+  }
+}

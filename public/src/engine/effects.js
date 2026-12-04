@@ -530,7 +530,7 @@ export class EffectsEngine {
   }
 }
 
-export async function loadOfficialEffectsEngine(url = '/assets/effects.json') {
+export async function loadOfficialEffectsEngine(url = './assets/effects.json') {
   const engine = new EffectsEngine();
   if (typeof fetch !== 'function' || globalThis.__SAVAGE_FAST_TEST) {
     return engine;
