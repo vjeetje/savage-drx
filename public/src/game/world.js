@@ -2144,7 +2144,7 @@ export class GameWorld {
   activateInventorySlot(unit, hotbarSlot, opts = undefined) {
     const u = unit || this.player;
     const canonical = this.getMappedInventorySlot(u, hotbarSlot);
-    if (canonical === 3) return this.useSlot3Kit(u);
+    if (canonical === 3) return this.useSlot3Kit(u, opts);
     if (canonical === 4) return this.useSlot4Item(u, opts);
     if (canonical === 5) return this.useSlot5Item(u, opts);
     return false;
@@ -3852,7 +3852,8 @@ export class GameWorld {
       u.isWorker ||
       u.blocking ||
       u.stunTimer > 0 ||
-      (u.immobilizedTimer || 0) > 0 ||
+      ((u.immobilizedTimer || 0) > 0 && u.immobilizedKind !== 'imobilizer') ||
+      (u.disruptedTimer || 0) > 0 ||
       u.rangedCooldown > 0 ||
       (u.weaponOverheatTimer || 0) > 0
     ) {
@@ -4202,7 +4203,7 @@ export class GameWorld {
       u.dead ||
       u.isWorker ||
       u.stunTimer > 0 ||
-      (u.immobilizedTimer || 0) > 0 ||
+      ((u.immobilizedTimer || 0) > 0 && u.immobilizedKind !== 'imobilizer') ||
       (u.blockStunTimer || 0) > 0 ||
       u.interruptWindup > 0
     ) {
@@ -4975,7 +4976,7 @@ export class GameWorld {
     return true;
   }
 
-  useSlot3Kit(u) {
+  useSlot3Kit(u, opts = undefined) {
     if (u.dead || u.inCommanderSeat || u.isWorker || u.stunTimer > 0) return false;
     const kit = u.def.kit;
 
@@ -5049,7 +5050,10 @@ export class GameWorld {
         return false;
       }
       u.utilityCharges -= 1;
-      u.kitCooldown = utilDef.cooldown || 8;
+      u.kitCooldown =
+        typeof utilDef.refreshSec === 'number' && utilDef.refreshSec > 0
+          ? utilDef.refreshSec
+          : utilDef.cooldown || 8;
       if (utilId === 'medkit') {
         const healAmt = Math.max(50, Math.round(u.maxHp * (utilDef.healPct || 0.35)));
         u.hp = Math.min(u.maxHp, u.hp + healAmt);
@@ -5068,7 +5072,7 @@ export class GameWorld {
       } else if (utilId === 'mana_stone') {
         // Official beast_mana_stone.object: useWeaponFire=1 thrown ballistic crystal (gravity 0.9, bounce 0.65,
         // hitWorld='die', fuseTime=5000ms) that shatters into a mana shard pickup on impact/detonation.
-        const thrown = this.throwTacticalItem(u, utilDef);
+        const thrown = this.throwTacticalItem(u, utilDef, opts);
         if (thrown) {
           thrown.manaRestore = utilDef.manaRestore || 75;
         }
@@ -5435,7 +5439,7 @@ export class GameWorld {
         ? itemDef.armDelaySec
         : (itemDef.id === 'landmine' ? 3.0 : (itemDef.id === 'beast_fire_trap' || itemDef.id === 'motion_sensor' ? 0 : 0.85)),
       isVolatile: itemDef.isVolatile ?? (itemDef.id === 'landmine' || itemDef.id === 'beast_fire_trap'),
-      life: itemDef.duration || 65,
+      life: itemDef.duration || (itemDef.id === 'landmine' || itemDef.id === 'beast_fire_trap' ? 600 : 65),
       radius: itemDef.radius || itemDef.visionRadius || 4.5,
       unitDamage: itemDef.unitDamage || 0,
       bldgDamage: itemDef.bldgDamage || 0,
@@ -10199,6 +10203,7 @@ export class GameWorld {
             for (const foe of this.units) {
               if (foe.dead || foe.inCommanderSeat || foe.team === dep.team) continue;
               if (dist2D(dep.x, dep.z, foe.x, foe.z) <= rad + foe.radius) {
+                foe.disruptedTimer = Math.max(foe.disruptedTimer || 0, dep.disruptDuration || 6.0);
                 foe.mana = Math.max(0, (foe.mana || 0) - (dep.manaDrain || 85));
                 foe.stamina = Math.max(0, (foe.stamina || 0) - (dep.staminaDrain || 55));
                 if (dep.slowDuration > 0) {
@@ -10719,9 +10724,13 @@ export class GameWorld {
       // plus official passive state bonuses: Mana Stone (+1/s), Friendly Lair/Sublair/Shrine aura (+2/s), Blessing (+4/s).
       if ((u.maxMana || 0) > 0 && (u.mana ?? u.maxMana) < u.maxMana) {
         const hasManaStone =
-          u.utilityItemId === 'mana_stone' ||
-          u.utilityItem?.id === 'mana_stone' ||
-          (Array.isArray(u.itemSlots) && u.itemSlots.includes('mana_stone'));
+          ((u.utilityItemId === 'mana_stone' || u.utilityItem?.id === 'mana_stone') && (u.utilityCharges ?? 1) > 0) ||
+          (Array.isArray(u.itemSlots) &&
+            u.itemSlots.some(
+              (sid, si) =>
+                sid === 'mana_stone' &&
+                (si === 0 ? (u.utilityCharges ?? 1) : si === 1 ? (u.tacticalCharges ?? 1) : (u.packCharges ?? 1)) > 0
+            ));
         const healerRateMult = hasManaStone && u.def?.isHealer ? 2.5 : 1.0;
         const baseRateMs = Math.max(20, Math.round((Number(u.def?.manaRegenRate) || 1000) / healerRateMult));
         const baseAmt =
@@ -10852,7 +10861,11 @@ export class GameWorld {
       }
       if ((u.immobilizedTimer || 0) > 0) {
         u.immobilizedTimer = Math.max(0, u.immobilizedTimer - dt);
+        if (u.immobilizedTimer <= 0) u.immobilizedKind = null;
         u.sprinting = false;
+      }
+      if ((u.disruptedTimer || 0) > 0) {
+        u.disruptedTimer = Math.max(0, u.disruptedTimer - dt);
       }
       if ((u.playerAiGraceTimer || 0) > 0) {
         u.playerAiGraceTimer = Math.max(0, u.playerAiGraceTimer - dt);

@@ -9827,25 +9827,25 @@
     {
       "iter": "iter_0_baseline",
       "note": "",
-      "timestamp": "2026-12-02T17:11:13Z",
+      "timestamp": "2026-12-04T09:13:53Z",
       "determinism_ssim": 1.0,
       "checkpointCount": 10,
-      "composite_parity": 0.8075,
-      "mean_full_ssim": 0.6259,
-      "min_full_ssim": 0.4756,
+      "composite_parity": 0.8072,
+      "mean_full_ssim": 0.6253,
+      "min_full_ssim": 0.4757,
       "mean_state_parity": 0.989,
       "min_state_parity": 0.9648,
-      "mean_mae_rgb": 18.85,
-      "mean_psnr": 17.8,
-      "mean_color_hist_corr": 0.6795,
-      "mean_edge_corr": 0.4505,
+      "mean_mae_rgb": 18.88,
+      "mean_psnr": 17.79,
+      "mean_color_hist_corr": 0.6793,
+      "mean_edge_corr": 0.4499,
       "mean_regions_ssim": {
-        "hud_bottom_inventory": 0.5953,
+        "hud_bottom_inventory": 0.5946,
         "hud_minimap": 0.6373,
-        "hud_top_left": 0.4386,
-        "hud_top_right": 0.3321,
-        "inventory_overlay": 0.8442,
-        "viewport_3d": 0.612
+        "hud_top_left": 0.4407,
+        "hud_top_right": 0.3314,
+        "inventory_overlay": 0.8436,
+        "viewport_3d": 0.6117
       },
       "mean_state_dimensions": {
         "buildings": 0.9583,
@@ -9897,16 +9897,16 @@
         "server_err_warn": []
       },
       "per_checkpoint_ssim": {
-        "foxey_1p_claw": 0.487,
-        "foxey_loadout": 0.8442,
+        "foxey_1p_claw": 0.4872,
+        "foxey_loadout": 0.8436,
         "foxey_3p_beast": 0.5302,
-        "behe_3p_open_eden2": 0.6324,
+        "behe_3p_open_eden2": 0.6327,
         "behe_base_combat_eden2": 0.628,
-        "behes_crossroads_3p": 0.4756,
-        "bfly_3p_nomad_moss": 0.7002,
-        "bfly_1p_fluxgun_moss": 0.5904,
-        "bfly_3p_savage_moss": 0.7053,
-        "beast104_redstone_mine": 0.6656
+        "behes_crossroads_3p": 0.4757,
+        "bfly_3p_nomad_moss": 0.6953,
+        "bfly_1p_fluxgun_moss": 0.5924,
+        "bfly_3p_savage_moss": 0.702,
+        "beast104_redstone_mine": 0.6655
       },
       "per_checkpoint_state_parity": {
         "foxey_1p_claw": 0.9954,
@@ -9921,15 +9921,15 @@
         "beast104_redstone_mine": 0.9648
       },
       "per_checkpoint_composite": {
-        "foxey_1p_claw": 0.7412,
-        "foxey_loadout": 0.9187,
+        "foxey_1p_claw": 0.7413,
+        "foxey_loadout": 0.9184,
         "foxey_3p_beast": 0.7615,
-        "behe_3p_open_eden2": 0.8154,
+        "behe_3p_open_eden2": 0.8155,
         "behe_base_combat_eden2": 0.8105,
         "behes_crossroads_3p": 0.7253,
-        "bfly_3p_nomad_moss": 0.8477,
-        "bfly_1p_fluxgun_moss": 0.791,
-        "bfly_3p_savage_moss": 0.8478,
+        "bfly_3p_nomad_moss": 0.8452,
+        "bfly_1p_fluxgun_moss": 0.792,
+        "bfly_3p_savage_moss": 0.8462,
         "beast104_redstone_mine": 0.8152
       }
     }

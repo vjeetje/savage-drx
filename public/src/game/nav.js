@@ -33,11 +33,15 @@ const SOLID_PROP_BASE_RADII = {
   ruins_wall: 13.93,
   stone_wall: 5.2,
   fence: 4.19,
+  hutfence: 1.67,
+  fence_segment: 2.44,
+  stone_fence_straight: 4.07,
+  stone_fence_post: 0.52,
   hut1: 2.46,
   hut2: 2.33,
   hut3: 3.25,
-  blocker_square: 8.5,
-  blocker_long: 18.5,
+  blocker_square: 8.02,
+  blocker_long: 16.06,
   fordBridge: 0,
   rope_bridge02: 0,
   stone_bridge: 0,
@@ -1290,7 +1294,13 @@ export class NavSystem {
         if (!obb) continue;
         // Stamp solid tree trunks, rocks, fences, and ruins into A* obstacle cells
         if (Math.max(obb.halfX, obb.halfZ) >= 0.35) {
-          const pad = pr.kind === 'fence' ? 0.35 : Math.max(0.25, Math.min(0.48, Math.max(obb.halfX, obb.halfZ) * 0.45));
+          const isFenceLike =
+            pr.kind === 'fence' ||
+            pr.kind === 'hutfence' ||
+            pr.kind === 'fence_segment' ||
+            pr.kind === 'stone_fence_straight' ||
+            pr.kind === 'stone_fence_post';
+          const pad = isFenceLike ? 0.35 : Math.max(0.25, Math.min(0.48, Math.max(obb.halfX, obb.halfZ) * 0.45));
           this._stampOBB(obb, pad);
         }
       }

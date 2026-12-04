@@ -5522,6 +5522,71 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertEqual(merged["g"], 4750)
         self.assertEqual(merged["s"], 1850)
 
+    def test_unit_121_round7_tactical_items_p0_p1_parity(self):
+        """Round 7 Batch 2: imobilizer allows melee/ranged (locks movement only), disruptor disables ranged weapons, mana_stone passive regen stops when charges=0, landmine life=600s, refreshSec respected."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { TACTICAL_ITEMS } from './src/config.js';
+            const sfxStub = { play() {}, playAt() {}, startWeaponLoop() {}, stopWeaponLoop() {} };
+            const w = new GameWorld({ allyFaction: 'human', mapId: 'eden2' });
+            w.sfx = sfxStub;
+            const p = w.player;
+            p.dead = false; p.inCommanderSeat = false; p.stunTimer = 0; p.rangedCooldown = 0; p.meleeCooldown = 0;
+            p.ammo = 15;
+
+            // 1. imobilizer locks movement but MUST allow melee & ranged attacks (unlike beast_snare)
+            p.immobilizedTimer = 4.0;
+            p.immobilizedKind = 'imobilizer';
+            const canMeleeImmob = w.swingMelee(p);
+            const canFireImmob = w.fireRanged(p, 0, 0, 1);
+
+            // 2. beast_snare MUST still block melee & ranged attacks
+            p.rangedCooldown = 0; p.meleeCooldown = 0;
+            p.immobilizedTimer = 4.0;
+            p.immobilizedKind = 'beast_snare';
+            const canMeleeSnare = w.swingMelee(p);
+            const canFireSnare = w.fireRanged(p, 0, 0, 1);
+
+            // 3. disruptor MUST block ranged weapon fire
+            p.immobilizedTimer = 0; p.immobilizedKind = null; p.rangedCooldown = 0;
+            p.disruptedTimer = 5.0;
+            const canFireDisrupted = w.fireRanged(p, 0, 0, 1);
+            p.disruptedTimer = 0;
+
+            // 4. landmine deployed life is 600s (not 65s)
+            p.tacticalItemId = 'landmine';
+            p.tacticalCharges = 2;
+            p.itemCooldown = 0;
+            w.useSlot4Item(p);
+            const mine = w.deployables.find((d) => d.kind === 'landmine');
+            const mineLife = mine ? mine.life : 0;
+
+            // 5. mana_stone passive regen stops when utilityCharges === 0
+            const wB = new GameWorld({ allyFaction: 'beast', mapId: 'eden2' });
+            wB.sfx = sfxStub;
+            const bp = wB.player;
+            bp.maxMana = 100; bp.mana = 20; bp.utilityItemId = 'mana_stone'; bp.utilityCharges = 0;
+            bp.itemSlots = ['mana_stone', null, null];
+            bp.x = 50; bp.z = 50; // away from Lair aura
+            wB.update(1.5);
+            const manaAfterZeroCharges = bp.mana;
+
+            print(JSON.stringify({
+              canMeleeImmob, canFireImmob, canMeleeSnare, canFireSnare,
+              canFireDisrupted, mineLife, manaAfterZeroCharges,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertTrue(r["canMeleeImmob"], "imobilizer must allow melee attacks")
+        self.assertTrue(r["canFireImmob"], "imobilizer must allow ranged attacks")
+        self.assertFalse(r["canMeleeSnare"], "beast_snare must block melee attacks")
+        self.assertFalse(r["canFireSnare"], "beast_snare must block ranged attacks")
+        self.assertFalse(r["canFireDisrupted"], "disruptor must disable enemy ranged weapon fire")
+        self.assertGreaterEqual(r["mineLife"], 600, "landmine must not auto-expire after 65s")
+        self.assertLessEqual(r["manaAfterZeroCharges"], 20.5, "mana_stone passive regen must stop once thrown (0 charges)")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

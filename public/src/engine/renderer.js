@@ -1898,6 +1898,14 @@ export class Renderer3D {
     if (kind === 'fordBridge' || kind === 'rope_bridge02') {
       return this.drxModels.rope_bridge02 || this.gpuMeshes.fordBridge;
     }
+    if (
+      kind === 'hutfence' ||
+      kind === 'fence_segment' ||
+      kind === 'stone_fence_straight' ||
+      kind === 'stone_fence_post'
+    ) {
+      return this.drxModels.fence || this.gpuMeshes.fence || this.drxModels.mossrock || this.gpuMeshes.rock;
+    }
     if (kind === 'brazier') return this.gpuMeshes.brazier;
     return this.drxModels.mossrock || this.gpuMeshes.rock;
   }

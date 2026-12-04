@@ -79,7 +79,7 @@
     {
       "name": "item_beast_snare",
       "spawned_ok": true,
-      "active_item_frames": 66,
+      "active_item_frames": 0,
       "active_item_match_rate": 1,
       "deployable_frames": 0,
       "deployable_match_rate": 1,

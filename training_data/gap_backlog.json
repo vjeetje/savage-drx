@@ -1,0 +1,328 @@
+{
+  "total_gaps": 25,
+  "gaps": [
+    {
+      "domain": "Savage DRX Loadout & Live HUD Parity Audit",
+      "evidence": "In hud.js:3025-3155, `<span class=\"gear-chip-stock\">` is only created inside the `packItems` loop (lines 3136-3141) and `updateItemStock(ref, unlocked)` in `_syncLoadoutState` (lines 3483-3519) is only called for `this._loadoutRefs.packs`. It is never created or updated for `this._loadoutRefs.items` (`#item-cards-list`) or `this._loadoutRefs.utilities` (`#utility-cards-list`), leaving 6 of the 8 deployable items with `maxDeployment > 0` (`democharge`, `relocater`, `landmine`, `motion_sensor`, `beast_fire_trap`, `beast_portal` in config.js:1599-1912) without `\"X in stock\"` / `\"Out of stock\"` labels or out-of-stock disabling. Additionally, `hud.js:3485-3487` only queries `world.deployables` by `d.kind === ref.itemDef.id` (missing `world.demoCharges` and `kind: 'relocater_beacon'`), and `styles.css:4475-4485` pins `.gear-chip-stock` to `bottom: 2px; right: 3px;`, overlapping `.gear-chip-sub` (gold cost) instead of top-left above the icon (`ui_create_item_panel.cfg:18-21`).",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/ui/hud.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/styles.css"
+      ],
+      "id": "GAP-01",
+      "severity": "P0",
+      "suggested_fix": "Create and store `stockEl` for all items with `maxDeployment > 0` across all item cards, call `updateItemStock` for all item refs (counting `world.demoCharges` for `democharge` and `relocater_beacon` for `relocater`), and anchor `.gear-chip-stock` at the top of the tile (`top: 2px; left: 3px;`) so it does not collide with the bottom cost label.",
+      "title": "Missing stock counters and out-of-stock gating on tactical deployables (plus stock badge overlap)"
+    },
+    {
+      "domain": "Savage DRX Loadout & Live HUD Parity Audit",
+      "evidence": "`index.html:591-616` places `<div id=\"active-buffs-row\" class=\"buffs-row\">` inside `.warrior-left-dock`, which `styles.css:3874-3882` hides off-screen (`left: -9999px; opacity: 0;`), making all live HUD chips from `hud.js:4750-4874` (`[B] Enter Stronghold`/`Lair`, `OFFICER AURA`, `POISONED`, `IMMOBILIZED`, `6TH SENSE`, `BEACON ARMED`, `Carry`) invisible during gameplay. `hud.js:4011-4018` never renders `${workerCount} / ${idleWorkerCount}` (`ui_team_status.cfg:49-62`): demo replay hardcodes `0 / ${demoIdleWorkers}`, remote DRX hardcodes `${workerCount} / ${workerCount}`, and local play omits idle count. `hud.js:4415-4432` binds `hudStairManaNum` to `p.level`, `hudStairManaBar` to synthetic XP (`25 * level^1.55`), and Human `hudStairXpNum`/`hudStairXpBar` to XP (`pov ? '0' : p.xp`) instead of Mana/WeaponAmmo (`ui_player.cfg:227-244`, `ui_update_player_inventory.cfg:34-48`), while `hud.js:4652-4656` hides `#hud-ammo-readout` for Beast item slots and Slot 1 weapon ammo. Additionally, `#hud-killfeed` is empty in local play (`hud.js:4467-4468`) and `#hud-no-commander` is suppressed in local play (`hud.js:3989-3995`).",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/index.html",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/styles.css",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/ui/hud.js"
+      ],
+      "id": "GAP-04",
+      "severity": "P0",
+      "suggested_fix": "Move `#active-buffs-row` outside `.warrior-left-dock` into the visible HUD (e.g., above `#hud-chat-clock-dock` or `.warrior-right-dock`), compute `${workerCount} / ${idleWorkerCount}` across all modes, align `#hud-vitals-staircase` + `#hud-ammo-readout` with `ui_player.cfg`/`ui_update_player_inventory.cfg` (Level/XP on column 3, Mana/Ammo on the horizontal bar), and wire local kills/no-commander state to `#hud-killfeed` and `#hud-no-commander`.",
+      "title": "Live HUD hides active status/buff chips off-screen and diverges on worker counts, vitals/ammo readout, and killfeed"
+    },
+    {
+      "domain": "Savage DRX Simulation Audit: Worker Labor, Tech Tree, Commander Powers/Requests & Neutral NPC Combat",
+      "evidence": "In `params.json`, `human_savage` (`needBasePoints: 2, builder1: \"human_stronghold2\"`), `human_legionnaire` (`needBasePoints: 3, builder1: \"human_stronghold3\"`), `beast_stalker` (`needBasePoints: 2, builder1: \"beast_lair2\"`), and `beast_predator` (`needBasePoints: 3, builder1: \"beast_lair3\"`) only require Stronghold/Lair tiers, whereas `beast_summoner` requires `needBasePoints: 2, builder1: \"beast_charmshrine\", requirement1: \"beast_charmshrine\"`. In `config.js` (`FACTIONS.human.units` lines 2611, 2727; `FACTIONS.beast.units` lines 3193, 3254, 3317), those units hardcode mismatched `reqBuilding` (`garrison`, `sublair`, `den`, `sanctuary`), `applyOfficialParamsJson` (lines 4636-4643) leaves `u.reqBuilding` stale, and `redeployUnit` (`world.js` lines 1698-1703) + `_respawnBotWithBestUpgrade` (`world.js` lines 12731-12734) only check `minTier`/`reqBuilding` while ignoring `builder1`/`requirement1`/`requirement2`. Additionally, `_hasOfficialPrereqBuilding` (`world.js` lines 1571, 1578-1580) aliases `beast_charmshrine` to `sanctuary || arcana` instead of `den` and returns `true` for unit prerequisites (e.g., `human_potion`'s `requirement1: \"human_medic\"`), `isItemUnlocked` (`world.js` lines 1646, 1655) forces `beast_6thsense` (`beast_tracking_sense`) to Tier 2 instead of `params.json`'s `needBasePoints: 1`, and `FACTIONS.beast.buildings` (`config.js` lines 3428-3626) omits `beast_fire_spire`, `beast_strata_spire`, and `beast_entropy_spire`.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "GAP-02",
+      "severity": "P0",
+      "suggested_fix": "Clear/reconcile `u.reqBuilding` in `applyOfficialParamsJson` and check `builder1`/`requirement1`/`requirement2` in `redeployUnit` and `_respawnBotWithBestUpgrade`; map `beast_charmshrine` to `'den'` (and handle unit objectKeys) in `_hasOfficialPrereqBuilding`; align `beast_6thsense` in `ITEM_REQ_MAP` to Tier 1; and add the missing Tier 2 Beast elemental spires to `FACTIONS.beast.buildings`.",
+      "title": "Tech-tree prerequisites diverge from params.json for units, items, beast_charmshrine, and Beast spires"
+    },
+    {
+      "domain": "Savage DRX Simulation Audit: Worker Labor, Tech Tree, Commander Powers/Requests & Neutral NPC Combat",
+      "evidence": "In `params.json`, pack-capable NPCs define `packSize` as a 2-element `[min, max]` array (`npc_oschore: [0, 2]`, `npc_gerkat: [0, 3]`, `npc_kongor: [0, 3]`, `npc_buffalo_plains: [0, 10]`, `npc_chiprel: [0, 1]`). `NPC_DEFS` (`config.js` lines 3631-3822) omits `packSize`/`packRange`, and `applyOfficialParamsJson` (`config.js` line 4734) checks `if (typeof o.packSize === 'number')`, which is always false for arrays\u2014leaving `npc.def.packSize` undefined so `_damageNPC`'s pack aggro propagation (`world.js` lines 5612-5625) is dead code. Additionally, `params.json` sets `fleeChance: 1.0, fleeThreshhold: 0.5` on combat NPCs including `npc_kongor`, `npc_bearloth`, `npc_monkit`, `npc_oschore`, `npc_mudent`, and `npc_gerkat`; `_updateNPCs` (`world.js` lines 11851-11861) treats this as an unconditional retreat every tick at `<= 50%` HP (making even boss `kongor` flee forever below 5,000 HP) and ignores `attackMeleeChance`/`attackMissileChance` weights at lines 11870-11924 (e.g., `kongor` still melee-swings despite `attackMeleeChance: 0.0`, and `monkit` shoots 100% outside melee range despite `attackMissileChance: 0.5`).",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "GAP-05",
+      "severity": "P0",
+      "suggested_fix": "Parse `packSize` arrays (`Array.isArray(o.packSize) ? o.packSize[1] : o.packSize`) in `applyOfficialParamsJson` and add defaults in `NPC_DEFS`; update `_updateNPCs` so boss/combat NPCs do not permanently flee at <=50% HP and honor `attackMeleeChance`/`attackMissileChance` during target engagement.",
+      "title": "NPC packSize array hydration fails (disabling pack aggro) and combat NPCs including Kongor unconditionally flee at <=50% HP"
+    },
+    {
+      "domain": "Savage DRX live-server prediction, reconciliation, inventory sync, and entity-mapping audit (RTS eden2 & Duel duel_garden_beta11)",
+      "evidence": "external_servers_audit_latest.json shows live server CVars differing by mode/unit (Duel: p_staminaDepleteSpeed=1.5, human_nomad maxStamina=6500/hp=320, beast_scavenger maxStamina=8000/hp=320; RTS eden2: p_staminaDepleteSpeed=1.2, human_nomad maxStamina=5000/hp=250; both send p_sprintRegenFast=0.6, p_sprintRegenSlow=0.2), yet jsc_audit.driftSummary records maxStamErr of 10.13-11.20 pts and maxReconcileXzErr of 0.454-0.4957m with meanReconcileXzErr exceeding raw meanXzErr on 3/4 runs (e.g. Duel_Garden_Human 0.1953 vs 0.1737). In world.js: (1) getDrxPhysicsParams() (lines 519-559) omits p_sprintRegenFast, p_sprintRegenSlow, and p_sprintRegainLandDelay, and update()/jump/leap (lines 4804, 10497-10500, 10982-11015, 11391) hardcode PHYSICS_PARAMS instead of server physics CVars; (2) _reconcileLocalDrxPlayer() (lines 8360-8375) replays unacked sprint drain & jump costs but never replays stamina regen/delay, and logs stamErr against raw pov.stamina (line 8474); (3) snap teleport (lines 8485-8486) does not sync airVx/airVz, smooth correction (lines 8514-8520) blends current _drxVx/_drxVz toward 1-RTT-old srvVxM/srvVzM, and airborne errY correction (lines 8537-8541) omits _drxVisErrY. Additionally, audit_external_servers.py (lines 258-280) drops inter-snapshot elapsed dt on 'snap' events (calling w.update(dt) only on 'inp' events so ~40ms inputs integrate ~10-15ms), never sets p.isMoving before w.update(dt), and omits sprinting in recordDrxInput() (line 279).",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/tools/audit_external_servers.py",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/external_servers_audit_latest.json",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/server.py"
+      ],
+      "id": "GAP-1-PREDICTION-STAMINA-RECONCILIATION",
+      "severity": "P0",
+      "suggested_fix": "1) Add p_sprintRegenFast, p_sprintRegenSlow, and p_sprintRegainLandDelay to getDrxPhysicsParams() (and align server.py fallback defaults to 0.6/0.2) and route all stamina regen/delay/deadzone calculations in world.js through getDrxPhysicsParams(). 2) In _reconcileLocalDrxPlayer, replay sprintRegenDelay and stamina regen for non-sprinting unacked inputs, reset airVx/airVz on snaps, stop blending current _drxVx/_drxVz backward toward RTT-lagged srvVxM when unacked inputs exist (re-simulate unacked inputs from auth state instead), and update _drxVisErrY during airborne Y corrections. 3) Fix audit_external_servers.py JSC replay to step w.update() across the full inter-input dt (or inp.deltaMs/1000), set p.isMoving, and pass sprinting: Boolean(p.sprinting) to recordDrxInput().",
+      "title": "Stamina/Physics CVar Mismatch, Incomplete Unacked Replay, and Audit Replay dt Desync"
+    },
+    {
+      "domain": "Savage DRX live-server prediction, reconciliation, inventory sync, and entity-mapping audit (RTS eden2 & Duel duel_garden_beta11)",
+      "evidence": "In external_servers_audit_latest.json (Duel_Garden_Human), deploy_unit sent [\"unit human_nomad\", \"give 40 1\", \"spawnfrom 157\"], yet live_pov_summary.inventory only returned slot 0 (human_nomad_melee, id 55) \u2014 human_bow (id 40) was never granted. server.py (lines 2450-2452) unconditionally clears _pending_loadout_purchases once ps_status == 4 and ps_hp > 0, silently dropping rejected/missing weapon or item grants. In public/src/main.js (lines 4411-4433), _selectWeaponSlot for slots 3..5 sends inv_select (slot-1) and immediately resets p.activeSlot = this.lastCombatSlot || 1 on the same frame, causing sendDrxInput (line 6892) + server.py send_input (lines 2859-2867) to send inv_select 0 ~16ms later before the item can be fired/placed on the server. In world.js (lines 8291-8350), _reconcileLocalDrxPlayer restricts pov.slot to <5, looks up slot-1 weapons via raw WEAPON_DEFS.objectKey instead of _resolveDrxWeaponDef(), never updates p.maxAmmo (or human_ammo_pack 2x capacity), hard-maps inventory indices 2..4 to utility/tactical/pack, and leaves stale p[idKey] values when an item in slots 2..4 does not match TACTICAL_ITEMS.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/server.py",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/main.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/external_servers_audit_latest.json"
+      ],
+      "id": "GAP-2-INVENTORY-LOADOUT-SYNC",
+      "severity": "P0",
+      "suggested_fix": "1) Keep verifying _pending_loadout_purchases briefly after spawn (or respect duel/allWeapons rulesets) and report unfulfilled give/purchase commands back to the client rather than clearing silently on ps_status==4. 2) Do not immediately revert p.activeSlot to Melee/Ranged after sending inv_select for Slots 3-5 until activation/fire input has been sent to the server (or hold server slot selection via a dedicated use-item flag). 3) In _reconcileLocalDrxPlayer, use _resolveDrxWeaponDef() for slot-1 weapon matching, sync p.maxAmmo (accounting for ammo_pack), and clear p[idKey]/p[objKey] whenever an inventory slot is empty or unrecognized.",
+      "title": "Duel Loadout Weapon Drop, Premature Slot 3-5 Revert, and Incomplete Inventory Sync"
+    },
+    {
+      "domain": "tactical_items",
+      "evidence": "In params.json, beast_mana_stone has ammoMax=1, useWeaponFire=1, chargeTime=800, spinupTime=200, chargeFlags=['+velocity',...], velocity=[300,300], maxVelocity=1000, and states.beast_mana_stone has no manaRegenAdd (only states.beast_mana_stone_healer has manaRegenAdd=2, manaRegenRateMult=2.5), while objects.mana_stone has giveMana=0.2, maxHold=3. In world.js:10717-10746, hasManaStone checks u.utilityItemId==='mana_stone' without checking (u.utilityCharges ?? 0) > 0, so throwing the single stone (world.js:5047) leaves passive mana regen (+1/+2 per sec and 2.5x healer rate) permanently active; it also grants +1/s to non-healers (config.js:1809, world.js:10745). In world.js:5067 (useSlot3Kit), throwTacticalItem(u, utilDef) is called with no opts (un-chargeable fixed velocity, no auto-switch to Slot 1 at 0 charges), and detonation (world.js:10024-10037, 2070) drops 1 shard with flat manaGain=75 instead of 0.2*maxMana shards.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "GAP-TACT-001",
+      "severity": "P0",
+      "suggested_fix": "Gate passive mana_stone regen on (u.utilityCharges ?? 0) > 0 and restrict passive manaRegenAdd/rateMult to healer units per states.beast_mana_stone_healer (or match desired non-healer rate); add Slot 3 charge-up support for isThrown items (mana_stone) and auto-switch to Slot 1 when utilityCharges hits 0; spawn mana shard pickups using objects.mana_stone giveMana=0.2 fraction of maxMana.",
+      "title": "mana_stone passive regen persists after throw, Slot 3 throw cannot charge, and shard gain is flat +75 instead of 0.2*maxMana"
+    },
+    {
+      "domain": "tactical_items",
+      "evidence": "In params.json, states.imobilize has speedMult=0.4 and jumpMult=0.5 with NO attackSpeedMult=0.0, whereas states.snare has speedMult=0.4, jumpMult=0.0, and attackSpeedMult=0.0. In world.js:10070-10071, both imobilizer and beast_snare set foe.immobilizedTimer and foe.immobilizedKind. While triggerUnitJump (world.js:4869) checks u.immobilizedKind !== 'imobilizer', fireRanged (world.js:3856) and swingMelee (world.js:4201) unconditionally block all attacks whenever (u.immobilizedTimer || 0) > 0, falsely disarming Immobilizer targets. Additionally, config.js:1704 sets imobilizer.maxDeployment=2 while params.json human_imobilizer has maxDeployment=0 (overwritten to 0 by applyOfficialParamsJson at config.js:4562), and config.js:1713,1745,1871 + world.js:5171-5185 clamp minVelocity to 4.0 (vs 0.0 in params.json), interpolate +velocity charge from minVel (4.0) rather than velocity (15.0) to maxVelocity (50.0), ignore spinupTimeMs (475/200ms), and clamp negative pitch via Math.max(0, dy).",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "GAP-TACT-002",
+      "severity": "P0",
+      "suggested_fix": "Restrict the melee/ranged attack lockout in swingMelee and fireRanged to u.immobilizedKind !== 'imobilizer' (matching states.imobilize vs states.snare); align imobilizer.maxDeployment with params.json (0) or decide an explicit cap; update throwTacticalItem to respect spinupTimeMs, allow downward pitch velocity, and interpolate +velocity charge from itemDef.velocity (15.0 m/s) to maxVelocity (50.0 m/s).",
+      "title": "imobilizer falsely blocks all melee/ranged attacks like snare, plus maxDeployment and thrown velocity discrepancies"
+    },
+    {
+      "domain": "21 Core Weapons Gameplay, Feel, and Audio Audit",
+      "evidence": "In public/src/config.js, the 21 core weapons map to only 14 sfx cues: bow/crossbow/sniperbow all share 'crossbow'; mortar/launcher share 'mortar'; ember/beast_blaze share 'fire'; surge/lightning share 'lightning'; and tempest/strata_tempest share 'tempest'. Additionally, scattergun uses sfx: 'scattergun' (config.js:544), which has no .ogg entry in public/assets/manifest.json or public/assets/sfx/, forcing procedural synth fallback (sfx.js:813-817). Finally, SoundEffects.startWeaponLoop and stopWeaponLoop (sfx.js:709-745) have zero callers in world.js or main.js despite params.json defining wpFiringSound loops for human_fluxgun (fluxgun_loop.wav), beast_entropy2 (surge_loop.wav), and human_incinerator (flamethrower_loop.wav); world.js:4128 instead calls one-shot this.sfx.play(r.sfx, 0.25) every 50-64ms (throttled at 45ms in sfx.js:770), chopping/re-triggering flux.ogg, blaze.ogg, fire.ogg, and lightning.ogg ~16-20x/sec, while startWeaponCharge (world.js:3791-3801) plays one-shot 'bow_draw' (no .ogg) or 'lightning' instead of looping wpChargeSound (bow_idle.wav, discharger_hold.wav).",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/audio/sfx.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "WEP-GAP-001",
+      "severity": "P1",
+      "suggested_fix": "Add distinct OGG/synth cues for bow, sniperbow, launcher, beast_blaze, surge, strata_tempest, and scattergun; wire startWeaponLoop/stopWeaponLoop in world.js/main.js for continuous/stream weapons (fluxgun, surge, blaze, beast_blaze) while mouseDownL is active in slot 2 and ammo/mana > 0; and add a sustained charge-loop + spinup-ready audio cue in startWeaponCharge/updateWeaponCharge/releaseWeaponCharge.",
+      "title": "Shared weapon SFX cues, missing scattergun OGG, and unused continuous weapon audio loops"
+    },
+    {
+      "domain": "21 Core Weapons Gameplay, Feel, and Audio Audit",
+      "evidence": "In params.json, human_incinerator (blaze) specifies damageFlags: ['+energy', '+no_reaction', ...] and radius: [20.0, 20.0] (splash: 1.0). In world.js:12232-12240, any projectile with p.splash > 0 branches into this._explodeProjectile(p, shooter) and breaks before reaching line 12240 ({ noReaction: pNoReaction }). Inside _explodeProjectile (world.js:12479-12501), dFlags is checked only for no_falloff, self_none, and self_half\u2014never for no_reaction\u2014and line 12499 calls this._damageUnit(target, unitDmg, shooter, false, { isSplash: true }) without noReaction. Thus blaze triggers camHitPitch flinch, grunt_human audio, and blood splatters (world.js:5786-5809) at up to ~31 hits/sec. Additionally, static config.js:355 defines blaze.damageFlags: ['+no_reaction'] without '+energy', causing pBypassesBlock (world.js:12194-12198, which requires pFlags.length === 0 to honor fx.unblockable) to return false when unhydrated; and _explodeProjectile lines 12510 & 12550 check p.noFalloff instead of the parsed noFalloff flag.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "WEP-GAP-002",
+      "severity": "P1",
+      "suggested_fix": "Parse no_reaction in _explodeProjectile (world.js:12479-12501) and pass { isSplash: true, noReaction: hasDmgFlag('no_reaction') } to _damageUnit; use the parsed noFalloff boolean on lines 12510 and 12550; and add '+energy' to blaze.damageFlags in static config.js:355 (and decouple fx.unblockable or '+energy' from pFlags.length === 0).",
+      "title": "damageFlags '+no_reaction' (and '+no_falloff' on NPCs/buildings) ignored in _explodeProjectile, affecting Blaze Incinerator"
+    },
+    {
+      "domain": "21 Core Weapons Gameplay, Feel, and Audio Audit",
+      "evidence": "applyOfficialParamsJson (config.js:4497-4499) hydrates wDef.accuracy = o.accuracy from params.json, where 8 of the 21 core weapons have accuracy < 1.0 (human_scattergun: 0.11 x12, beast_strata1: 0.2 x6, human_incinerator: 0.9 x2, beast_fire2: 0.7, human_repeater: 0.8, human_launcher: 0.95, beast_entropy2: 0.95, beast_fire3: 0.95). However, in world.js:3999-4015, single-projectile weapons (pellets === 1) compute totalSpread = (r.spread || 0) + heatSpread and completely ignore r.accuracy, so launcher, surge, and fireball have zero spread instead of accuracy 0.95. For multi-pellet weapons (world.js:4038-4040), const cone = r.spread || (r.accuracy ? (1 - r.accuracy) * 0.14 : 0.08) is shadowed by hardcoded r.spread in config.js (scattergun: 0.085, frostbolt: 0.08, blaze: 0.08), discarding params.json accuracy (0.11 vs 0.20 become nearly identical cones) and forcing pellet pi === 0 dead-center (ring = 0.0) in a deterministic 7-step ring pattern.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "WEP-GAP-003",
+      "severity": "P1",
+      "suggested_fix": "Derive cone spread from r.accuracy when r.accuracy < 1.0 for both single-projectile and multi-pellet weapons (or calibrate per-weapon spread from accuracy in applyOfficialParamsJson), stop shadowing hydrated accuracy with static spread values, and replace the dead-center + 7-step deterministic ring with authentic randomized/seeded cone dispersion across all pellets.",
+      "title": "params.json accuracy ignored for single-shot weapons and shadowed by hardcoded spread on Scattergun/Frostbolt"
+    },
+    {
+      "domain": "Savage DRX Loadout & Live HUD Parity Audit",
+      "evidence": "`ui_player_unitselect.cfg:383-384, 417-418` and `ui_create_item_panel.cfg:48-57` define a single unified `_itemPanelCols = 4`, `_itemPanelRows = 2` (4x2) grid where `ui_show_item_panel.cfg:29` hides unresearched items in-place without shifting cells. `index.html:843-858` instead splits items into three stacked `.spawn-section` sub-grids (`#utility-cards-list`, `#item-cards-list`, `#pack-cards-list`) inside `.book-items-box` (`styles.css:4411-4429`, `height: 24.4%`). Each `.gear-list` is 4 columns (`styles.css:4427`), forcing Human (3+4+2 = 9 items) and Beast (3+4+3 = 10 items) across 3 rows that overflow/scroll inside the 2-row `24.4%` region. Unlike `#weapon-cards-list .gear-chip.drx-locked-hidden` (`styles.css:4404-4408`), `.book-items-box` lacks a `visibility: hidden` override, so `.drx-locked-hidden { display: none !important; }` (`styles.css:99, 4024`) collapses locked items and shifts grid slots.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/index.html",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/styles.css",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/ui/hud.js"
+      ],
+      "id": "GAP-02",
+      "severity": "P1",
+      "suggested_fix": "Consolidate the item shop into a single 4x2 grid container (`grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, ...);`) inside `.book-items-box` (or paginate/fit 8 primary items per faction) and add `#loadout-modal .book-items-box .gear-chip.drx-locked-hidden { display: flex !important; visibility: hidden; pointer-events: none; }` to preserve fixed cell positions matching the 4x3 weapon grid.",
+      "title": "Item shop uses three stacked sub-grids instead of a unified 4x2 grid and collapses locked cells"
+    },
+    {
+      "domain": "Savage DRX Loadout & Live HUD Parity Audit",
+      "evidence": "In `styles.css:4454-4469`, `.gear-request-overlay` uses `inset: auto 3px 3px 3px;`, covering `.gear-chip-sub` (cost) and `.gear-chip-ammo`/`.gear-chip-stock` at the bottom of the tile instead of centering over the icon (`ui_create_weapon_panel.cfg:37-42`, `ui_create_item_panel.cfg:25-30`). When a request is active, `styles.css:4491-4511` places `#unit-pending-request-panel` at `left: 53%; top: 66.2%; width: 40%; z-index: 12;`, overlapping `#loadout-modal .book-unit-hp-bar-wrap` (`styles.css:4829-4834`: `left: 64.06%; top: 67.45%;`) instead of top-center (`_pendingrequestX = 402, _pendingrequestY = 5` in `ui_player_unitselect.cfg:186-187`), and `hud.js:3521-3532` omits the `cl_pendingrequest_time` countdown and never clears `_pendingLoadoutRequest` when gold reaches `>= cost`. On weapons, `hud.js:2992-2998, 3383-3405` never stores `ammoBadge` in `_loadoutRefs.weapons` (so it stays un-dimmed for healers/locked states) and does not hide the currently equipped weapon (`ui_show_weapon_panel.cfg:118-128`).",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/styles.css",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/ui/hud.js"
+      ],
+      "id": "GAP-03",
+      "severity": "P1",
+      "suggested_fix": "Center `.gear-request-overlay` vertically over the icon (`top: 12px; bottom: auto;`) so cost remains readable, move `#unit-pending-request-panel` to top-center (`top: 6px; left: 50%; transform: translateX(-50%); width: 220px;`) with an active countdown timer and auto-clear on gold >= cost, store `ammoEl` in `_loadoutRefs.weapons` to dim/hide when unavailable, and hide `curEquippedWepId` per `ui_show_weapon_panel.cfg`.",
+      "title": "Request overlay and pending-request banner obscure tile costs and unit HP bar; weapon ammo/owned states diverge"
+    },
+    {
+      "domain": "Savage DRX Loadout & Live HUD Parity Audit",
+      "evidence": "In `styles.css:1421-1429` and `4879-4907`, `.loadout-inv-count` (`#loadout-inv-count-1..5`) is positioned at `bottom: 2px; right: 4px;` inside `.loadout-inv-slot` (`justify-content: flex-end`), colliding directly with `#loadout-inv-lbl-1..5` (`Melee`, `Weapon`, `Item 3..5`) instead of sitting at the bottom-right of the icon above the label (`ui_create_inventory_shop_slot.cfg:9-25`). In `hud.js:1148-1169` (`givebackSlot`), clicking `#loadout-inv-slot-2` resets `this.selectedWeaponId` to `f.weaponPool[0]` (`bow`/`spit`) instead of the selected unit's `defaultWeapon`, and both LMB and RMB invoke `givebackSlot` despite `hud.js:3736` advertising `LMB Cycle \u2022 RMB Reset`. In the live 5-slot hotbar, `hud.js:4643-4646` shows a `slot2Count` ammo badge in local play while `hud.js:4590` suppresses it in `hasPovInv` (`drxPov.inventory`), and `hud.js:4664-4669` forces `sanitizeItemForFaction(p.tacticalItemId / p.packItemId, ...)` so unequipped Slots 4\u20135 cannot render as `slot-empty` in local play.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/styles.css",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/ui/hud.js"
+      ],
+      "id": "GAP-05",
+      "severity": "P1",
+      "suggested_fix": "Position `.loadout-inv-count` above `.loadout-inv-label` (`bottom: 15px; right: 4px;`), revert Slot 2 giveback to `selUDef.defaultWeapon`, honor `null` for unequipped Slots 4\u20135 in `_updateWarriorPanel`, and unify Slot 2 ammo badge behavior between local play and `pov.inventory`.",
+      "title": "5-slot inventory badges overlap slot labels in Armory and show local-vs-POV/unequip inconsistencies"
+    },
+    {
+      "domain": "Savage DRX Simulation Audit: Worker Labor, Tech Tree, Commander Powers/Requests & Neutral NPC Combat",
+      "evidence": "params.json sets `economy.sv_repairMult: 0.5` and `cvars.sv_repairMult: 0.5` plus building `cost.stone`/`cost.gold`. In `world.js` `_progressBuilding` (lines 5572-5582), repair cost deduction is guarded by `(b.redstoneCost || b.goldCost)`, but `placeBuilding` (lines 3411-3443), `_spawnHQ` (lines 1053-1080), and `_initWorld` prebuilt buildings (lines 858-885) never assign `redstoneCost` or `goldCost` to building instances `b`. Moreover, lines 5578-5581 only deduct resources when `t.redstone >= rCost` / `t.gold >= gCost` and unconditionally execute `b.hp = Math.min(b.maxHp, b.hp + repairHp)` even when the team cannot afford the repair.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "GAP-01",
+      "severity": "P1",
+      "suggested_fix": "Populate `redstoneCost` and `goldCost` on every building created in `placeBuilding`, `_spawnHQ`, and `_initWorld` from `bDef` / `ECONOMY_PARAMS.hqTierStoneCost`, and skip/block `b.hp += repairHp` in `_progressBuilding` when `t.redstone < rCost || t.gold < gCost`.",
+      "title": "Building repair is completely free and ignores sv_repairMult affordability gating"
+    },
+    {
+      "domain": "Savage DRX Simulation Audit: Worker Labor, Tech Tree, Commander Powers/Requests & Neutral NPC Combat",
+      "evidence": "In `params.json`, `beast_fire_shield` applies `states.fire_shield` (`armorAdd: 0.0, radius: 80.0 [4.0m], radiusDamage: 20, radiusDamageFreq: 100` \u2014 a 200 DPS AoE fire burn aura), whereas `world.js` (`castCommanderPower` lines 3651-3658 & `_damageUnit` lines 5704-5715) implements it as `beast_shield` (50% incoming damage reduction + 25% reflection) with zero AoE burn ticks. `beast_guardian_health`, `beast_guardian_mana`, and `beast_guardian_stamina` in `params.json` are 10s `radius: 150.0` (7.5m) area regen states (`guardian_health_area` `regenAdd: 100.0`/s, `guardian_mana_area` `manaRegenAdd: 2`/s, `guardian_stamina` `staminaRegenAdjust: 30.0` / `guardian_stamina_area` `3.0`), whereas `config.js` (lines 3951-3953) & `world.js` (lines 3666-3672) misname `beast_guardian_health`, use `radius: 14`, and apply a single instant burst (`80` HP / `40` mana / `120` stamina). Furthermore, `castCommanderPower` (`world.js` lines 3599-3688) has no handler for `human_ejectvehicle` (`config.js` line 3965), never enforces `builder1` (e.g. `human_adrenaline` requiring `human_chemical_factory`) or `researchTime`, and `_createTeamState` (`world.js` lines 453-474) never initializes `t.resourcePools`, causing elemental `activateCost` checks (lines 3609-3622) to be skipped and `human_cache_drop_*` / `beast_altar_drop_*` to spawn no world objects.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "GAP-03",
+      "severity": "P1",
+      "suggested_fix": "Implement `fire_shield` as a periodic 4.0m `radiusDamage` aura rather than damage mitigation/reflection; turn `beast_guardian_*` into 10s periodic HoT/regen states in 7.5m matching `params.json`; initialize `t.resourcePools`; enforce `builder1`/`techType` on `OFFICIAL_UPGRADES`; and implement `human_ejectvehicle` and cache/altar spawning.",
+      "title": "Commander upgrade powers (fire_shield, guardian auras, ejectvehicle, cache/altar drops) mismatch params.json states and requirements"
+    },
+    {
+      "domain": "Savage DRX Simulation Audit: Worker Labor, Tech Tree, Commander Powers/Requests & Neutral NPC Combat",
+      "evidence": "`params.json` defines commander request & XP cvars (`sv_xp_commander_order_interval: 5000`, `sv_xp_commander_order_given: 1`, `sv_xp_commander_order_followed: 1`, `sv_xp_commander_powerup_given: 5`, `sv_xp_commander_structure: 20`, `sv_xp_commander_research: 10`, `sv_xp_commander_raze: 50`, `sv_xp_commander_gather: 0.001`, `sv_xp_commander_demolish: -20`, `sv_xp_commander_request_ignore: -1`) as well as Redstone `cost.stone` and `researchTime` on unit/weapon/item `objects` for commander-approved research. In `world.js`, `sv_xp_commander_*` is never referenced anywhere, there is no commander request queue or approval/denial/expiry lifecycle (only `issueVoiceCallout` deducting 150 team gold on `'need_gold'` at lines 3014-3024), and `placeBuilding`/`demolishBuilding`/`purchaseTech`/`castCommanderPower` track no commander XP or request penalties.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "GAP-04",
+      "severity": "P1",
+      "suggested_fix": "Add a commander request queue (supporting loadout/research/powerup requests, approval/denial, and timeout penalty via `CVARS.sv_xp_commander_request_ignore`) and wire `CVARS.sv_xp_commander_*` XP tracking into `world.js` commander actions.",
+      "title": "Commander request queue, research fulfillment, and sv_xp_commander_* progression are unimplemented in world.js"
+    },
+    {
+      "domain": "Savage DRX live-server prediction, reconciliation, inventory sync, and entity-mapping audit (RTS eden2 & Duel duel_garden_beta11)",
+      "evidence": "1) server.py (lines 2176-2181, 2255-2274) omits 'buffalo', 'mudent', 'zizard', and generic 'npc_' from _unit_type_tokens (dropping non-listed NPCs with obj_id >= 128), omits 'imobilizer'/'immobilizer', 'disruptor'/'disrupter', 'demo_pack'/'demopack', 'medkit'/'medpack', 'ammo_box'/'ammo_pack', 'fireward', and 'electric_eye' from _dep_tokens even though world.js applyDrxDeployables() (lines 9002-9034) explicitly handles them, and never populates snapshot.mines even though world.js applyDrxMines() (lines 8912-8947) expects it. 2) world.js applyDrxSnapshot() (line 8628) skips ent.id < 64 assuming 64 player slots, conflicting with server.py's 128-player client_state_strings decoding (sid 244..307 -> cid 64..127 at line 1014) and obj_id < 128 check (line 2255). 3) On duel_garden_beta11 (external_servers_audit_latest.json), 6 of 8 live_buildings are spawnflags which world.js (lines 9513-9542) pushes into this.props (worldCounts: buildings=2, props=117), and dynamically added/destroyed remote buildings in applyDrxBuildings() (lines 9670, 9693) never update this.nav. Also audit_external_servers.py (line 216) reads snap.get('npcs') (always 0) instead of NPC entities inside snap.get('entities').",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/server.py",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/tools/audit_external_servers.py",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/external_servers_audit_latest.json"
+      ],
+      "id": "GAP-3-ENTITY-MAPPING-CLASSIFICATION",
+      "severity": "P1",
+      "suggested_fix": "1) Expand server.py _unit_type_tokens (include 'npc_', 'buffalo', 'mudent', 'zizard') and _dep_tokens (include all deployables/loot/thrown items handled by applyDrxDeployables), and emit depleted/active mine entities in snapshot.mines. 2) Rely on playerEntIds (and team/type checks) rather than hardcoded ent.id < 64 in world.js line 8628. 3) Keep spawnflag spawn-point metadata accessible for Duel spawn selection, trigger nav updates when remote buildings are added/removed in applyDrxBuildings(), and fix audit_external_servers.py to count NPCs from snap['entities'].",
+      "title": "Unclassified Deployables/NPCs, Dropped Mine Sync, 128-Slot Filter Mismatch, and Static Nav on Dynamic Buildings"
+    },
+    {
+      "domain": "Savage DRX live-server prediction, reconciliation, inventory sync, and entity-mapping audit (RTS eden2 & Duel duel_garden_beta11)",
+      "evidence": "server.py (lines 2075-2082) blindly skips all leading 0x01 unreliable server commands instead of decoding 'tr' / 'tres' team resource updates (unlike demo_replay.py lines 181, 769-786). Then server.py (lines 2718-2725) merges self._team_stats (sid 437/438 ST_TEAM_STATS, initialized to {g: 0, s: 0} at line 947 and holding cumulative mined totals) after self._team_state_strings, overwriting live spendable team gold/redstone. world.js (lines 8590-8612) writes those clobbered ts.g/ts.s values directly into this.teams.ally.gold and redstone. Meanwhile audit_external_servers.py (line 213) inspects snap.get('teamEcon') instead of snap.get('teamStats'), reporting team_econ: null across all 4 runs.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/server.py",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/tools/audit_external_servers.py",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/training_data/external_servers_audit_latest.json"
+      ],
+      "id": "GAP-4-TEAM-ECONOMY-TR-SYNC",
+      "severity": "P1",
+      "suggested_fix": "Decode 0x01 unreliable 'tr'/'tres' commands in server.py (matching demo_replay.py) to track live spendable gold, redstone, and resource pools (p0..p2), stop letting ST_TEAM_STATS (437/438) overwrite live spendable gold/stone in merged_team_stats, and update audit_external_servers.py to read teamStats.",
+      "title": "Skipped Live Team Resource ('tr') Commands and ST_TEAM_STATS Clobbering Team Economy"
+    },
+    {
+      "domain": "tactical_items",
+      "evidence": "In params.json, objects.human_disruptor has staminaDrain=0.0, no manaDrain, damage=360 (unitpierce=1.0, bldpierce=0.1, siegepierce=1.0), radius=[115,115] (5.75m), and disables enemy weapons & structures (pulsed state) while destroying mines/fire wards. In world.js:10195-10208 (and config.js:1755-1756), disruptor detonation drains 85 Mana and 55 Stamina from enemy units instead of disabling/silencing their weapons (no silence/disrupt timer is applied or checked in fireRanged/swingMelee). On structures, b.disruptedTimer=6.0 (world.js:10212, 10335) only pauses tower firing and entropy_spire healing, leaving mag_tower damage-reduction aura (world.js:5968-5979), elec_tower thorn damage (world.js:5982-5990), and Beast HQ/shrine mana regen aura (world.js:10750-10765) active.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "GAP-TACT-003",
+      "severity": "P1",
+      "suggested_fix": "Add a weapon-disable/pulsed timer on unit & siege targets hit by disruptor (checked in fireRanged and swingMelee/weapon fire), remove or gate the non-params manaDrain/staminaDrain if targeting 1:1 params.json parity, and check (b.disruptedTimer || 0) <= 0 on mag_tower aura, elec_tower thorns, and Beast shrine mana regen aura.",
+      "title": "disruptor does not disable enemy weapons or building auras and applies non-params mana/stamina drain"
+    },
+    {
+      "domain": "tactical_items",
+      "evidence": "In params.json, human_landmine and beast_fire_trap have maxDeployment=25, isVolatile=1, damage=500, unitpierce=1.0, bldpierce=1.0, and no duration expiration, while human_demo_pack has meleeOnlyVulnerable=1. In world.js:5434, placed deployables set life: itemDef.duration || 65, causing landmine and beast_fire_trap to despawn after 65s (world.js:10008-10015). When destroyed at 0 HP, direct ranged hits (world.js:12317-12326) trigger isVolatile blast against units only (omitting dep.bldgDamage against buildings), while splash projectile hits (world.js:12523-12529) and melee hits (world.js:4610-4616) splice the deployable out with no isVolatile explosion. Additionally, splash projectiles (world.js:12515-12521) damage demoCharges without checking dc.meleeOnlyVulnerable (unlike direct hits at world.js:12294).",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "GAP-TACT-004",
+      "severity": "P1",
+      "suggested_fix": "Remove the 65s auto-expiration for persistent traps (landmine and beast_fire_trap) so they persist until triggered, destroyed, or evicted by maxDeployment=25; unify volatile deployable death detonation across direct ranged, splash, and melee destruction (including dep.bldgDamage); skip dc.meleeOnlyVulnerable targets in splash damage at world.js:12515.",
+      "title": "landmine/fire_trap expire after 65s, miss isVolatile blasts on melee/splash/buildings, and splash bypasses democharge meleeOnlyVulnerable"
+    },
+    {
+      "domain": "tactical_items",
+      "evidence": "In config.js:4556-4558, applyOfficialParamsJson writes itemDef.refreshSec = o.refreshTime / 1000 (0.5s for medkit/landmine/motion_sensor/beast_fire_trap, 1.0s for imobilizer/disruptor/beast_snare/mana_stone, 0.82s for stamina_boost/beast_protect/beast_immolate, 0.833s for beast_camo) while leaving itemDef.cooldown at 8-22s (config.js:1579-1947). world.js:5048, 5366, 5480 only reads itemDef.cooldown and ignores refreshSec, imposing 8-14s delays between charges of multi-charge items (e.g. 5-charge landmine/fire_trap, 3-charge medkit/disruptor/snare). Meanwhile, stamina_boost (config.js:1764-1777) declares staminaRestorePct=1.0 and omits duration, while world.js:5059 sets frenzyTimer=10.0s (10x stamina regen at world.js:11015) without clearing u.sprintExhausted, so world.js:10987-10994 suppresses Frenzy regen whenever Shift is held after stamina exhaustion.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "GAP-TACT-005",
+      "severity": "P1",
+      "suggested_fix": "Honor hydrated itemDef.refreshSec (from params.json refreshTime) as the active reuse cooldown in world.js (or sync itemDef.cooldown in applyOfficialParamsJson); give stamina_boost an explicit duration in config.js (removing misleading staminaRestorePct=1.0 / '3 charges' text) and clear sprintExhausted (or allow frenzyTimer regen) on activation.",
+      "title": "Hydrated refreshSec (0.5-1.0s) is ignored in favor of 8-22s cooldowns, and stamina_boost is blocked by sprintExhausted"
+    },
+    {
+      "domain": "21 Core Weapons Gameplay, Feel, and Audio Audit",
+      "evidence": "In params.json, bow (spinupTime: 200, chargeTime: 800), sniperbow (1300, 2933), and lightning (1333, 2666) have spinupTimeMs > 0. In world.js:3842-3844, releasing LMB before spinupTimeMs silently cancels the shot (return false) and resets spinupRatio = 0 with zero audio/HUD feedback; on lightning (chargeFlags: []), holding past 1333ms up to 2666ms fills the charge gauge without scaling damage or speed. Meanwhile, world.js:3991-3993 updates u.spinupRatio only when (r.spinupTimeMs || 0) > 0 && !(r.chargeTimeMs > 0), which is unreachable across all 21 core weapons, and weaponOverheatTimer (world.js:3858, 3987, 10856) never activates because overheatTime is 0 in params.json. In addition, ai.js:563 and 657 invoke w.fireRanged(...) directly, bypassing startWeaponCharge/releaseWeaponCharge and spinupTimeMs for AI bots.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/ai.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "WEP-GAP-004",
+      "severity": "P2",
+      "suggested_fix": "Emit clear audio/HUD feedback when releasing a weapon before spinupTimeMs completes (or align spinup/charge UX so lightning's chargeTimeMs matches its 1333ms spinupTimeMs), and update AI ranged firing to honor spinup/charge timing rather than firing uncharged/instant shots.",
+      "title": "Spinup premature-release fizzles silently, lightning charge window has no effect, and AI bypasses spinup/charge"
+    },
+    {
+      "domain": "21 Core Weapons Gameplay, Feel, and Audio Audit",
+      "evidence": "First, human_mortar specifies hitWorld: 'bounce' and bounce: 0.6 in params.json, but world.js:12398-12408 immediately detonates any p.splash > 0 projectile on solid world props (rocks, walls, ruins, trees) instead of bouncing (hitWorld === 'bounce' is only checked on terrain at world.js:12414), and terrain bounces play 'mortar_bounce' (world.js:12423) which has no .ogg asset in manifest.json. Second, world.js:11979-11985 calls _explodeProjectile whenever p.life <= 0 and p.splash > 0, causing missed stream projectiles (surge with fuseSeconds: 0.60 even though beast_entropy2 has fuseTime: [0,0], blaze, beast_blaze) to detonate in mid-air at max range. Third, unhydrated config.js omits fuseSeconds on sniperbow (yielding life = 72 / 1100 = 0.065s at world.js:4118 vs 5.0s in params.json), pulsegun (vs 1.2s), frostbolt (vs 1.4-2.0s), and fireball (vs 1.5s), and diverges on ember (2.0s/2.2 vs 0.6s/4.0), launcher (3.0s vs 1.75s), blaze (0.88s vs 0.5s), and spit (1.5s vs 1.1s), while crossbow accelerate (1000.0) is unimplemented.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/config.js",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/assets/params.json"
+      ],
+      "id": "WEP-GAP-005",
+      "severity": "P2",
+      "suggested_fix": "Honor p.hitWorld === 'bounce' on solid prop OBB collisions in _updateProjectiles (reflecting velocity off prop face normal), avoid mid-air AoE explosions on fuse expiry for non-explosive continuous/stream weapons (surge, blaze, beast_blaze), and align static config.js fuseSeconds/gravity defaults (especially sniperbow fuseSeconds: 5.0) with params.json.",
+      "title": "Mortar fails to bounce off solid props, stream projectiles explode on fuse expiry, and unhydrated fuseSeconds mismatches"
+    },
+    {
+      "domain": "Savage DRX live-server prediction, reconciliation, inventory sync, and entity-mapping audit (RTS eden2 & Duel duel_garden_beta11)",
+      "evidence": "In server.py (lines 2131-2158), if a SNET_FRAME delta baseline (d_frame) is absent from frames_ring after packet loss, active_ents falls back to entities_by_id (mixing frames and potentially retaining removed entities), and cur_ps/cur_ps2 are mutated globally in-place without per-frame baseline snapshots. In world.js (lines 9122-9124), applyDrxProjectiles() hardcodes 0.05 instead of getDrxPhysicsParams().worldScale for projectile velocities, and applyNetSnapshot() (lines 9724-9726) forces peerTeam = 'enemy' whenever this.gameMode === 'duel'.",
+      "files": [
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/server.py",
+        "/Users/xrasschaert/.gemini/antigravity/scratch/savage-drx/public/src/game/world.js"
+      ],
+      "id": "GAP-5-DELTA-BASELINE-AND-SCALE-EDGE-CASES",
+      "severity": "P2",
+      "suggested_fix": "Store per-frame playerState snapshots in frames_ring (and request/await a clean baseline when d_frame is missing instead of mutating across mismatched frames), use getDrxPhysicsParams().worldScale in applyDrxProjectiles(), and gate applyNetSnapshot() team assignment by actual server team rather than forcing 'enemy' in duel mode.",
+      "title": "SNET_FRAME Delta Baseline Fallback & Hardcoded Projectile Scale / Duel Peer Team"
+    }
+  ]
+}

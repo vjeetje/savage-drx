@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-02T16:02:33Z",
+  "timestamp": "2026-12-04T08:59:24Z",
   "servers": [
     {
       "label": "RTS_Main_eden2_Human",
@@ -15,12 +15,12 @@
         4,
         5
       ],
-      "snapshots_captured": 282,
-      "inputs_sent": 90,
+      "snapshots_captured": 285,
+      "inputs_sent": 84,
       "error": null,
       "handshake_world": "eden2",
-      "rtt_ms": 30,
-      "client_id": 11523,
+      "rtt_ms": 27,
+      "client_id": 18070,
       "map_name": "eden2",
       "map_buildings": 0,
       "map_mines": 7,
@@ -31,13 +31,13 @@
         "ok": true,
         "cmds": [
           "unit human_nomad",
-          "purchase 45 1",
+          "give 45 1",
           "spawnfrom 166"
         ],
         "spawnId": 166
       },
       "bridge_messages": 16,
-      "status4_snapshots": 266,
+      "status4_snapshots": 267,
       "live_pov_summary": {
         "typeName": "human_nomad",
         "weaponName": "human_nomad_melee",
@@ -45,8 +45,8 @@
         "maxHp0": 250,
         "stamina0": 5000,
         "maxStamina0": 5000,
-        "stamina_min": 2272,
-        "mana0": null,
+        "stamina_min": 2416,
+        "mana0": 0,
         "gold0": 5000,
         "inventory": [
           {
@@ -54,11 +54,17 @@
             "id": 60,
             "name": "human_nomad_melee",
             "ammo": -1
+          },
+          {
+            "slot": 1,
+            "id": 45,
+            "name": "human_bow",
+            "ammo": 15
           }
         ],
-        "xz_disp_m": 4.426,
+        "xz_disp_m": 4.436,
         "y_span_m": 1.024,
-        "acked_seqs_seen": 90,
+        "acked_seqs_seen": 84,
         "physics_cvars": {
           "worldScale": 0.05,
           "p_speed": 2.8,
@@ -76,6 +82,10 @@
           "p_jumpheight": 1.0,
           "p_staminaDepleteSpeed": 1.2,
           "p_sprintDeadZone": 1000.0,
+          "p_jumpStaminaCost": 500.0,
+          "p_sprintRegainDelay": 200.0,
+          "p_sprintRegenFast": 0.6,
+          "p_sprintRegenSlow": 0.2,
           "svr_realfps": 125.0
         },
         "team_econ": null,
@@ -90,15 +100,15 @@
       "jsc_audit": {
         "driftSummary": {
           "count": 179,
-          "meanXzErr": 0.1233,
-          "maxXzErr": 0.2436,
-          "meanYErr": 0.1349,
-          "maxYErr": 0.4411,
-          "meanReconcileXzErr": 0.0983,
-          "maxReconcileXzErr": 0.2229,
-          "meanReconcileYErr": 0.1603,
-          "maxReconcileYErr": 0.5072,
-          "meanStamErr": 0.4352,
+          "meanXzErr": 0.0713,
+          "maxXzErr": 0.1694,
+          "meanYErr": 0.0473,
+          "maxYErr": 0.242,
+          "meanReconcileXzErr": 0.0722,
+          "maxReconcileXzErr": 0.1694,
+          "meanReconcileYErr": 0.08,
+          "maxReconcileYErr": 0.3909,
+          "meanStamErr": 0.426,
           "maxStamErr": 10.96,
           "stateMismatches": 0
         },
@@ -107,12 +117,12 @@
         "unmappedTypes": [],
         "unmappedWeapons": [],
         "finalPlayer": {
-          "x": 80.22,
+          "x": 80.04,
           "y": 0,
-          "z": 98.58,
+          "z": 98.54,
           "hp": 250,
           "maxHp": 250,
-          "stamina": 55,
+          "stamina": 56.5,
           "status": 4,
           "onGround": true
         },
@@ -140,12 +150,12 @@
         4,
         5
       ],
-      "snapshots_captured": 271,
-      "inputs_sent": 91,
+      "snapshots_captured": 275,
+      "inputs_sent": 83,
       "error": null,
       "handshake_world": "eden2",
-      "rtt_ms": 30,
-      "client_id": 5147,
+      "rtt_ms": 26,
+      "client_id": 17582,
       "map_name": "eden2",
       "map_buildings": 0,
       "map_mines": 7,
@@ -161,7 +171,7 @@
         "spawnId": 170
       },
       "bridge_messages": 15,
-      "status4_snapshots": 262,
+      "status4_snapshots": 266,
       "live_pov_summary": {
         "typeName": "beast_scavenger",
         "weaponName": "beast_scavenger_melee",
@@ -169,8 +179,8 @@
         "maxHp0": 250,
         "stamina0": 5000,
         "maxStamina0": 5000,
-        "stamina_min": 2224,
-        "mana0": null,
+        "stamina_min": 2416,
+        "mana0": 100,
         "gold0": 5000,
         "inventory": [
           {
@@ -180,9 +190,9 @@
             "ammo": -1
           }
         ],
-        "xz_disp_m": 14.325,
+        "xz_disp_m": 13.329,
         "y_span_m": 1.024,
-        "acked_seqs_seen": 90,
+        "acked_seqs_seen": 83,
         "physics_cvars": {
           "worldScale": 0.05,
           "p_speed": 2.8,
@@ -200,6 +210,10 @@
           "p_jumpheight": 1.0,
           "p_staminaDepleteSpeed": 1.2,
           "p_sprintDeadZone": 1000.0,
+          "p_jumpStaminaCost": 500.0,
+          "p_sprintRegainDelay": 200.0,
+          "p_sprintRegenFast": 0.6,
+          "p_sprintRegenSlow": 0.2,
           "svr_realfps": 125.0
         },
         "team_econ": null,
@@ -214,15 +228,15 @@
       "jsc_audit": {
         "driftSummary": {
           "count": 179,
-          "meanXzErr": 0.1833,
-          "maxXzErr": 0.5042,
-          "meanYErr": 0.2435,
-          "maxYErr": 0.4118,
-          "meanReconcileXzErr": 0.2006,
-          "maxReconcileXzErr": 0.5042,
-          "meanReconcileYErr": 0.1516,
-          "maxReconcileYErr": 0.5066,
-          "meanStamErr": 0.5766,
+          "meanXzErr": 0.1523,
+          "maxXzErr": 0.4593,
+          "meanYErr": 0.1698,
+          "maxYErr": 0.318,
+          "meanReconcileXzErr": 0.1711,
+          "maxReconcileXzErr": 0.4593,
+          "meanReconcileYErr": 0.1057,
+          "maxReconcileYErr": 0.318,
+          "meanStamErr": 0.7492,
           "maxStamErr": 10.96,
           "stateMismatches": 0
         },
@@ -231,12 +245,12 @@
         "unmappedTypes": [],
         "unmappedWeapons": [],
         "finalPlayer": {
-          "x": -112.35,
-          "y": -1.42,
-          "z": -48.28,
+          "x": -112.75,
+          "y": -1.43,
+          "z": -49.28,
           "hp": 250,
           "maxHp": 250,
-          "stamina": 54.6,
+          "stamina": 56.5,
           "status": 4,
           "onGround": true
         },
@@ -248,7 +262,7 @@
         },
         "jsc_stderr": 0
       },
-      "wall_sec": 5.57
+      "wall_sec": 5.58
     },
     {
       "label": "Duel_Garden_Human",
@@ -264,12 +278,12 @@
         4,
         5
       ],
-      "snapshots_captured": 277,
-      "inputs_sent": 90,
+      "snapshots_captured": 275,
+      "inputs_sent": 85,
       "error": null,
       "handshake_world": "duel_garden_beta11",
-      "rtt_ms": 33,
-      "client_id": 22569,
+      "rtt_ms": 25,
+      "client_id": 24386,
       "map_name": "duel_garden_beta11",
       "map_buildings": 0,
       "map_mines": 0,
@@ -280,7 +294,7 @@
         "ok": true,
         "cmds": [
           "unit human_nomad",
-          "purchase 40 1",
+          "give 40 1",
           "spawnfrom 157"
         ],
         "spawnId": 157
@@ -294,8 +308,8 @@
         "maxHp0": 320,
         "stamina0": 6500,
         "maxStamina0": 6500,
-        "stamina_min": 3340,
-        "mana0": null,
+        "stamina_min": 3460,
+        "mana0": 0,
         "gold0": 5000,
         "inventory": [
           {
@@ -305,9 +319,9 @@
             "ammo": -1
           }
         ],
-        "xz_disp_m": 15.743,
+        "xz_disp_m": 14.797,
         "y_span_m": 1.024,
-        "acked_seqs_seen": 88,
+        "acked_seqs_seen": 85,
         "physics_cvars": {
           "worldScale": 0.05,
           "p_speed": 2.8,
@@ -325,6 +339,10 @@
           "p_jumpheight": 1.0,
           "p_staminaDepleteSpeed": 1.5,
           "p_sprintDeadZone": 1000.0,
+          "p_jumpStaminaCost": 500.0,
+          "p_sprintRegainDelay": 200.0,
+          "p_sprintRegenFast": 0.6,
+          "p_sprintRegenSlow": 0.2,
           "svr_realfps": 125.0
         },
         "team_econ": null,
@@ -340,16 +358,16 @@
       "jsc_audit": {
         "driftSummary": {
           "count": 179,
-          "meanXzErr": 0.1841,
-          "maxXzErr": 0.75,
-          "meanYErr": 0.1175,
-          "maxYErr": 0.4343,
-          "meanReconcileXzErr": 0.2057,
-          "maxReconcileXzErr": 0.757,
-          "meanReconcileYErr": 0.1526,
-          "maxReconcileYErr": 0.5722,
-          "meanStamErr": 0.4689,
-          "maxStamErr": 13.57,
+          "meanXzErr": 0.1528,
+          "maxXzErr": 0.4865,
+          "meanYErr": 0.0386,
+          "maxYErr": 0.245,
+          "meanReconcileXzErr": 0.1789,
+          "maxReconcileXzErr": 0.4865,
+          "meanReconcileYErr": 0.0726,
+          "maxReconcileYErr": 0.3877,
+          "meanStamErr": 0.5218,
+          "maxStamErr": 11.2,
           "stateMismatches": 0
         },
         "exceptions": [],
@@ -359,10 +377,10 @@
         "finalPlayer": {
           "x": -7.31,
           "y": 9.8,
-          "z": -18.76,
+          "z": -19.76,
           "hp": 320,
           "maxHp": 320,
-          "stamina": 76.4,
+          "stamina": 77.8,
           "status": 4,
           "onGround": true
         },
@@ -374,7 +392,7 @@
         },
         "jsc_stderr": 0
       },
-      "wall_sec": 5.96
+      "wall_sec": 5.93
     },
     {
       "label": "Duel_Garden_Beast",
@@ -390,12 +408,12 @@
         4,
         5
       ],
-      "snapshots_captured": 263,
-      "inputs_sent": 90,
+      "snapshots_captured": 277,
+      "inputs_sent": 85,
       "error": null,
       "handshake_world": "duel_garden_beta11",
-      "rtt_ms": 32,
-      "client_id": 9688,
+      "rtt_ms": 29,
+      "client_id": 11713,
       "map_name": "duel_garden_beta11",
       "map_buildings": 0,
       "map_mines": 0,
@@ -411,7 +429,7 @@
         "spawnId": 158
       },
       "bridge_messages": 15,
-      "status4_snapshots": 254,
+      "status4_snapshots": 268,
       "live_pov_summary": {
         "typeName": "beast_scavenger",
         "weaponName": "beast_scavenger_melee",
@@ -419,8 +437,8 @@
         "maxHp0": 320,
         "stamina0": 8000,
         "maxStamina0": 8000,
-        "stamina_min": 4840,
-        "mana0": null,
+        "stamina_min": 5020,
+        "mana0": 100,
         "gold0": 5000,
         "inventory": [
           {
@@ -430,9 +448,9 @@
             "ammo": -1
           }
         ],
-        "xz_disp_m": 14.819,
-        "y_span_m": 1.04,
-        "acked_seqs_seen": 89,
+        "xz_disp_m": 13.896,
+        "y_span_m": 1.049,
+        "acked_seqs_seen": 85,
         "physics_cvars": {
           "worldScale": 0.05,
           "p_speed": 2.8,
@@ -450,6 +468,10 @@
           "p_jumpheight": 1.0,
           "p_staminaDepleteSpeed": 1.5,
           "p_sprintDeadZone": 1000.0,
+          "p_jumpStaminaCost": 500.0,
+          "p_sprintRegainDelay": 200.0,
+          "p_sprintRegenFast": 0.6,
+          "p_sprintRegenSlow": 0.2,
           "svr_realfps": 125.0
         },
         "team_econ": null,
@@ -465,15 +487,15 @@
       "jsc_audit": {
         "driftSummary": {
           "count": 179,
-          "meanXzErr": 0.1889,
-          "maxXzErr": 0.4619,
-          "meanYErr": 0.1342,
-          "maxYErr": 0.4119,
-          "meanReconcileXzErr": 0.2103,
-          "maxReconcileXzErr": 0.4979,
-          "meanReconcileYErr": 0.1574,
-          "maxReconcileYErr": 0.5238,
-          "meanStamErr": 0.5424,
+          "meanXzErr": 0.1662,
+          "maxXzErr": 0.7654,
+          "meanYErr": 0.0414,
+          "maxYErr": 0.2464,
+          "meanReconcileXzErr": 0.1823,
+          "maxReconcileXzErr": 0.7654,
+          "meanReconcileYErr": 0.0722,
+          "maxReconcileYErr": 0.3222,
+          "meanStamErr": 0.5353,
           "maxStamErr": 11.2,
           "stateMismatches": 0
         },
@@ -482,12 +504,12 @@
         "unmappedTypes": [],
         "unmappedWeapons": [],
         "finalPlayer": {
-          "x": 9.97,
-          "y": 9.88,
-          "z": 13.63,
+          "x": 9.99,
+          "y": 9.86,
+          "z": 12.62,
           "hp": 320,
           "maxHp": 320,
-          "stamina": 106.4,
+          "stamina": 109,
           "status": 4,
           "onGround": true
         },
@@ -499,7 +521,7 @@
         },
         "jsc_stderr": 0
       },
-      "wall_sec": 5.59
+      "wall_sec": 5.68
     }
   ]
 }
