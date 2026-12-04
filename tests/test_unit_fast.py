@@ -5292,6 +5292,62 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertTrue(r["mateAlerted"], "Nearby pack mate within packRange must receive aggro")
         self.assertTrue(r["farNotAlerted"], "Distant NPC outside packRange must not aggro")
 
+    def test_unit_115_round6_weapons_items_parity(self):
+        """Round 6 Batch 1:
+        (1) Static WEAPON_DEFS: blaze pellets=2 & +no_reaction, mortar/launcher unblockable=false & mortar hitBlock='bounce', Beast spit/ember/surge +energy.
+        (2) Enemy units cannot steal allied mana_stone shards.
+        (3) beast_protect mitigates tactical item splash damage (disruptor/mine/fire_trap) by 50%."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            import { WEAPON_DEFS } from './src/config.js';
+            const w = new GameWorld({ mapId: 'eden2', faction: 'human', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            const p = w.player;
+            const foe = w.units.find((u) => !u.dead && u.team !== p.team);
+            foe.maxMana = 100; foe.mana = 10;
+            const shard = { id: 'ms1', team: p.team, isManaShard: true, manaGain: 75, life: 30, collected: false };
+            const enemyStole = w.pickupGoodieBag(foe, shard);
+
+            // beast_protect mitigates disruptor splash by 50% (360 -> 180)
+            foe.x = 40; foe.z = 40; foe.y = w.heightAt(40, 40);
+            foe.hp = 500; foe.maxHp = 500; foe.protectTimer = 10.0;
+            w.deployables.push({
+              id: 9501, kind: 'disruptor', ownerId: p.id, team: p.team,
+              isThrown: true, inFlight: false, x: 40.5, y: foe.y, z: 40,
+              vx: 0, vy: 0, vz: 0, fuseTimer: 0.01, life: 40, radius: 5.75,
+              unitDamage: 360, bldgDamage: 36, slowDuration: 0, manaDrain: 85, staminaDrain: 55,
+              _hitUnitIds: new Set(),
+            });
+            w.update(0.05, {});
+            const protectDmg = 500 - foe.hp;
+
+            print(JSON.stringify({
+              blazePellets: WEAPON_DEFS.blaze.pellets,
+              blazeNoReact: WEAPON_DEFS.blaze.damageFlags?.includes('+no_reaction'),
+              mortarUnblock: Boolean(WEAPON_DEFS.mortar.fx?.unblockable),
+              launcherUnblock: Boolean(WEAPON_DEFS.launcher.fx?.unblockable),
+              mortarHitBlock: WEAPON_DEFS.mortar.hitBlock,
+              spitEnergy: WEAPON_DEFS.spit.damageFlags?.includes('+energy'),
+              emberEnergy: WEAPON_DEFS.ember.damageFlags?.includes('+energy'),
+              surgeEnergy: WEAPON_DEFS.surge.damageFlags?.includes('+energy'),
+              enemyStole,
+              protectDmg,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(r["blazePellets"], 2)
+        self.assertTrue(r["blazeNoReact"])
+        self.assertFalse(r["mortarUnblock"])
+        self.assertFalse(r["launcherUnblock"])
+        self.assertEqual(r["mortarHitBlock"], "bounce")
+        self.assertTrue(r["spitEnergy"])
+        self.assertTrue(r["emberEnergy"])
+        self.assertTrue(r["surgeEnergy"])
+        self.assertFalse(r["enemyStole"], "Enemy unit must not steal allied mana_stone shard")
+        self.assertEqual(r["protectDmg"], 180, "beast_protect must mitigate disruptor splash by 50% (360 -> 180)")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

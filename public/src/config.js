@@ -351,6 +351,8 @@ export const WEAPON_DEFS = {
     reqBuilding: 'chemical_factory',
     minTier: 1,
     damage: 6,
+    pellets: 2, // human_incinerator.object count [2, 2]
+    damageFlags: ['+no_reaction'],
     unitPierce: 1.0,
     bldPierce: 5.0,
     siegePierce: 2.0,
@@ -408,6 +410,8 @@ export const WEAPON_DEFS = {
     speed: 30.5, // human_mortar.object velocity 610 * 0.05
     gravity: 20.0, // human_mortar.object gravity 1.0 * 20
     bounce: 0.6,
+    hitBlock: 'bounce',
+    fuseSeconds: 2.5,
     splash: 5.0, // human_mortar.object radius 100 * 0.05
     pierce: false,
     slowDuration: 0,
@@ -423,7 +427,6 @@ export const WEAPON_DEFS = {
       plumeSizeEnd: 1.55,
       plumeLife: 0.42,
       impactFx: 'catapult_explosion',
-      unblockable: true,
     },
     desc: 'Heavy chemical siege mortar lobbing 200-dmg shells (1.85x bld pierce, 3.4m splash).',
   },
@@ -447,6 +450,7 @@ export const WEAPON_DEFS = {
     maxAmmo: 11,
     speed: 45, // human_launcher.object velocity 900 * 0.05
     gravity: 2.0, // human_launcher.object gravity 0.1 * 20
+    fuseSeconds: 3.0,
     splash: 2.5, // human_launcher.object radius 50 * 0.05
     pierce: false,
     slowDuration: 0,
@@ -462,7 +466,6 @@ export const WEAPON_DEFS = {
       plumeSizeEnd: 1.25,
       plumeLife: 0.36,
       impactFx: 'catapult_explosion',
-      unblockable: true,
     },
     desc: 'High-velocity 45 m/s chemical grenade launcher (275 dmg, 2.5m splash).',
   },
@@ -843,6 +846,8 @@ export const WEAPON_DEFS = {
     objectKey: 'beast_entropy1',
     faction: 'beast',
     name: 'Entropy Bolt (T1)',
+    damageFlags: ['+energy'],
+    fuseSeconds: 1.5,
     vmKey: 'vm_entropy',
     iconKey: 'wep_spit',
     cost: 0,
@@ -988,6 +993,8 @@ export const WEAPON_DEFS = {
     cooldown: 0.70, // 700ms
     speed: 50, // velocity 1000 * 0.05
     gravity: 2.2,
+    fuseSeconds: 2.0,
+    damageFlags: ['+energy'],
     splash: 2.0, // radius 40 * 0.05
     bldgMult: 1.1,
     pierce: false,
@@ -1239,6 +1246,8 @@ export const WEAPON_DEFS = {
     siegePierce: 1.0,
     speedPenalty: 1.0,
     manaCost: 1,
+    isContinuous: true,
+    damageFlags: ['+energy'],
     cooldown: 0.05, // 50ms stream
     speed: 50, // velocity 1000 * 0.05
     gravity: 0.0, // beast_entropy2.object gravity = 0.0

@@ -2058,6 +2058,7 @@ export class GameWorld {
   pickupGoodieBag(unit, bag) {
     const u = unit || this.player;
     if (!u || u.dead || u.isWorker || u.isNPC || !bag || bag.collected) return false;
+    if (bag.isManaShard && bag.team && u.team !== bag.team) return false;
     if (bag.isManaShard && ((u.maxMana || 0) <= 0 || (u.mana ?? 0) >= u.maxMana)) return false;
     bag.collected = true;
     bag.life = 0;
@@ -10172,7 +10173,7 @@ export class GameWorld {
                   foe.slowTimer = Math.max(foe.slowTimer || 0, dep.slowDuration);
                 }
                 if (dep.unitDamage > 0 && (!dep._hitUnitIds || !dep._hitUnitIds.has(foe.id))) {
-                  this._damageUnit(foe, dep.unitDamage, owner, false);
+                  this._damageUnit(foe, dep.unitDamage, owner, false, { isSplash: true });
                   if (dep._hitUnitIds) dep._hitUnitIds.add(foe.id);
                 }
               }
@@ -10276,7 +10277,7 @@ export class GameWorld {
                 u.immobilizedTimer = Math.max(u.immobilizedTimer || 0, dep.slowDuration);
               }
             }
-            if (dep.unitDamage > 0) this._damageUnit(u, dep.unitDamage, owner, false);
+            if (dep.unitDamage > 0) this._damageUnit(u, dep.unitDamage, owner, false, { isSplash: true });
           }
         }
         if (dep.bldgDamage > 0) {
