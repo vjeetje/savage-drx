@@ -1945,8 +1945,35 @@ export class HUDController {
     const half = w.worldHalf || this.currentWorldHalf || WORLD_HALF;
     const toMap = (wx) => ((wx + half) / (half * 2)) * size;
 
-    ctx.fillStyle = '#122119';
+    ctx.fillStyle = '#1b2f24';
     ctx.fillRect(0, 0, size, size);
+    if (this.minimapBaseCanvas && this.minimapBaseCanvas.width > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.78;
+      ctx.drawImage(this.minimapBaseCanvas, 0, 0, size, size);
+      ctx.restore();
+    }
+    // Subtle tactical radar grid so spawn nodes are readable even before terrain cache renders
+    ctx.save();
+    ctx.strokeStyle = 'rgba(134, 239, 172, 0.14)';
+    ctx.lineWidth = 1;
+    for (let gi = 1; gi < 4; gi++) {
+      const p = (size * gi) / 4;
+      ctx.beginPath();
+      ctx.moveTo(p, 0);
+      ctx.lineTo(p, size);
+      ctx.moveTo(0, p);
+      ctx.lineTo(size, p);
+      ctx.stroke();
+    }
+    ctx.restore();
+    if (Array.isArray(w.buildings)) {
+      for (const b of w.buildings) {
+        if (!b || b.dead || b.hp <= 0) continue;
+        ctx.fillStyle = b.team === 'ally' ? 'rgba(56, 189, 248, 0.65)' : 'rgba(248, 113, 113, 0.55)';
+        ctx.fillRect(toMap(b.x || 0) - 2, toMap(b.z || 0) - 2, 4, 4);
+      }
+    }
 
     if (Array.isArray(w.mines)) {
       for (const m of w.mines) {
@@ -2866,9 +2893,15 @@ export class HUDController {
     if (world && world.player) {
       const f = FACTIONS[world.allyFaction];
       this.selectedClassId = world.player.classId || f.units[0].id;
+      const keepSelectedWeapon =
+        this.selectedWeaponId &&
+        WEAPON_DEFS[this.selectedWeaponId] &&
+        WEAPON_DEFS[this.selectedWeaponId].faction === world.allyFaction
+          ? this.selectedWeaponId
+          : null;
       this.selectedWeaponId = world.player.equippedWeapon
         ? world.player.equippedWeapon.id
-        : world.player.def.defaultWeapon;
+        : keepSelectedWeapon || world.player.def.defaultWeapon;
       this.selectedUtilityId = world.player.utilityItemId
         ? sanitizeItemForFaction(world.player.utilityItemId, world.allyFaction, 'utility')
         : null;
@@ -2990,10 +3023,11 @@ export class HUDController {
       reqEl.textContent = 'Request';
       btn.appendChild(reqEl);
       let ammoBadge = null;
-      if ((wDef.maxAmmo || 0) > 0 && !(wDef.manaCost > 0)) {
+      const displayAmmo = Number(wDef.ammoStart || wDef.maxAmmo || 0);
+      if (displayAmmo > 0 && !(wDef.manaCost > 0)) {
         ammoBadge = document.createElement('span');
         ammoBadge.className = 'gear-chip-ammo';
-        ammoBadge.textContent = String(wDef.maxAmmo);
+        ammoBadge.textContent = String(displayAmmo);
         btn.appendChild(ammoBadge);
       }
       btn.addEventListener('click', () => {
@@ -3011,7 +3045,11 @@ export class HUDController {
         cost: (wDef.cost || 0) > 0 ? `${wDef.cost} Gold` : 'FREE',
         stats: [
           wDef.damage ? `Dmg ${wDef.damage}` : null,
-          wDef.maxAmmo ? `Ammo ${wDef.maxAmmo}` : (wDef.manaCost ? `Mana ${wDef.manaCost}` : null),
+          wDef.maxAmmo
+            ? (wDef.ammoStart && wDef.ammoStart !== wDef.maxAmmo
+                ? `Ammo ${wDef.ammoStart}/${wDef.maxAmmo}`
+                : `Ammo ${wDef.maxAmmo}`)
+            : (wDef.manaCost ? `Mana ${wDef.manaCost}` : null),
           wDef.chargeTimeMs ? `Charge ${(wDef.chargeTimeMs / 1000).toFixed(1)}s` : null,
           wDef.gravity ? `Arc ${wDef.gravity}m/s²` : 'Flat',
         ].filter(Boolean).join(' • '),

@@ -5440,6 +5440,38 @@ class FastUnitQASuite(unittest.TestCase):
         main_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "main.js").read_text()
         self.assertIn("Cannot switch to Spectators while alive on the field", main_js)
 
+    def test_unit_119_live_playtest_p1_armory_radar_and_music(self):
+        """Live Playtest P1: Hunting Bow ammoStart=15, Armory weapon selection persistence, respawn radar terrain/grid, presets bar offset, music preload."""
+        out = run_jsc_module(
+            r"""
+            import { WEAPON_DEFS, applyOfficialParamsJson } from './src/config.js';
+            const bowStaticStart = WEAPON_DEFS.bow.ammoStart;
+            const bowStaticMax = WEAPON_DEFS.bow.maxAmmo;
+            applyOfficialParamsJson({ objects: { human_bow: { ammoStart: 15, ammoMax: 20 } } });
+            print(JSON.stringify({
+              bowStaticStart,
+              bowStaticMax,
+              bowHydratedStart: WEAPON_DEFS.bow.ammoStart,
+              bowHydratedMax: WEAPON_DEFS.bow.maxAmmo,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(r["bowStaticStart"], 15, "Hunting Bow ammoStart must be 15 to match live server")
+        self.assertEqual(r["bowStaticMax"], 20)
+        self.assertEqual(r["bowHydratedStart"], 15)
+
+        hud_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "ui" / "hud.js").read_text()
+        self.assertIn("const displayAmmo = Number(wDef.ammoStart || wDef.maxAmmo || 0);", hud_js)
+        self.assertIn("keepSelectedWeapon || world.player.def.defaultWeapon", hud_js)
+        self.assertIn("ctx.drawImage(this.minimapBaseCanvas, 0, 0, size, size);", hud_js)
+
+        css = (Path(__file__).resolve().parents[1] / "public" / "styles.css").read_text()
+        self.assertIn("left: 26.8%;", css)
+
+        sfx_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "audio" / "sfx.js").read_text()
+        self.assertIn("el.preload = 'metadata';", sfx_js)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

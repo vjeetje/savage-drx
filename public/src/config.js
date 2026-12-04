@@ -187,6 +187,7 @@ export const WEAPON_DEFS = {
     siegePierce: 1.0,
     speedPenalty: 0.90,
     cooldown: 0.80,
+    ammoStart: 15,
     maxAmmo: 20,
     chargeTimeMs: 800,
     chargeFlags: ['velocity'],
@@ -4449,6 +4450,7 @@ export function applyOfficialParamsJson(data) {
       if (typeof o.refreshTime === 'number' && o.refreshTime > 0) {
         wDef.cooldown = Number((o.refreshTime / 1000).toFixed(3));
       }
+      if (typeof o.ammoStart === 'number' && o.ammoStart > 0) wDef.ammoStart = o.ammoStart;
       if (typeof o.ammoMax === 'number' && o.ammoMax > 0) wDef.maxAmmo = o.ammoMax;
       if (typeof o.manaCost === 'number') wDef.manaCost = o.manaCost;
       if (typeof o.unitpierce === 'number') wDef.unitPierce = o.unitpierce;

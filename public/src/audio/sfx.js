@@ -371,7 +371,7 @@ export class SoundEffects {
   _ensureMusicElement() {
     if (this.musicEl || !this._canPlayOggElement()) return this.musicEl;
     const el = new Audio();
-    el.preload = 'auto';
+    el.preload = 'metadata';
     el.volume = this.musicVolume;
     el.addEventListener('ended', () => {
       if (this.musicMode === 'battle' || this.musicMode === 'commander') {
@@ -512,7 +512,6 @@ export class SoundEffects {
     if (this.currentMusicUrl !== targetUrl) {
       this.currentMusicUrl = targetUrl;
       el.src = targetUrl;
-      el.currentTime = 0;
     }
     if (el.paused) {
       const p = el.play();

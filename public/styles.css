@@ -4596,9 +4596,9 @@ body.demo-replay-mode #loadout-modal .gear-btn .gear-name {
 /* Left Page: Presets bar aligned cleanly to the right of the baked "presets:" plaque with opaque backing */
 #loadout-modal .book-presets-bar {
   position: absolute;
-  left: 23.8%;
+  left: 26.8%;
   top: 73.6%;
-  width: 18.5%;
+  width: 15.8%;
   height: 3.4%;
   display: flex;
   align-items: center;
