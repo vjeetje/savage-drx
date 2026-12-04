@@ -3679,6 +3679,19 @@ export class GameWorld {
         if (!t.resourcePools) t.resourcePools = {};
         t.resourcePools[offUp.pool] = (t.resourcePools[offUp.pool] || 0) + offUp.amount;
       }
+      if (powerId === 'human_eject_vehicle' || powerId === 'ejectvehicle') {
+        for (const foe of this.units) {
+          if (foe.dead || foe.team === teamKey || !foe.def?.isSiege) continue;
+          if (dist2D(x, z, foe.x, foe.z) <= rad + (foe.radius || 1.2)) {
+            foe.stunTimer = Math.max(foe.stunTimer || 0, 4.0);
+          }
+        }
+      }
+      const cmdXp = Number(CVARS?.sv_xp_commander_power ?? 15);
+      t.commanderXp = (t.commanderXp || 0) + cmdXp;
+      if (this.player && this.player.team === teamKey && this.player.inCommanderSeat && typeof this._grantXp === 'function') {
+        this._grantXp(this.player, cmdXp);
+      }
       if (teamKey === 'ally') {
         this.pushEvent(`Commander activated ${offUp.name} (${durSec}s)!`, 'ally');
         this.sfx?.play?.(t.faction === 'beast' ? 'cmd_defend_beast' : 'cmd_defend_human', 0.24);
@@ -5571,6 +5584,14 @@ export class GameWorld {
       if (b.buildProgress >= b.buildTime) {
         b.built = true;
         b.hp = b.maxHp;
+        const bt = this.teams[b.team];
+        if (bt) {
+          const buildCmdXp = Number(CVARS?.sv_xp_commander_build ?? 25);
+          bt.commanderXp = (bt.commanderXp || 0) + buildCmdXp;
+          if (this.player && this.player.team === b.team && this.player.inCommanderSeat && typeof this._grantXp === 'function') {
+            this._grantXp(this.player, buildCmdXp);
+          }
+        }
         if (b.team === 'ally') {
           this.stats.buildingsBuilt += 1;
           this.pushEvent(`${b.name} construction complete!`, 'ally');
@@ -5587,12 +5608,17 @@ export class GameWorld {
           : (builder?.effectiveRepairRate || Math.round(40 * secondsAdded));
       const repMult = typeof ECONOMY_PARAMS.repairMult === 'number' ? ECONOMY_PARAMS.repairMult : 0.5;
       const t = this.teams[b.team];
-      if (t && repMult > 0 && b.maxHp > 0 && (b.redstoneCost || b.goldCost)) {
+      const baseGold = Number(b.goldCost ?? b.def?.cost ?? 0);
+      const baseStone = Number(b.redstoneCost ?? b.def?.stoneCost ?? 0);
+      if (t && repMult > 0 && b.maxHp > 0 && (baseStone > 0 || baseGold > 0)) {
         const hpFrac = Math.min(repairHp, b.maxHp - b.hp) / b.maxHp;
-        const rCost = Math.floor((b.redstoneCost || 0) * hpFrac * repMult);
-        const gCost = Math.floor((b.goldCost || 0) * hpFrac * repMult);
-        if (rCost > 0 && t.redstone >= rCost) t.redstone -= rCost;
-        if (gCost > 0 && t.gold >= gCost) t.gold -= gCost;
+        const rCost = Math.floor(baseStone * hpFrac * repMult);
+        const gCost = Math.floor(baseGold * hpFrac * repMult);
+        if ((rCost > 0 && t.redstone < rCost) || (gCost > 0 && t.gold < gCost)) {
+          return false;
+        }
+        if (rCost > 0) t.redstone -= rCost;
+        if (gCost > 0) t.gold -= gCost;
       }
       b.hp = Math.min(b.maxHp, b.hp + repairHp);
     }

@@ -4735,7 +4735,11 @@ export function applyOfficialParamsJson(data) {
       if (typeof o.attackMissileChance === 'number') npc.attackMissileChance = o.attackMissileChance;
       if (typeof o.fleeChance === 'number') npc.fleeChance = o.fleeChance;
       if (typeof o.fleeThreshhold === 'number') npc.fleeThreshhold = o.fleeThreshhold;
-      if (typeof o.packSize === 'number') npc.packSize = o.packSize;
+      if (Array.isArray(o.packSize) && o.packSize.length > 0) {
+        npc.packSize = Number(o.packSize[o.packSize.length - 1]) || 0;
+      } else if (typeof o.packSize === 'number') {
+        npc.packSize = o.packSize;
+      }
       if (typeof o.packRange === 'number') npc.packRange = Number((o.packRange * sb2m).toFixed(2));
       if (typeof o.forceInventory0 === 'string' && o.forceInventory0) npc.forceInventory0 = o.forceInventory0;
       if (typeof o.forceInventory1 === 'string' && o.forceInventory1) npc.forceInventory1 = o.forceInventory1;

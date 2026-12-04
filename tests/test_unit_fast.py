@@ -5588,6 +5588,60 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertGreaterEqual(r["mineLife"], 600, "landmine must not auto-expire after 65s")
         self.assertLessEqual(r["manaAfterZeroCharges"], 20.5, "mana_stone passive regen must stop once thrown (0 charges)")
 
+    def test_unit_122_round7_npc_packsize_repair_cost_and_commander_xp(self):
+        """Round 7 Batch 3: NPC packSize array hydration, sv_repairMult affordability gating on building repair, and Commander XP progression."""
+        out = run_jsc_module(
+            r"""
+            import { NPC_DEFS, applyOfficialParamsJson } from './src/config.js';
+            import { GameWorld } from './src/game/world.js';
+
+            // 1. packSize array [2, 4] hydration -> 4 (not dropped!)
+            applyOfficialParamsJson({
+              objects: {
+                npc_monkit: { packSize: [2, 4], packRange: 300 },
+              },
+            });
+            const hydratedPackSize = NPC_DEFS.monkit.packSize;
+
+            // 2. Building repair enforces sv_repairMult affordability gating
+            const w = new GameWorld({ faction: 'human', mapId: 'eden2' });
+            w.sfx = { play() {}, playAt() {} };
+            const t = w.teams.ally;
+            const b = {
+              id: 9701, defId: 'armory', name: 'Armory', team: 'ally', faction: 'human',
+              built: true, hp: 500, maxHp: 1000, x: 0, z: 0, radius: 4,
+              def: { cost: 1000, stoneCost: 400 },
+            };
+            w.buildings.push(b);
+            t.gold = 0; t.redstone = 0;
+            w._progressBuilding(b, 5.0, null);
+            const hpWhenBroke = b.hp;
+
+            t.gold = 2000; t.redstone = 1000;
+            w._progressBuilding(b, 5.0, null);
+            const hpWhenFunded = b.hp;
+            const goldSpent = 2000 - t.gold;
+            const stoneSpent = 1000 - t.redstone;
+
+            // 3. Commander XP progression on power activation
+            t.commanderXp = 0;
+            t.resourcePools = { electric: 200, magnetic: 200, chemical: 200, fire: 200, strata: 200, entropy: 200 };
+            w.castCommanderPower('ally', 'human_electrify', w.player.x, w.player.z);
+            const cmdXpAfterPower = t.commanderXp;
+
+            print(JSON.stringify({
+              hydratedPackSize, hpWhenBroke, hpWhenFunded, goldSpent, stoneSpent, cmdXpAfterPower,
+            }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(r["hydratedPackSize"], 4, "Array packSize [2, 4] must hydrate to 4")
+        self.assertEqual(r["hpWhenBroke"], 500, "Building repair must be blocked when team cannot afford sv_repairMult cost")
+        self.assertGreater(r["hpWhenFunded"], 500, "Building repair must succeed when team can afford sv_repairMult cost")
+        self.assertGreater(r["goldSpent"], 0, "Building repair must deduct team gold")
+        self.assertGreater(r["stoneSpent"], 0, "Building repair must deduct team redstone")
+        self.assertGreater(r["cmdXpAfterPower"], 0, "Commander power activation must award Commander XP")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
