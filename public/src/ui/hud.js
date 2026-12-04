@@ -3664,6 +3664,7 @@ export class HUDController {
       const isSelected = uDef.id === this.selectedClassId;
 
       ref.card.classList.toggle('locked', !hasTech);
+      ref.card.classList.toggle('unaffordable', Boolean(hasTech && !canAfford));
       ref.card.classList.toggle('drx-locked-hidden', Boolean(isLiveDrxServer && !hasTech));
       ref.card.classList.toggle('selected-unit', isSelected);
       ref.costEl.textContent = totalCost === 0 ? 'FREE DEPLOY' : `${totalCost} Gold`;

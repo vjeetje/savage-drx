@@ -603,7 +603,9 @@ export class SavageDRXClient {
         if (this._lastDrxSyncKey !== statusKey) {
           this._lastDrxSyncKey = statusKey;
           const summary = sync.synced
-            ? `DRX World Sync ACTIVE (${sync.entityCount || 0} entities)`
+            ? (Number(sync.entityCount) > 0
+                ? `DRX World Sync ACTIVE (${sync.entityCount} entities)`
+                : 'DRX World Sync ACTIVE — streaming battlefield...')
             : `DRX World Sync: ${sync.reason || 'Not synced'}`;
           if (this.world) this.world.pushEvent(summary, sync.synced ? 'ally' : 'warn');
           if (this.hud && typeof this.hud.appendConsoleLog === 'function') {
@@ -1697,6 +1699,7 @@ export class SavageDRXClient {
           }
           if (this.world) {
             this.world.drxRemoteActive = true;
+            this.world.events = [];
             this.world.duelState = null;
             this.world.endgameDuel = null;
             this.world.drxLivePlayers = Array.isArray(st.playerList) ? st.playerList : [];

@@ -3094,12 +3094,21 @@ export class GameWorld {
   getSixthSenseWarning() {
     const p = this.player;
     if (!p || p.dead) return null;
+    if (this.drxRemoteActive) {
+      const hasSixthSense =
+        p.packItemId === 'beast_6thsense' ||
+        p.utilityItemId === 'beast_6thsense' ||
+        p.tacticalItemId === 'beast_6thsense' ||
+        (Array.isArray(p.itemSlots) && p.itemSlots.includes('beast_6thsense'));
+      if (!hasSixthSense) return null;
+    }
     const fx = Math.sin(p.yaw);
     const fz = Math.cos(p.yaw);
     let closest = null;
     let bestD = 16.5;
     for (const u of this.units) {
       if (u.dead || u.team === p.team || u.isWorker) continue;
+      if (this.drxRemoteActive && !u.isRemotePeer) continue;
       const dx = u.x - p.x;
       const dz = u.z - p.z;
       const d = Math.hypot(dx, dz);
