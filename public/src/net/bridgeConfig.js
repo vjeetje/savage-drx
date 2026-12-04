@@ -3,7 +3,7 @@
 // Static hosts (e.g., https://vjeetje.github.io/savage-drx/) can connect to a hosted
 // HTTPS/WSS bridge via DEFAULT_CLOUD_BRIDGE_URL or `?bridge=https://your-bridge-host`.
 
-export const DEFAULT_CLOUD_BRIDGE_URL = '';
+export const DEFAULT_CLOUD_BRIDGE_URL = 'https://35.211.163.12.sslip.io';
 
 function sanitizeBridgeOrigin(raw) {
   const str = String(raw || '').trim();
