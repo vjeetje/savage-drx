@@ -1151,7 +1151,8 @@ export class HUDController {
         const f = FACTIONS[w.allyFaction];
         if (!f) return;
         if (slotNum === 2) {
-          this.selectedWeaponId = f.weaponPool[0];
+          const selU = f.units.find((u) => u.id === this.selectedClassId) || f.units[0];
+          this.selectedWeaponId = selU?.defaultWeapon || f.weaponPool[0];
         } else if (slotNum === 3) {
           this.selectedItemSlots[0] = null;
           this.selectedUtilityId = null;
@@ -2927,6 +2928,8 @@ export class HUDController {
       p._inLoadoutScreen = false;
       p.inCommanderSeat = false;
     }
+    const cvs = typeof document !== 'undefined' ? document.getElementById('game-canvas') : null;
+    if (cvs && typeof cvs.focus === 'function') cvs.focus();
   }
 
   _triggerDeployForUnit(world, uDef) {
@@ -4699,11 +4702,11 @@ export class HUDController {
           ? TACTICAL_ITEMS[sanitizeItemForFaction(p.utilityItemId, p.faction, 'utility')]
           : null;
       const uCharges = uItem ? Math.max(0, p.utilityCharges ?? (uItem.charges || 0)) : 0;
-      const safeTacId = sanitizeItemForFaction(p.tacticalItemId, p.faction, 'tactical');
-      const tItem = TACTICAL_ITEMS[safeTacId] || getFactionItems(p.faction, 'tactical')[0];
+      const safeTacId = p.tacticalItemId ? sanitizeItemForFaction(p.tacticalItemId, p.faction, 'tactical') : null;
+      const tItem = safeTacId ? TACTICAL_ITEMS[safeTacId] || null : null;
       const tCharges = Math.max(0, p.tacticalCharges ?? (tItem ? tItem.charges || 1 : 0));
-      const safePackId = sanitizeItemForFaction(p.packItemId, p.faction, 'pack');
-      const pItem = TACTICAL_ITEMS[safePackId] || getFactionItems(p.faction, 'pack')[0];
+      const safePackId = p.packItemId ? sanitizeItemForFaction(p.packItemId, p.faction, 'pack') : null;
+      const pItem = safePackId ? TACTICAL_ITEMS[safePackId] || null : null;
       const pCharges = Math.max(0, p.packCharges ?? (pItem ? pItem.charges || 1 : 0));
 
       const fmtSlotCount = (it, chg) => (it && !it.isPassive && chg > 0 ? String(chg) : '');

@@ -5642,6 +5642,20 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertGreater(r["stoneSpent"], 0, "Building repair must deduct team redstone")
         self.assertGreater(r["cmdXpAfterPower"], 0, "Commander power activation must award Commander XP")
 
+    def test_unit_123_round7_hud_armory_badges_slot_empty_and_slot_sync(self):
+        """Round 7 Batch 4: .loadout-inv-count clears label (bottom: 15px), Slot 2 giveback reverts to unit defaultWeapon, unequipped Slots 4-5 stay empty in local HUD, hideLoadout focuses canvas, _localSlotSelectUntil=0.45s."""
+        css = (Path(__file__).resolve().parents[1] / "public" / "styles.css").read_text()
+        self.assertIn("bottom: 15px;", css)
+
+        hud_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "ui" / "hud.js").read_text()
+        self.assertIn("this.selectedWeaponId = selU?.defaultWeapon || f.weaponPool[0];", hud_js)
+        self.assertIn("const safeTacId = p.tacticalItemId ? sanitizeItemForFaction(p.tacticalItemId, p.faction, 'tactical') : null;", hud_js)
+        self.assertIn("const safePackId = p.packItemId ? sanitizeItemForFaction(p.packItemId, p.faction, 'pack') : null;", hud_js)
+        self.assertIn("if (cvs && typeof cvs.focus === 'function') cvs.focus();", hud_js)
+
+        main_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "main.js").read_text()
+        self.assertIn("p._localSlotSelectUntil = (this.world.time || 0) + 0.45;", main_js)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

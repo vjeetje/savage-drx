@@ -4414,7 +4414,7 @@ export class SavageDRXClient {
       }
       this.lastCombatSlot = slot;
       p.activeSlot = slot;
-      p._localSlotSelectUntil = (this.world.time || 0) + 0.25;
+      p._localSlotSelectUntil = (this.world.time || 0) + 0.45;
       if (
         this.world.drxRemoteActive &&
         !this.world.isNativeDemo &&
