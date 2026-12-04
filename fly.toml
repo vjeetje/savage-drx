@@ -1,0 +1,23 @@
+app = "savage-drx-bridge"
+primary_region = "lhr"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  SAVAGE_CLOUD_BRIDGE = "1"
+  SAVAGE_ALLOWED_ORIGIN = "https://vjeetje.github.io"
+  PORT = "8765"
+
+[http_service]
+  internal_port = 8765
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/api/health"

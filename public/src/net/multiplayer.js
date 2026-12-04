@@ -2,6 +2,11 @@
 // Strictly ephemeral in-memory session state; zero browser persistent storage.
 
 import { WORLD_ATLAS_30_MAPS } from '../config.js';
+import {
+  bridgeFetchCredentials,
+  resolveBridgeHttpOrigin,
+  resolveBridgeWsUrl,
+} from './bridgeConfig.js';
 
 const ALLOWED_MAPS = new Set([
   ...WORLD_ATLAS_30_MAPS,
@@ -42,21 +47,11 @@ export class MultiplayerClient {
   }
 
   _resolveHttpOrigin() {
-    const loc =
-      (typeof globalThis !== 'undefined' && (globalThis.location || globalThis.window?.location)) ||
-      null;
-    if (!loc || !loc.host) return null;
-    const proto = loc.protocol === 'https:' ? 'https:' : 'http:';
-    return `${proto}//${loc.host}`;
+    return resolveBridgeHttpOrigin();
   }
 
   _resolveWsUrl() {
-    const loc =
-      (typeof globalThis !== 'undefined' && (globalThis.location || globalThis.window?.location)) ||
-      null;
-    if (!loc || !loc.host) return null;
-    const wsProto = loc.protocol === 'https:' ? 'wss:' : 'ws:';
-    return `${wsProto}//${loc.host}/ws`;
+    return resolveBridgeWsUrl();
   }
 
   async fetchRooms() {
@@ -66,7 +61,7 @@ export class MultiplayerClient {
       const resp = await fetch(`${origin}/api/rooms`, {
         method: 'GET',
         cache: 'no-store',
-        credentials: 'same-origin',
+        credentials: bridgeFetchCredentials(),
       });
       if (!resp.ok) return this.rooms;
       const data = await resp.json();
@@ -91,7 +86,7 @@ export class MultiplayerClient {
       const resp = await fetch(`${origin}/api/drx_servers`, {
         method: 'GET',
         cache: 'no-store',
-        credentials: 'same-origin',
+        credentials: bridgeFetchCredentials(),
       });
       if (!resp.ok) return { protocol: 12, source: 'error', servers: this.drxServers };
       const data = await resp.json();
@@ -151,7 +146,7 @@ export class MultiplayerClient {
       const resp = await fetch(`${origin}/api/drx_map?${qs}`, {
         method: 'GET',
         cache: 'no-store',
-        credentials: 'same-origin',
+        credentials: bridgeFetchCredentials(),
       });
       return await resp.json();
     } catch {

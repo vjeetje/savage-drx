@@ -1,6 +1,7 @@
 // Authentic Savage DRX / XR Safe DOM HUD, Faction-Skinned Gauges, 2D Tactical Overlay, Minimap & Armory Diptych
 // Strictly uses createElement / textContent / replaceChildren / classList for DOM construction
 
+import { bridgeApiUrl, bridgeFetchCredentials } from '../net/bridgeConfig.js';
 import {
   FACTIONS,
   WEAPON_DEFS,
@@ -1661,7 +1662,7 @@ export class HUDController {
     // Fetch live DRX server list from /api/drx_servers (server.py bridge)
     if (typeof fetch === 'function') {
       if (statusEl) this._setText(statusEl, 'Querying Savage DRX masterserver (masterserver.newerth.com)...');
-      fetch('/api/drx_servers')
+      fetch(bridgeApiUrl('/api/drx_servers'), { credentials: bridgeFetchCredentials() })
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then((data) => {
           const servers = (Array.isArray(data && data.servers) ? data.servers : []).filter(
@@ -2718,7 +2719,7 @@ export class HUDController {
     if (this.els.drxLogoutBtn) {
       this.els.drxLogoutBtn.addEventListener('click', async () => {
         try {
-          await fetch('/api/drx_logout', { method: 'POST', credentials: 'same-origin' });
+          await fetch(bridgeApiUrl('/api/drx_logout'), { method: 'POST', credentials: bridgeFetchCredentials() });
         } catch {
           // ignore
         }
@@ -2737,10 +2738,10 @@ export class HUDController {
         }
         if (this.els.drxLoginSubmit) this.els.drxLoginSubmit.disabled = true;
         try {
-          const resp = await fetch('/api/drx_login', {
+          const resp = await fetch(bridgeApiUrl('/api/drx_login'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            credentials: 'same-origin',
+            credentials: bridgeFetchCredentials(),
             body: JSON.stringify({ username, password, remember }),
           });
           const ctype = (resp.headers.get('content-type') || '').toLowerCase();
@@ -2791,7 +2792,7 @@ export class HUDController {
 
   async refreshDrxAuthStatus() {
     try {
-      const resp = await fetch('/api/drx_auth', { credentials: 'same-origin' });
+      const resp = await fetch(bridgeApiUrl('/api/drx_auth'), { credentials: bridgeFetchCredentials() });
       const data = await resp.json();
       const loggedIn = Boolean(data && data.loggedIn);
       if (this.els.drxAuthStatusText) {

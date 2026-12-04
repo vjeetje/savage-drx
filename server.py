@@ -47,6 +47,113 @@ def clamp(val: float, low: float, high: float) -> float:
 
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
+CLOUD_BRIDGE_MODE = os.environ.get("SAVAGE_CLOUD_BRIDGE", "").strip() == "1"
+CLOUD_AUTH_TTL_SEC = 43200.0
+_CLOUD_AUTH_LOCK = threading.Lock()
+_CLOUD_AUTH_SESSIONS: dict[str, dict[str, object]] = {}
+
+
+def _get_allowed_origins(port: int) -> tuple[str, ...]:
+    origins = [f"http://127.0.0.1:{port}", f"http://localhost:{port}"]
+    raw_extra = os.environ.get("SAVAGE_ALLOWED_ORIGIN", "").strip()
+    if raw_extra:
+        for item in raw_extra.split(","):
+            cand = item.strip().rstrip("/")
+            if cand and cand != "*" and (cand.startswith("https://") or cand.startswith("http://127.0.0.1:") or cand.startswith("http://localhost:")):
+                if cand not in origins:
+                    origins.append(cand)
+    return tuple(origins)
+
+
+def _parse_cookie_sid(cookie_header: str) -> str:
+    if not cookie_header:
+        return ""
+    for part in cookie_header.split(";"):
+        k, _, v = part.strip().partition("=")
+        if k in ("__Secure-drx_sid", "drx_sid"):
+            val = v.strip()
+            if len(val) == 64 and all(c in "0123456789abcdef" for c in val):
+                return val
+    return ""
+
+
+def _cloud_auth_raw(sid: str) -> dict[str, object]:
+    if not sid:
+        return {"uid": 0, "proof": "", "username": "", "displayName": "", "remember": False}
+    now = time.time()
+    with _CLOUD_AUTH_LOCK:
+        sess = _CLOUD_AUTH_SESSIONS.get(sid)
+        if not sess or float(sess.get("expiresAt") or 0.0) < now:
+            _CLOUD_AUTH_SESSIONS.pop(sid, None)
+            return {"uid": 0, "proof": "", "username": "", "displayName": "", "remember": False}
+        return dict(sess)
+
+
+def _cloud_auth_public(sid: str) -> dict[str, object]:
+    raw = _cloud_auth_raw(sid)
+    uid = int(raw.get("uid") or 0)
+    proof = str(raw.get("proof") or "")
+    return {
+        "loggedIn": bool(uid > 0 and proof),
+        "authenticated": bool(uid > 0 and proof),
+        "uid": uid,
+        "username": str(raw.get("username") or ""),
+        "displayName": str(raw.get("displayName") or ""),
+        "remember": False,
+    }
+
+
+def _cloud_auth_login(username: str, password: str) -> tuple[dict[str, object], str | None]:
+    user = str(username or "").strip()
+    pwd = str(password or "")
+    if not user or not pwd:
+        return ({"ok": False, "error": "Username/email and password are required."}, None)
+    token = base64.b64encode(f"{user}:{pwd}".encode("utf-8")).decode("ascii")
+    req = urllib.request.Request(DRX_METASERVER_URL + "user/login", data=b"{}", method="POST")
+    req.add_header("Content-Type", "application/json")
+    req.add_header("Authorization", f"Basic {token}")
+    req.add_header("User-Agent", "SavageDRX-WebGL2-Bridge/1.0")
+    ctx = ssl.create_default_context()
+    try:
+        with urllib.request.urlopen(req, context=ctx, timeout=8.0) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        uid = int(data.get("id") or 0)
+        proof = str(data.get("proof") or "")
+        disp = str(data.get("display_name") or user)
+        if uid <= 0 or not proof:
+            return ({"ok": False, "error": "Invalid login response from DRX metaserver."}, None)
+        sid = secrets.token_hex(32)
+        now = time.time()
+        with _CLOUD_AUTH_LOCK:
+            if len(_CLOUD_AUTH_SESSIONS) > 512:
+                expired = [k for k, v in _CLOUD_AUTH_SESSIONS.items() if float(v.get("expiresAt") or 0.0) < now]
+                for k in expired:
+                    _CLOUD_AUTH_SESSIONS.pop(k, None)
+            _CLOUD_AUTH_SESSIONS[sid] = {
+                "uid": uid,
+                "proof": proof,
+                "username": user,
+                "displayName": disp,
+                "remember": False,
+                "refreshedAt": now,
+                "expiresAt": now + CLOUD_AUTH_TTL_SEC,
+            }
+        return ({"ok": True, **_cloud_auth_public(sid)}, sid)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            return ({"ok": False, "error": "Invalid username or password."}, None)
+        return ({"ok": False, "error": f"DRX metaserver HTTP {exc.code}."}, None)
+    except Exception:
+        return ({"ok": False, "error": "Unable to contact DRX metaserver."}, None)
+
+
+def _cloud_auth_logout(sid: str) -> dict[str, object]:
+    if sid:
+        with _CLOUD_AUTH_LOCK:
+            _CLOUD_AUTH_SESSIONS.pop(sid, None)
+    return {"ok": True, "authenticated": False, "uid": 0, "username": "", "displayName": "", "remember": False}
+
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PUBLIC_ROOT = os.path.realpath(os.path.join(BASE_DIR, "public"))
 
@@ -906,9 +1013,10 @@ class SilverbackNetDecoder:
 class SilverbackSession:
     """Live UDP-to-WebSocket Silverback protocol 12 session bridge."""
 
-    def __init__(self, addr: str, hint_map: str = "") -> None:
+    def __init__(self, addr: str, hint_map: str = "", auth_state: dict[str, object] | None = None) -> None:
         self.addr = addr
         self.hint_map = str(hint_map or "").strip()[:64]
+        self._auth_state: dict[str, object] = auth_state if auth_state is not None else _DRX_AUTH
         self.host, _, port_str = addr.partition(":")
         self.port = int(port_str) if port_str else 11235
         self.sock: socket.socket | None = None
@@ -972,7 +1080,7 @@ class SilverbackSession:
         self._last_input_sent_mono: float = 0.0
         self._client_seq_by_srv_seq: dict[int, int] = {}
         self._last_acked_client_seq: int = 0
-        self.player_name: str = str(_DRX_AUTH.get("displayName") or "project-x").strip()[:32] or "project-x"
+        self.player_name: str = str(self._auth_state.get("displayName") or "project-x").strip()[:32] or "project-x"
         self.local_client_num: int | None = None
         self._authoritative_client_num: int | None = None
         self.team: int = 1
@@ -1093,16 +1201,16 @@ class SilverbackSession:
                         if len(parts) >= 2 and parts[1].lstrip("-").isdigit():
                             self._pending_sdq = int(parts[1])
                             ans = (self._pending_sdq // 10) * 4
-                            uid = int(_DRX_AUTH.get("uid") or 0)
-                            proof = str(_DRX_AUTH.get("proof") or "")
+                            uid = int(self._auth_state.get("uid") or 0)
+                            proof = str(self._auth_state.get("proof") or "")
                             if uid > 0 and proof:
                                 self._auto_cmds.append(f"svu 10130 {uid} 1 0 0 0 {proof}")
                             else:
                                 self._auto_cmds.append("svu 10130 0 1")
                             self._auto_cmds.append(f"sda {ans}")
                     elif low_cmd == "svus" or low_cmd.startswith("svus "):
-                        uid = int(_DRX_AUTH.get("uid") or 0)
-                        proof = str(_DRX_AUTH.get("proof") or "")
+                        uid = int(self._auth_state.get("uid") or 0)
+                        proof = str(self._auth_state.get("proof") or "")
                         if uid > 0 and proof:
                             self._auto_cmds.append(f"svu 10130 {uid} 1 0 0 0 {proof}")
                         else:
@@ -1235,10 +1343,10 @@ class SilverbackSession:
                     elif "requires authentication to join a team" in low_cmd or "please log in and try again" in low_cmd:
                         self._team_joined = False
                         self._team_join_blocked_reason = clean_cmd[:160]
-                        if not self._auth_refreshed_in_session and drx_refresh_auth_if_needed(force=True):
+                        if not CLOUD_BRIDGE_MODE and not self._auth_refreshed_in_session and drx_refresh_auth_if_needed(force=True):
                             self._auth_refreshed_in_session = True
-                            uid = int(_DRX_AUTH.get("uid") or 0)
-                            proof = str(_DRX_AUTH.get("proof") or "")
+                            uid = int(self._auth_state.get("uid") or 0)
+                            proof = str(self._auth_state.get("proof") or "")
                             if uid > 0 and proof:
                                 self._auto_cmds.append(f"svu 10130 {uid} 1 0 0 0 {proof}")
                         if self._team_join_retries < 4:
@@ -4988,13 +5096,17 @@ class SavageDRXRequestHandler(http.server.BaseHTTPRequestHandler):
             "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
         )
         self.send_header("Cache-Control", "no-store, max-age=0")
+        origin = (self.headers.get("Origin") or "").strip()
+        allowed_origins = _get_allowed_origins(port)
+        is_cross_origin_allowed = bool(origin and origin in allowed_origins and not origin.startswith(("http://127.0.0.1:", "http://localhost:")))
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
-        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
-        origin = self.headers.get("Origin")
-        allowed_origin = f"http://127.0.0.1:{port}"
-        allowed_localhost = f"http://localhost:{port}"
-        if origin in (allowed_origin, allowed_localhost):
+        self.send_header(
+            "Cross-Origin-Resource-Policy",
+            "cross-origin" if is_cross_origin_allowed else "same-origin",
+        )
+        if origin in allowed_origins:
             self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Credentials", "true")
             self.send_header("Vary", "Origin")
 
     def _reject(self, status_code: int, message: str) -> None:
@@ -5041,8 +5153,30 @@ class SavageDRXRequestHandler(http.server.BaseHTTPRequestHandler):
                     pass
             return
 
+        if raw_path == "/api/health":
+            payload = json.dumps(
+                {"ok": True, "mode": "cloud-bridge" if CLOUD_BRIDGE_MODE else "local"},
+                separators=(",", ":"),
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_security_headers(self.server.server_address[1])
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            if send_body:
+                try:
+                    self.wfile.write(payload)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+            return
+
         if raw_path == "/api/drx_auth":
-            payload = json.dumps(get_drx_auth_public(), separators=(",", ":")).encode("utf-8")
+            auth_pub = (
+                _cloud_auth_public(_parse_cookie_sid(self.headers.get("Cookie") or ""))
+                if CLOUD_BRIDGE_MODE
+                else get_drx_auth_public()
+            )
+            payload = json.dumps(auth_pub, separators=(",", ":")).encode("utf-8")
             self.send_response(200)
             self.send_security_headers(self.server.server_address[1])
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -5248,7 +5382,7 @@ class SavageDRXRequestHandler(http.server.BaseHTTPRequestHandler):
     def _handle_websocket_upgrade(self) -> None:
         port = self.server.server_address[1]
         origin = (self.headers.get("Origin") or "").strip()
-        allowed_origins = (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
+        allowed_origins = _get_allowed_origins(port)
         if origin not in allowed_origins:
             self._reject(403, "Forbidden Origin")
             return
@@ -5288,6 +5422,10 @@ class SavageDRXRequestHandler(http.server.BaseHTTPRequestHandler):
         peer_id = f"p_{secrets.token_hex(6)}"
         session_token = secrets.token_urlsafe(24)
         peer = WsPeerConnection(peer_id, session_token, self.request)
+        if CLOUD_BRIDGE_MODE:
+            peer.drx_auth = _cloud_auth_raw(_parse_cookie_sid(self.headers.get("Cookie") or ""))
+        else:
+            peer.drx_auth = None
         MULTIPLAYER_HUB.register_peer(peer)
 
         try:
@@ -5563,7 +5701,7 @@ class SavageDRXRequestHandler(http.server.BaseHTTPRequestHandler):
             })
 
             def _run_drx_connect() -> None:
-                session = SilverbackSession(addr, hint_map=hint_map)
+                session = SilverbackSession(addr, hint_map=hint_map, auth_state=getattr(peer, "drx_auth", None))
 
                 def _on_progress(stage: str, pct: int, message: str, extra: dict[str, object]) -> None:
                     with _DRX_SESSIONS_LOCK:
@@ -5775,17 +5913,39 @@ class SavageDRXRequestHandler(http.server.BaseHTTPRequestHandler):
             msg = json.loads(body.decode("utf-8", errors="replace")) if body else {}
         except ValueError:
             msg = {}
+        set_cookie_hdr: str | None = None
         if raw_path == "/api/drx_login":
-            res = drx_metaserver_login(
-                str(msg.get("username") or ""),
-                str(msg.get("password") or ""),
-                remember=bool(msg.get("remember", True)),
-            )
+            if CLOUD_BRIDGE_MODE:
+                res, new_sid = _cloud_auth_login(
+                    str(msg.get("username") or ""),
+                    str(msg.get("password") or ""),
+                )
+                if new_sid:
+                    is_https = (self.headers.get("X-Forwarded-Proto") or "").lower() == "https" or (
+                        (self.headers.get("Origin") or "").startswith("https://")
+                    )
+                    if is_https:
+                        set_cookie_hdr = f"__Secure-drx_sid={new_sid}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age={int(CLOUD_AUTH_TTL_SEC)}"
+                    else:
+                        set_cookie_hdr = f"drx_sid={new_sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age={int(CLOUD_AUTH_TTL_SEC)}"
+            else:
+                res = drx_metaserver_login(
+                    str(msg.get("username") or ""),
+                    str(msg.get("password") or ""),
+                    remember=bool(msg.get("remember", True)),
+                )
         else:
-            res = drx_metaserver_logout()
+            if CLOUD_BRIDGE_MODE:
+                old_sid = _parse_cookie_sid(self.headers.get("Cookie") or "")
+                res = _cloud_auth_logout(old_sid)
+                set_cookie_hdr = "__Secure-drx_sid=; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0"
+            else:
+                res = drx_metaserver_logout()
         payload = json.dumps(res, separators=(",", ":")).encode("utf-8")
         self.send_response(200 if res.get("ok") else 401)
         self.send_security_headers(self.server.server_address[1])
+        if set_cookie_hdr:
+            self.send_header("Set-Cookie", set_cookie_hdr)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
@@ -5804,6 +5964,17 @@ class SavageDRXRequestHandler(http.server.BaseHTTPRequestHandler):
         self._reject(405, "Method Not Allowed")
 
     def do_OPTIONS(self) -> None:
+        port = self.server.server_address[1]
+        origin = (self.headers.get("Origin") or "").strip()
+        if os.environ.get("SAVAGE_ALLOWED_ORIGIN", "").strip() and origin in _get_allowed_origins(port):
+            self.send_response(204)
+            self.send_security_headers(port)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         self._reject(405, "Method Not Allowed")
 
     def do_TRACE(self) -> None:
@@ -5839,8 +6010,9 @@ def open_macos_browser(port: int) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Savage DRX macOS Local Client Server")
-    parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="Local port (1024-65535)")
+    env_port = int(os.environ.get("PORT") or DEFAULT_PORT)
+    parser = argparse.ArgumentParser(description="Savage DRX Local Client & Cloud UDP Bridge Server")
+    parser.add_argument("--port", type=int, default=env_port, help="Port (1024-65535)")
     parser.add_argument("--open", action="store_true", help="Open macOS default browser automatically")
     args = parser.parse_args()
 
@@ -5848,16 +6020,18 @@ def main() -> int:
         sys.stderr.write("Port must be between 1024 and 65535.\n")
         return 1
 
-    port = find_available_port(args.port)
-    server = ThreadedHTTPServer((HOST, port), SavageDRXRequestHandler)
-    url = f"http://{HOST}:{port}/"
+    # Local dev/testing strictly binds to 127.0.0.1; cloud container bridge mode binds to container interface via SAVAGE_CLOUD_BRIDGE=1
+    bind_host = "0.0.0.0" if CLOUD_BRIDGE_MODE else HOST
+    port = args.port if CLOUD_BRIDGE_MODE else find_available_port(args.port)
+    server = ThreadedHTTPServer((bind_host, port), SavageDRXRequestHandler)
+    url = f"http://{bind_host}:{port}/"
     print("==========================================================")
-    print("  SAVAGE DRX — macOS Standalone RTSS Client")
-    print(f"  Listening strictly on: {url}")
-    print("  Press Ctrl+C to stop the local game server.")
+    print("  SAVAGE DRX — Cloud UDP Bridge" if CLOUD_BRIDGE_MODE else "  SAVAGE DRX — macOS Standalone RTSS Client")
+    print(f"  Listening on: {url}")
+    print("  Press Ctrl+C to stop the server.")
     print("==========================================================", flush=True)
 
-    if args.open:
+    if args.open and not CLOUD_BRIDGE_MODE:
         threading.Timer(0.35, open_macos_browser, args=(port,)).start()
 
     try:
