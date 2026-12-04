@@ -5927,3 +5927,117 @@ body[data-faction='beast'] .loading-progress-bar::-webkit-progress-value {
 .team-status-dock .no-commander-pill.hidden {
   display: none;
 }
+
+/* ==========================================================================
+   Boot Asset Preloader Screen (loads all 3D models, maps, textures & audio first)
+   ========================================================================== */
+.boot-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 35%, rgba(180, 120, 48, 0.18), transparent 65%),
+    linear-gradient(180deg, #0b0907 0%, #14100c 50%, #070605 100%);
+  transition: opacity 0.38s ease, visibility 0.38s ease;
+}
+
+.boot-loading-screen.boot-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-loading-card {
+  width: min(560px, 92vw);
+  padding: 34px 32px 28px;
+  border-radius: 10px;
+  background: rgba(16, 13, 10, 0.92);
+  border: 1px solid rgba(202, 154, 78, 0.45);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 224, 160, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.boot-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.boot-logo-img {
+  max-width: 260px;
+  height: auto;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.85));
+}
+
+.boot-subtitle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.boot-newerth-img {
+  max-width: 195px;
+  height: auto;
+}
+
+.boot-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.boot-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.boot-stage-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f4e6cc;
+  letter-spacing: 0.02em;
+}
+
+.boot-progress-pct {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #e6b85c;
+}
+
+.boot-progress-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  border: 1px solid rgba(202, 154, 78, 0.4);
+  background: #1b1611;
+}
+
+.boot-progress-bar::-webkit-progress-bar {
+  background: #1b1611;
+}
+
+.boot-progress-bar::-webkit-progress-value {
+  background: linear-gradient(90deg, #b87424 0%, #e6b85c 60%, #ffe09e 100%);
+  transition: width 0.25s ease;
+}
+
+.boot-progress-bar::-moz-progress-bar {
+  background: linear-gradient(90deg, #b87424 0%, #e6b85c 60%, #ffe09e 100%);
+}
+
+.boot-detail-line {
+  font-size: 0.78rem;
+  color: #a89882;
+  text-align: center;
+}

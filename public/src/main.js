@@ -2784,15 +2784,45 @@ export class SavageDRXClient {
     return p;
   }
 
+  _setBootProgress(pct, stageText, detailText) {
+    const bar = document.getElementById('boot-progress-bar');
+    const pctEl = document.getElementById('boot-progress-pct');
+    const stageEl = document.getElementById('boot-stage-label');
+    const detailEl = document.getElementById('boot-detail-line');
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if (bar) bar.value = clamped;
+    if (pctEl) pctEl.textContent = `${clamped}%`;
+    if (stageEl && stageText) stageEl.textContent = stageText;
+    if (detailEl && detailText) detailEl.textContent = detailText;
+  }
+
+  _dismissBootScreen() {
+    const screen = document.getElementById('boot-loading-screen');
+    if (screen) {
+      screen.classList.add('boot-hidden');
+    }
+  }
+
   async _bootstrapOfficialAssets() {
     const statusEl = document.getElementById('s2z-import-status');
     try {
+      this._setBootProgress(10, 'Loading Savage DRX asset manifest...', 'Fetching archive index & GUI sprites');
       const resp = await fetch('./assets/manifest.json');
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const manifest = await resp.json();
       this.officialManifest = manifest;
       // Populate UI icons & GUI sprites immediately once manifest metadata arrives
       this.hud.setOfficialAssets(manifest, this.overheadImages);
+
+      let completedBundles = 0;
+      const totalBundles = 5;
+      const trackBundle = (promise, label) =>
+        promise.then((res) => {
+          completedBundles++;
+          const pct = 15 + Math.round((completedBundles / totalBundles) * 75);
+          this._setBootProgress(pct, label, `Loaded ${completedBundles}/${totalBundles} core asset bundles`);
+          return res;
+        });
 
       const paramsPromise = (async () => {
         const pUrl =
@@ -2805,6 +2835,8 @@ export class SavageDRXClient {
         return applyOfficialParamsJson(pData);
       })().catch(() => null);
 
+      this._setBootProgress(18, 'Streaming 3D models, PBR textures, maps & audio...', '0/5 core asset bundles loaded');
+
       // Load official gameplay parameters, 305 .effect scripts, Eden2 map JSON, 80 SMDL models + 184 textures, and 5 songs + 160 OGG SFX in parallel
       const assetOpts = this.qaMode ? { fastNormals: true } : undefined;
       const audioOpts = this.qaMode ? { skipAudioFetch: true } : undefined;
@@ -2813,11 +2845,11 @@ export class SavageDRXClient {
           ? manifest.effectsUrl
           : './assets/effects.json';
       const [, , , , fxEngine] = await Promise.all([
-        paramsPromise,
-        this._ensureOfficialMap('eden2'),
-        this.renderer.loadOfficialAssets(manifest, assetOpts),
-        this.sfx.preloadFromManifest(manifest, audioOpts),
-        loadOfficialEffectsEngine(effectsUrl),
+        trackBundle(paramsPromise, 'Gameplay parameters ready'),
+        trackBundle(this._ensureOfficialMap('eden2'), 'Eden2 terrain & heightmap ready'),
+        trackBundle(this.renderer.loadOfficialAssets(manifest, assetOpts), '80+ 3D models & PBR textures ready'),
+        trackBundle(this.sfx.preloadFromManifest(manifest, audioOpts), 'WebAudio SFX & soundtrack ready'),
+        trackBundle(loadOfficialEffectsEngine(effectsUrl), 'Visual effects engine ready'),
       ]);
       this.effectsEngine = fxEngine || null;
       if (this.world && this.effectsEngine) {
@@ -2825,6 +2857,8 @@ export class SavageDRXClient {
       }
       this.hud.setOfficialAssets(manifest, this.overheadImages);
       this._refreshMenuAudioBar();
+
+      this._setBootProgress(94, 'Preparing Newerth 3D battlefield preview...', 'Compiling scene & preloading arenas');
 
       // Refresh background preview or early-started match so official heightmap, props & parameters take effect
       if (!this.menuScreen.classList.contains('hidden')) {
@@ -2847,11 +2881,15 @@ export class SavageDRXClient {
         statusEl.textContent =
           'Official DRX Archive Ready (270 Objects • 80 Models • 57 GUI • 5 Songs • 160 SFX)';
       }
+      this._setBootProgress(100, 'Savage DRX Ready', 'All 3D models, textures, maps & audio loaded');
+      this._dismissBootScreen();
       await this._applyQaBootPreset();
     } catch {
       if (statusEl) {
         statusEl.textContent = 'Built-in Newerth HD Procedural Fallback Active';
       }
+      this._setBootProgress(100, 'Ready (Procedural Fallback)', 'Entering Newerth');
+      this._dismissBootScreen();
       await this._applyQaBootPreset();
     }
   }
@@ -4422,6 +4460,9 @@ export class SavageDRXClient {
         typeof this.mpClient.sendDrxCommand === 'function'
       ) {
         this.mpClient.sendDrxCommand({ action: 'inv_select', slot: slot - 1 });
+      }
+      if (this.hud && typeof this.hud.update === 'function') {
+        this.hud.update(this.world, this.uiState, this.renderer, this.currentFps);
       }
       return;
     }

@@ -2743,6 +2743,10 @@ export class HUDController {
             credentials: 'same-origin',
             body: JSON.stringify({ username, password, remember }),
           });
+          const ctype = (resp.headers.get('content-type') || '').toLowerCase();
+          if (!ctype.includes('application/json')) {
+            throw new Error('STATIC_HOST');
+          }
           const data = await resp.json();
           if (data && data.ok) {
             if (this.els.drxLoginPass) this.els.drxLoginPass.value = '';
@@ -2752,9 +2756,14 @@ export class HUDController {
             this.els.drxLoginError.textContent = (data && data.error) || 'Sign in failed.';
             this.els.drxLoginError.classList.remove('hidden');
           }
-        } catch {
+        } catch (err) {
           if (this.els.drxLoginError) {
-            this.els.drxLoginError.textContent = 'Network error contacting local DRX auth bridge.';
+            const isStaticHost =
+              (err && err.message === 'STATIC_HOST') ||
+              (typeof window !== 'undefined' && window.location && window.location.hostname.endsWith('github.io'));
+            this.els.drxLoginError.textContent = isStaticHost
+              ? 'DRX account login & live UDP multiplayer require the local Python bridge (run ./run.sh locally). On GitHub Pages, Skirmish, 1v1 Duel, Sandbox & Tutorial are playable directly without signing in.'
+              : 'Network error contacting local DRX auth bridge.';
             this.els.drxLoginError.classList.remove('hidden');
           }
         } finally {
@@ -3431,7 +3440,8 @@ export class HUDController {
     for (const ref of this._loadoutRefs.spawns) {
       const sp = spawners.find((s) => s.id === ref.spId);
       if (sp) {
-        ref.chip.textContent = `${sp.name} (${Math.ceil(sp.hp)}/${sp.maxHp} HP)`;
+        const spLabel = sp.isHQ ? (world.allyFaction === 'beast' ? 'Lair' : 'Stronghold') : sp.name;
+        ref.chip.textContent = `${spLabel} (${Math.ceil(sp.hp)}/${sp.maxHp} HP)`;
         ref.chip.classList.toggle('active', sp.id === this.selectedSpawnId);
       }
     }
@@ -4658,7 +4668,7 @@ export class HUDController {
               ? (ammoNum >= 0 ? `Ammo ${ammoNum}` : '1P Ranged')
               : (ammoNum <= 0 ? 'Empty' : 'Ready')
         );
-        setSlotCount(ref.count, idx >= 2 && ammoNum >= 0 ? String(ammoNum) : '');
+        setSlotCount(ref.count, idx >= 1 && ammoNum > 0 ? String(ammoNum) : '');
         setSlotCd(ref.btn, 0);
         const tip = `[${idx + 1}] ${label}${ammoNum >= 0 ? ` (${ammoNum})` : ''}`;
         if (ref.btn && ref.btn.title !== tip) ref.btn.title = tip;

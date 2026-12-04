@@ -7,6 +7,27 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body data-faction="human">
+  <!-- INITIAL BOOT ASSET PRELOADER (loads all 3D models, textures, maps & audio before showing menu) -->
+  <section id="boot-loading-screen" class="boot-loading-screen" role="status" aria-live="polite" aria-label="Loading Savage DRX Assets">
+    <div class="boot-loading-card">
+      <div class="boot-brand">
+        <img src="./assets/gui/logo_savage.png" class="boot-logo-img" alt="SAVAGE">
+        <div class="boot-subtitle-row">
+          <img src="./assets/gui/logo_newerth.png" class="boot-newerth-img" alt="The Battle for Newerth">
+          <span class="drx-edition-pill">DRX</span>
+        </div>
+      </div>
+      <div class="boot-progress-wrap">
+        <div class="boot-progress-head">
+          <span id="boot-stage-label" class="boot-stage-label">Initializing Newerth archive manifest...</span>
+          <span id="boot-progress-pct" class="mono-stat boot-progress-pct">5%</span>
+        </div>
+        <progress id="boot-progress-bar" class="boot-progress-bar" value="5" max="100"></progress>
+        <div id="boot-detail-line" class="boot-detail-line">Preloading 80+ 3D models, PBR texture sheets, terrain &amp; WebAudio archive...</div>
+      </div>
+    </div>
+  </section>
+
   <div id="viewport-root">
     <canvas id="gl-canvas" tabindex="0"></canvas>
     <canvas id="overlay-canvas"></canvas>
