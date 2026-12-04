@@ -1556,6 +1556,7 @@ export class GameWorld {
     if (low === 'human_stronghold3' || low === 'beast_lair3') return (this.teams[teamKey]?.tier || 1) >= 3;
     const OBJ_TO_DEF = {
       human_armory: 'armory',
+      human_arsenal: 'armory',
       human_garrison: 'garrison',
       human_research_center: 'lab',
       human_siege: 'siege',
@@ -1567,13 +1568,16 @@ export class GameWorld {
       beast_sublair: 'sublair',
       beast_sanctuary: 'sanctuary',
       beast_arcana: 'arcana',
-      beast_charmshrine: 'arcana',
+      beast_charmshrine: 'sanctuary',
       beast_den: 'den',
       beast_fire_shrine: 'fire_shrine',
       beast_strata_shrine: 'strata_shrine',
       beast_entropy_shrine: 'entropy_shrine',
     };
     const defId = OBJ_TO_DEF[low];
+    if (low === 'beast_charmshrine') {
+      return this.hasCompletedBuilding(teamKey, 'sanctuary') || this.hasCompletedBuilding(teamKey, 'arcana');
+    }
     if (defId) return this.hasCompletedBuilding(teamKey, defId);
     // If prerequisite is another weapon/item (e.g. beast_fire1 or beast_tracking_sense), check its unlock recursively
     const reqWep = Object.values(WEAPON_DEFS).find((w) => w?.objectKey?.toLowerCase() === low);
@@ -3600,6 +3604,22 @@ export class GameWorld {
       const stoneCost = Number(actCost.stone || 0);
       if (goldCost > 0 && (t.gold || 0) < goldCost) return false;
       if (stoneCost > 0 && (t.redstone || 0) < stoneCost) return false;
+      // Enforce elemental resource pool costs when team resourcePools object tracks them
+      const elemKeys = ['chemical', 'electric', 'magnetic', 'fire', 'strata', 'entropy'];
+      if (t.resourcePools && typeof t.resourcePools === 'object' && !Array.isArray(t.resourcePools)) {
+        for (const ek of elemKeys) {
+          const eCost = Number(actCost[ek] || 0);
+          if (eCost > 0 && typeof t.resourcePools[ek] === 'number' && t.resourcePools[ek] < eCost) {
+            return false;
+          }
+        }
+        for (const ek of elemKeys) {
+          const eCost = Number(actCost[ek] || 0);
+          if (eCost > 0 && typeof t.resourcePools[ek] === 'number') {
+            t.resourcePools[ek] = Math.max(0, t.resourcePools[ek] - eCost);
+          }
+        }
+      }
       if (goldCost > 0) t.gold -= goldCost;
       if (stoneCost > 0) t.redstone -= stoneCost;
       const durSec = Math.max(1, (offUp.durationMs || 10000) / 1000);
@@ -5682,8 +5702,16 @@ export class GameWorld {
       // Official magshield.state (state 4): armorAdd = 0.8 (80% damage reduction)
       amount = Math.max(1, Math.round(amount * 0.20));
     } else if (!wasBlocked && !isDot && (target.beastShieldTimer || 0) > 0) {
-      // Official beast_shield.state (state 20): armorAdd = 0.5 (50% damage reduction)
+      // Official beast_shield.state (state 20, Flame Shield): 50% damage reduction + 25% flame reflection to attacker
+      const reflectAmt = Math.max(1, Math.round(amount * 0.25));
       amount = Math.max(1, Math.round(amount * 0.50));
+      if (attacker && !attacker.dead && attacker !== target && !(opts && opts.isReflected)) {
+        if (attacker.isNPC) {
+          this._damageNPC(attacker, reflectAmt, target);
+        } else {
+          this._damageUnit(attacker, reflectAmt, target, false, { isReflected: true, noReaction: true });
+        }
+      }
     }
     // officerarea.state has armorAdd=0, armorMult=1.0 (HP regen only, 0% armor mitigation; superseded REQ-051 per user A1)
     if (!wasBlocked && !isDot && (target.acidTimer || 0) > 0) {

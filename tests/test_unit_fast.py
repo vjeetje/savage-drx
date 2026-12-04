@@ -5348,6 +5348,51 @@ class FastUnitQASuite(unittest.TestCase):
         self.assertFalse(r["enemyStole"], "Enemy unit must not steal allied mana_stone shard")
         self.assertEqual(r["protectDmg"], 180, "beast_protect must mitigate disruptor splash by 50% (360 -> 180)")
 
+    def test_unit_116_round6_ui_stock_tech_pools_and_flame_shield(self):
+        """Round 6 Batch 2 & 3:
+        (1) hud.js wires live .gear-chip-stock ('N in stock' / 'Out of stock') and free-form selectedItemSlots highlights.
+        (2) _hasOfficialPrereqBuilding handles human_arsenal & beast_charmshrine (sanctuary/arcana).
+        (3) castCommanderPower enforces elemental resourcePools activateCost; beast_fire_shield reflects 25% damage to attacker."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            const w = new GameWorld({ mapId: 'eden2', faction: 'beast', mode: 'skirmish' });
+            w.sfx = { play() {}, playAt() {} };
+            const t = w.teams.ally;
+            t.resourcePools = { fire: 20, strata: 100, entropy: 100 };
+            const p = w.player;
+            const lowFireFail = w.castCommanderPower('ally', 'beast_fire_shield', p.x, p.z);
+            t.resourcePools.fire = 100;
+            const fireOk = w.castCommanderPower('ally', 'beast_fire_shield', p.x, p.z);
+            const fireAfter = t.resourcePools.fire;
+
+            // Flame Shield reflects 25% damage onto attacker
+            const foe = w.units.find((u) => !u.dead && u.team !== p.team);
+            p.hp = 300; p.maxHp = 300; foe.hp = 300; foe.maxHp = 300;
+            w._damageUnit(p, 100, foe, false);
+            const targetTaken = 300 - p.hp;
+            const attackerReflected = 300 - foe.hp;
+
+            // beast_charmshrine recognized when sanctuary built
+            w.buildings.push({ id: 9601, defId: 'sanctuary', team: 'ally', faction: 'beast', built: true, hp: 1000, maxHp: 1000, x: 0, z: 0, radius: 4 });
+            const hasCharm = w._hasOfficialPrereqBuilding('ally', 'beast_charmshrine');
+
+            print(JSON.stringify({ lowFireFail, fireOk, fireAfter, targetTaken, attackerReflected, hasCharm }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertFalse(r["lowFireFail"], "Flame Shield must fail when fire pool < 75")
+        self.assertTrue(r["fireOk"])
+        self.assertEqual(r["fireAfter"], 25, "Flame Shield must deduct 75 from fire resource pool")
+        self.assertEqual(r["targetTaken"], 50, "Flame Shield must mitigate incoming hit by 50%")
+        self.assertEqual(r["attackerReflected"], 25, "Flame Shield must reflect 25% damage back to attacker")
+        self.assertTrue(r["hasCharm"])
+
+        hud_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "ui" / "hud.js").read_text()
+        self.assertIn("Out of stock", hud_js)
+        self.assertIn("in stock", hud_js)
+        self.assertIn("updateItemStock", hud_js)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

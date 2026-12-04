@@ -3133,6 +3133,12 @@ export class HUDController {
         reqEl.dataset.requestObj = itemDef.objectKey || itemDef.id;
         reqEl.textContent = 'Request';
         btn.appendChild(reqEl);
+        let stockEl = null;
+        if ((itemDef.maxDeployment || 0) > 0) {
+          stockEl = document.createElement('span');
+          stockEl.className = 'gear-chip-stock';
+          btn.appendChild(stockEl);
+        }
         btn.addEventListener('click', () => {
           if (btn.disabled) return;
           if (btn.dataset.unaffordable === '1') {
@@ -3144,7 +3150,7 @@ export class HUDController {
         });
         this._bindLoadoutTooltip(btn, () => this._buildItemTooltipInfo(itemDef));
         this.els.packCardsList.appendChild(btn);
-        this._loadoutRefs.packs.push({ itemDef, btn, subEl: sub, reqEl });
+        this._loadoutRefs.packs.push({ itemDef, btn, subEl: sub, reqEl, stockEl });
       }
     }
 
@@ -3474,23 +3480,36 @@ export class HUDController {
     }
     if (!anyItemUnlocked) this.selectedItemId = null;
 
+    const updateItemStock = (ref, unlocked) => {
+      if (!ref.stockEl || !(ref.itemDef?.maxDeployment > 0)) return false;
+      const deployed = (world.deployables || []).filter(
+        (d) => d && d.ownerId === p.id && d.kind === ref.itemDef.id
+      ).length;
+      const remStock = Math.max(0, ref.itemDef.maxDeployment - deployed);
+      ref.stockEl.textContent = remStock > 0 ? `${remStock} in stock` : 'Out of stock';
+      ref.stockEl.classList.toggle('out-of-stock', remStock <= 0);
+      ref.stockEl.classList.toggle('hidden', !unlocked);
+      return remStock <= 0;
+    };
+
     let anyPackUnlocked = false;
     for (const ref of this._loadoutRefs.packs) {
       const { itemDef } = ref;
       const unlocked = isItemAvailable(itemDef);
       if (unlocked) anyPackUnlocked = true;
-      const isCur = unlocked && itemDef.id === curPackId;
-      const unaffordable = unlocked && !isCur && (itemDef.cost || 0) > povGold;
-      ref.btn.disabled = !unlocked;
+      const isCur = unlocked && (itemDef.id === curPackId || this.selectedItemSlots.includes(itemDef.id));
+      const outOfStock = updateItemStock(ref, unlocked);
+      const unaffordable = unlocked && !isCur && !outOfStock && (itemDef.cost || 0) > povGold;
+      ref.btn.disabled = !unlocked || outOfStock;
       ref.btn.dataset.unaffordable = unaffordable ? '1' : '0';
-      ref.btn.classList.toggle('locked', !unlocked);
+      ref.btn.classList.toggle('locked', !unlocked || outOfStock);
       ref.btn.classList.toggle('unaffordable', unaffordable);
       ref.btn.classList.toggle('drx-locked-hidden', !unlocked);
       if (ref.reqEl) ref.reqEl.classList.toggle('hidden', !unaffordable);
       if (!unlocked && this.selectedPackId === itemDef.id) {
         this.selectedPackId = null;
       }
-      ref.btn.classList.toggle('active', unlocked && !unaffordable && this.selectedPackId === itemDef.id);
+      ref.btn.classList.toggle('active', unlocked && !unaffordable && !outOfStock && this.selectedItemSlots.includes(itemDef.id));
       ref.subEl.textContent = !unlocked
         ? 'Locked'
         : isCur || itemDef.cost === 0

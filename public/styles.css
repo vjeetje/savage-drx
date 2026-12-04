@@ -4490,9 +4490,9 @@ body.demo-replay-mode .warrior-right-dock {
 
 #unit-pending-request-panel {
   position: absolute;
-  left: 55%;
-  top: 63.5%;
-  width: 36%;
+  left: 53%;
+  top: 66.2%;
+  width: 40%;
   z-index: 12;
   display: flex;
   align-items: center;
