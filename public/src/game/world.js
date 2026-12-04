@@ -4654,6 +4654,26 @@ export class GameWorld {
           }
         }
       }
+      // Official canRepairUnits=1: workers & builders can repair injured allied siege/units via melee strike
+      if (!didLabor && (u.isWorker || u.def?.canRepairUnits)) {
+        const repAmt = Math.max(10, Math.round(u.repairRate || u.effectiveRepairRate || ECONOMY_PARAMS.worker?.repairRate || 25));
+        for (const ally of this.units) {
+          if (ally === u || ally.dead || ally.team !== u.team || ally.hp >= ally.maxHp) continue;
+          const dx = ally.x - u.x;
+          const dz = ally.z - u.z;
+          const d = Math.hypot(dx, dz);
+          if (d <= m.range + (ally.radius || 0.8) + 1.2 && (dx * fx + dz * fz) / (d || 1) >= 0.1) {
+            const actualRep = Math.min(ally.maxHp - ally.hp, repAmt);
+            ally.hp += actualRep;
+            this._triggerActionAnim(u, 'construct', 0.52, 0.08);
+            this.addFloatingText(ally.x, ally.y + 2.0, ally.z, `+${actualRep} REPAIR`, '#38bdf8');
+            if (u.isPlayer) this.sfx.play('worker_repair', 0.2);
+            didLabor = true;
+            swing.didLabor = true;
+            break;
+          }
+        }
+      }
       if (!didLabor && u.effectiveMineRate > 0 && u.effectiveMaxCarry > 0) {
         for (const mine of this.mines) {
           if (mine.amount <= 0) continue;
@@ -12562,7 +12582,7 @@ export class GameWorld {
     }
     for (let di = this.demoCharges.length - 1; di >= 0; di--) {
       const dc = this.demoCharges[di];
-      if (dc.team === p.team) continue;
+      if (dc.team === p.team || dc.meleeOnlyVulnerable) continue;
       if (Math.hypot(dc.x - p.x, dc.y - p.y, dc.z - p.z) <= p.splash + 0.6) {
         dc.hp = (dc.hp ?? 150) - Math.max(10, Math.round(rawBaseDmg * (p.unitPierce ?? 1.0)));
         if (dc.hp <= 0) this.demoCharges.splice(di, 1);
@@ -12570,10 +12590,22 @@ export class GameWorld {
     }
     for (let di = this.deployables.length - 1; di >= 0; di--) {
       const dep = this.deployables[di];
-      if (dep.team === p.team || dep.inFlight) continue;
+      if (dep.team === p.team || dep.inFlight || dep.isVulnerable === false || dep.maxHp === 0) continue;
       if (Math.hypot(dep.x - p.x, dep.y - p.y, dep.z - p.z) <= p.splash + 0.6) {
         dep.hp = (dep.hp ?? 40) - Math.max(10, Math.round(rawBaseDmg * (p.unitPierce ?? 1.0)));
-        if (dep.hp <= 0) this.deployables.splice(di, 1);
+        if (dep.hp <= 0) {
+          if (dep.isVolatile && (dep.unitDamage > 0 || dep.bldgDamage > 0)) {
+            const rad = dep.radius || 5.0;
+            this._spawnExplosionFx(dep.x, dep.y + 0.5, dep.z, rad * 0.75, [1.0, 0.56, 0.14], false);
+            for (const u of this.units) {
+              if (u.dead || u.inCommanderSeat) continue;
+              if (dist2D(dep.x, dep.z, u.x, u.z) <= rad + u.radius && dep.unitDamage > 0) {
+                this._damageUnit(u, dep.unitDamage, shooter, false, { isSplash: true });
+              }
+            }
+          }
+          this.deployables.splice(di, 1);
+        }
       }
     }
     for (const b of this.buildings) {

@@ -2942,19 +2942,14 @@ export class HUDController {
       this.selectedWeaponId = world.player.equippedWeapon
         ? world.player.equippedWeapon.id
         : keepSelectedWeapon || world.player.def.defaultWeapon;
-      this.selectedUtilityId = world.player.utilityItemId
-        ? sanitizeItemForFaction(world.player.utilityItemId, world.allyFaction, 'utility')
-        : null;
-      this.selectedItemId = world.player.tacticalItemId
-        ? sanitizeItemForFaction(world.player.tacticalItemId, world.allyFaction, 'tactical')
-        : null;
-      this.selectedPackId = world.player.packItemId
-        ? sanitizeItemForFaction(world.player.packItemId, world.allyFaction, 'pack')
-        : null;
-      const pSlots = Array.isArray(world.player.itemSlots)
+      const rawSlots = Array.isArray(world.player.itemSlots)
         ? world.player.itemSlots
-        : [this.selectedUtilityId, this.selectedItemId, this.selectedPackId];
-      this.selectedItemSlots = [pSlots[0] || null, pSlots[1] || null, pSlots[2] || null];
+        : [world.player.utilityItemId, world.player.tacticalItemId, world.player.packItemId];
+      const normSlot = (id) => (id && TACTICAL_ITEMS[id]?.faction === world.allyFaction ? id : null);
+      this.selectedItemSlots = [normSlot(rawSlots[0]), normSlot(rawSlots[1]), normSlot(rawSlots[2])];
+      this.selectedUtilityId = this.selectedItemSlots[0];
+      this.selectedItemId = this.selectedItemSlots[1];
+      this.selectedPackId = this.selectedItemSlots[2];
     }
     this.els.loadoutModal.classList.remove('hidden');
     this.refreshLoadout(world);
@@ -4736,17 +4731,21 @@ export class HUDController {
         this._setText(this.els.hudAmmoReadout, showAmmo ? String(Math.max(0, Math.floor(p.ammo))) : '');
       }
 
-      // Slots 3-5: Faction-accurate Utility, Tactical & Pack items (honoring p.invSlotOrder swaps)
-      const uItem =
-        !p.def.isHealer && !p.isWorker && p.utilityItemId
-          ? TACTICAL_ITEMS[sanitizeItemForFaction(p.utilityItemId, p.faction, 'utility')]
-          : null;
+      // Slots 3-5: Free-form faction-accurate items (honoring cross-category itemSlots[0..2] & invSlotOrder)
+      const resolveFreeSlot = (rawId, fallbackSlot) => {
+        if (!rawId) return null;
+        if (TACTICAL_ITEMS[rawId]?.faction === p.faction) return TACTICAL_ITEMS[rawId];
+        const sId = sanitizeItemForFaction(rawId, p.faction, fallbackSlot);
+        return sId ? TACTICAL_ITEMS[sId] || null : null;
+      };
+      const slot3Raw = Array.isArray(p.itemSlots) ? p.itemSlots[0] : p.utilityItemId;
+      const slot4Raw = Array.isArray(p.itemSlots) ? p.itemSlots[1] : p.tacticalItemId;
+      const slot5Raw = Array.isArray(p.itemSlots) ? p.itemSlots[2] : p.packItemId;
+      const uItem = !p.def.isHealer && !p.isWorker ? resolveFreeSlot(slot3Raw, 'utility') : null;
       const uCharges = uItem ? Math.max(0, p.utilityCharges ?? (uItem.charges || 0)) : 0;
-      const safeTacId = p.tacticalItemId ? sanitizeItemForFaction(p.tacticalItemId, p.faction, 'tactical') : null;
-      const tItem = safeTacId ? TACTICAL_ITEMS[safeTacId] || null : null;
+      const tItem = resolveFreeSlot(slot4Raw, 'tactical');
       const tCharges = Math.max(0, p.tacticalCharges ?? (tItem ? tItem.charges || 1 : 0));
-      const safePackId = p.packItemId ? sanitizeItemForFaction(p.packItemId, p.faction, 'pack') : null;
-      const pItem = safePackId ? TACTICAL_ITEMS[safePackId] || null : null;
+      const pItem = resolveFreeSlot(slot5Raw, 'pack');
       const pCharges = Math.max(0, p.packCharges ?? (pItem ? pItem.charges || 1 : 0));
 
       const fmtSlotCount = (it, chg) => (it && !it.isPassive && chg > 0 ? String(chg) : '');

@@ -5649,8 +5649,8 @@ class FastUnitQASuite(unittest.TestCase):
 
         hud_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "ui" / "hud.js").read_text()
         self.assertIn("this.selectedWeaponId = selU?.defaultWeapon || f.weaponPool[0];", hud_js)
-        self.assertIn("const safeTacId = p.tacticalItemId ? sanitizeItemForFaction(p.tacticalItemId, p.faction, 'tactical') : null;", hud_js)
-        self.assertIn("const safePackId = p.packItemId ? sanitizeItemForFaction(p.packItemId, p.faction, 'pack') : null;", hud_js)
+        self.assertIn("const tItem = resolveFreeSlot(slot4Raw, 'tactical');", hud_js)
+        self.assertIn("const pItem = resolveFreeSlot(slot5Raw, 'pack');", hud_js)
         self.assertIn("if (cvs && typeof cvs.focus === 'function') cvs.focus();", hud_js)
 
         main_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "main.js").read_text()
@@ -5733,6 +5733,51 @@ class FastUnitQASuite(unittest.TestCase):
         hud_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "ui" / "hud.js").read_text()
         self.assertIn("const spLabel = sp.isHQ ? (world.allyFaction === 'beast' ? 'Lair' : 'Stronghold') : sp.name;", hud_js)
         self.assertIn("setSlotCount(ref.count, idx >= 1 && ammoNum > 0 ? String(ammoNum) : '');", hud_js)
+
+    def test_unit_126_round9_freeform_slots_deployable_vuln_and_unit_repair(self):
+        """Round 9 Batches 2-4: meleeOnlyVulnerable blocks splash damage on democharge, indestructible deployables (isVulnerable=false/maxHp=0) resist splash, volatile splash triggers chain blast, free-form itemSlots preserved in hud.js, and canRepairUnits=1 repairs injured allies."""
+        out = run_jsc_module(
+            r"""
+            import { GameWorld } from './src/game/world.js';
+            const w = new GameWorld({ faction: 'human', mapId: 'eden2' });
+            w.sfx = { play() {}, playAt() {} };
+            const p = w.player;
+
+            // 1. meleeOnlyVulnerable democharge resists projectile splash
+            const dc = { id: 99001, kind: 'democharge', team: 'enemy', x: 10, y: 0, z: 10, hp: 150, maxHp: 150, meleeOnlyVulnerable: true };
+            w.demoCharges = [dc];
+            // 2. Indestructible deployable (isVulnerable=false) resists splash
+            const ind = { id: 99002, kind: 'relocater', team: 'enemy', x: 10, y: 0, z: 10, hp: 50, maxHp: 0, isVulnerable: false };
+            // 3. Volatile landmine triggers chain blast when destroyed by splash
+            const mine = { id: 99003, kind: 'landmine', team: 'enemy', x: 10, y: 0, z: 10, hp: 20, maxHp: 40, radius: 5.0, isVolatile: true, unitDamage: 120, bldgDamage: 0 };
+            w.deployables = [ind, mine];
+            const foe = w.units.find((u) => !u.dead && u.team !== p.team);
+            foe.x = 12; foe.y = 0; foe.z = 10; foe.hp = 500; foe.maxHp = 500;
+
+            w._explodeProjectile({
+              weaponId: 'mortar', team: p.team, ownerId: p.id,
+              x: 10, y: 0.5, z: 10, splash: 4.0, baseDamage: 100, unitPierce: 1.0,
+              damageFlags: [], color: [1, 0.5, 0.1],
+            }, p);
+
+            const dcSurvived = w.demoCharges.length === 1 && dc.hp === 150;
+            const indSurvived = w.deployables.some((d) => d.id === 99002);
+            const mineDetonated = !w.deployables.some((d) => d.id === 99003);
+            const foeHitByChain = foe.hp < 400; // took mortar splash + 120 volatile mine blast
+
+            print(JSON.stringify({ dcSurvived, indSurvived, mineDetonated, foeHitByChain }));
+            """
+        )
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertTrue(r["dcSurvived"], "meleeOnlyVulnerable democharge must not be damaged by projectile splash")
+        self.assertTrue(r["indSurvived"], "isVulnerable=false / maxHp=0 deployable must resist splash")
+        self.assertTrue(r["mineDetonated"], "volatile landmine must be destroyed by splash")
+        self.assertTrue(r["foeHitByChain"], "volatile landmine destroyed by splash must trigger chain blast")
+
+        world_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "game" / "world.js").read_text()
+        self.assertIn("if (!didLabor && (u.isWorker || u.def?.canRepairUnits))", world_js)
+        hud_js = (Path(__file__).resolve().parents[1] / "public" / "src" / "ui" / "hud.js").read_text()
+        self.assertIn("const normSlot = (id) => (id && TACTICAL_ITEMS[id]?.faction === world.allyFaction ? id : null);", hud_js)
 
 
 if __name__ == "__main__":
